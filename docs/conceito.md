@@ -1,6 +1,8 @@
-# Jogo de Luta de Plataforma 3DS — Conceito Inicial
+# Guigo Fighters — Conceito (confirmado pelo Guigo)
 
-> Pedido do Guigo (2026-12-11): jogo fluido igual ao Smash 64, jogabilidade/comandos/função e dano dos golpes equivalentes aos originais, balanceamento competitivo — mas **100% com personagens, artes, cenários, músicas e nomes nossos**. Nada da Nintendo: nenhum personagem, arte, nome, cenário, música ou asset original. Arquétipos genéricos de função substituídos por criações nossas.
+> **Nome atual: Guigo Fighters** (antes Smash Fighter). Dois repositórios: **Guigo Fighters 3DS** e **Guigo Fighters Mobile** (APK com botões virtuais). **Base MUGEN**: motor aberto estilo MUGEN/Ikemen GO no Mobile; versão leve própria no 3DS, com a mesma base de personagens. Leve e fluido em todos os modelos de 3DS (Old, Old XL, New, New XL, 2DS, New 2DS XL), meta 60 fps.
+>
+> Estilo: sprites estilo SNK, câmera na distância do KOF, personagens reconhecíveis a partir das fotos que o Guigo mandar (desenho nosso; **fotos privadas, nunca no repositório**). Nada de assets de empresas: personagens, cenários, músicas e nomes nossos.
 
 ## Como a jogabilidade fica "igual"
 
@@ -60,3 +62,45 @@ Regra de balanceamento: quem é rápido e leve bate menos e voa mais longe; quem
 - **Arquétipo: magia das trevas** (escolha dele) — equilibrado-rápido, projéteis de trevas roxos, teleporte/sombra como recuperação, golpes com aura roxa. Referência de balanceamento: jab 3–4%, smash 14–18%, especial neutro (orbe das trevas carregável) 7–16%, especial frente (avanço sombrio) 8–12%, especial cima (teleporte de sombra) 4–6%, especial baixo (onda de trevas/controle) 7–11%, agarrão 8–11%.
 - Opções visuais dele: `opcoes/guigo-personagem.png` (1 camiseta metal, 2 colete metal com chifres \m/, 3 sobretudo trevas roxas) — aguardando ele escolher.
 - **Amigos, família e parentes** entrarão como lutadores a partir de fotos (corpo inteiro em pé + rosto), sempre como desenho estilizado nosso; fotos nunca são copiadas para o projeto/repositório.
+
+## Movimentos do Guigo — descrições dele (2026-12-12)
+
+- **Visual**: magrinho (nunca musculoso), headbanger, misterioso, cabelo cacheado longo roxo escuro. Opção visual escolhida: **2, Colete Metal** (2026-12-11 23:53). Imagem realista 2D aprovada como direção, **ainda não é a oficial**.
+- **Parado (idle)**: em pé reto, braços cruzados, olhando para o adversário; de vez em quando estica os braços, estala os dedos e revira os olhos, ansioso para a luta começar. Incremento escolhido por ele: **aura roxa fraca pulsando nos braços cruzados**. GIF v3 (`opcoes/guigo-idle-v3.gif`) gerado e enviado — **aguardando aprovação dele**; versões anteriores rejeitadas (gesto 🤘 no idle e corpo musculoso).
+- **Taunt**: toca guitarra invisível e termina com o chifrinho 🤘 (o gesto é só no taunt, não no idle).
+- **Regra de trabalho**: antes de gerar imagem/vídeo/GIF, aguardar os detalhes dele, dar opções de incremento e só gerar após o "pode gerar". Movimentos um de cada vez. Jogo leve e fluido em todos os modelos de 3DS (Old e New).
+
+## Guigo Fighters — tudo confirmado (2026-12-12)
+
+Pedido dele: "Faz tudo que já temos confirmado até agora."
+
+### Plataformas e base
+- **Guigo Fighters 3DS** e **Guigo Fighters Mobile** — dois repositórios.
+- **Base MUGEN**: no Mobile, motor aberto estilo MUGEN/Ikemen GO (menu, rounds, vida, CPU prontos; nós criamos personagens/cenários/golpes). No 3DS, versão leve própria com a mesma base de personagens. Leve e fluido em todos os modelos de 3DS.
+- Mobile: APK com botões virtuais na tela para movimentar e fazer as ações.
+
+### Estilo visual e ritmo de jogo
+- Sprites estilo SNK, câmera na distância do KOF, jogo mais 2D mas reconhecível: quem é quem a partir das fotos das pessoas que ele mandar.
+- **Ritmo igual ao The King of Fighters 2002** (confirmado por ele): personagens fluidos, movimentação rápida e responsiva, corrida, pulos curtos e longos, combos rápidos, câmera e sensação equivalentes — mecânicas genéricas do gênero, **sem copiar assets nem código da SNK**. Parâmetros do Guigo no MUGEN já ajustados para esse ritmo (andar/correr/pulos rápidos, fricção alta para parar e virar na hora, animações curtas).
+- Fotos são privadas, só referência de desenho, nunca vão ao repositório.
+
+### Guigo — lutador nº 1
+- Magrinho (**nunca musculoso**), headbanger, misterioso, cabelão cacheado roxo escuro solto, bigode com cavanhaque, olhos com sombra/lápis, colete/jaqueta metal preta, camiseta com a logo **Darkness Metal** (não Iron Maiden), jeans rasgado, tênis. Arquétipo **magia das trevas**, equilibrado-rápido.
+- **Idle**: em pé reto, braços cruzados com aura roxa fraca pulsando, olhando para o adversário; às vezes estica os braços, estala os dedos e revira os olhos, ansioso para a luta começar.
+- **Taunt 1**: toca guitarra invisível e termina com o chifrinho. **Taunt 2**: estica os braços para frente cruzando as mãos, estala praticamente todos os dedos das duas mãos e demonstra ansiedade.
+- Golpes de trevas: orbe das trevas carregável, avanço sombrio, teleporte de sombra, onda de trevas.
+
+### Companheira — raposinha das trevas (aprovada, não mexer)
+- Raposinha **original** nossa, preta com anéis azuis brilhantes (inspirada no Umbreon Shiny, sem usar o personagem da Nintendo, para não arriscar o repositório).
+- Fica sempre no chão, ao lado das pernas do Guigo, seguindo ele onde ele for. **Ele aprovou e pediu para não mexer mais nela.**
+
+### Cenário de prática
+- Grade quadriculada roxa escura (fundo e chão), estilo modo de treino dos jogos de luta famosos. É o primeiro cenário.
+
+### Lista completa do jogo (dele)
+Menu, intro, cenários e plataformas, opções de partida (tempo, vidas), modos (história, versus CPU, treino), ícone, banner, som do banner, som da intro, música de cada cenário, sons dos golpes/ações/botões, configurações de som, vidas no versus CPU, dificuldade da CPU — o mais parecido possível com os originais, do nosso jeito. Uma coisa de cada vez.
+
+### Regras de trabalho
+- Antes de gerar imagem/vídeo/GIF: aguardar os detalhes dele, dar **pelo menos 5 variações de opções diferentes, sempre com imagem real ou o mais parecido possível**, e só gerar após o "pode gerar".
+- Repositório é o registro vivo: salvar ideias e trabalho; só substituir o que ele confirmar que pode substituir. Vale para todos os homebrews.
+- Economizar o limite de uso para durar até a renovação; avisar a cada 10%.
