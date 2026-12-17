@@ -1,6 +1,16 @@
-/* Aquela Galera The Fighting Game 3DS 0.12.0 — DarknessMetal7.
+/* Aquela Galera The Fighting Game 3DS 0.13.0 — DarknessMetal7.
+ * 0.13.0: FONTE E CORES DO NOME unificadas com a logo Opcao 1
+ * aprovada em TODAS as telas (AQUELA branco brush inclinado,
+ * GALERA roxo vibrante grande, THE FIGHTING GAME branco na
+ * barra escura, corte vermelho/roxo): gfx/logo.png novo
+ * 512x225 transparente da arte aprovada (saiu o gotico
+ * laranja/roxo com espinhos do titulo/intro/menu/creditos/
+ * splash/formato/PvP), menu principal igual ao Mobile (logo
+ * larga no topo a esquerda, paineis embaixo, Batuta/Darkness/
+ * Alex fieis a direita; so o controle muda), banner/icone
+ * aprovados sem alteracao. gfx.zip regenerado (logo novo).
  * 0.12.0: MENUS MODERNOS combinando com a logo opcao 1
- * (luar roxo + vermelho), SEM alterar logo/icone/banner e
+ * (luar roxo + vermelho), sem lavaredas nas pontas e
  * sem lavaredas nas pontas dos menus: saiu a grade roxa
  * synthwave e as chamas do rodape/logo; fundo luar escuro
  * roxo/vermelho (lua roxa, skyline, riscos diagonais limpos,
@@ -2065,18 +2075,18 @@ static void placaMenuM(float x,float y,float w,float h,int sel){
  if(sel){float dx=x+30+((frame/10)%2)*3,dy=y+h/2;
   triM(dx,dy-8,dx+7,dy,dx,dy+8,COR(255,255,255));
   triM(dx,dy-8,dx,dy+8,dx-7,dy,COR(250,204,21));}}
-/* logo INALTERADA (gfx/logo.png da opcao 1): so halo suave
- * roxo/vermelho atras, sem as lavaredas de codigo em volta */
+/* logo da Opcao 1 aprovada (gfx/logo.png 512x225 transparente,
+ * AQUELA branco brush, GALERA roxo grande, THE FIGHTING GAME
+ * branco, corte vermelho/roxo): halo roxo suave atras, sem
+ * moldura/poster e sem lavaredas de codigo em volta. Largura
+ * com teto de 880 pra intro/splash nunca sairem da tela. */
 static void logoEmM(float cx,float centroY,float altura){
- float larg=altura*174.0f/210.0f;
- /* sombra + moldura fina: o fundo preto da logo vira poster */
- rectM(cx-larg/2+6,centroY-altura/2+7,larg,altura,CORA(0,0,0,110));
+ float larg=altura*512.0f/225.0f;
+ if(larg>880){larg=880;altura=larg*225.0f/512.0f;}
+ elipseM(cx-larg/2,centroY-altura/2,larg,altura,
+  CORA(139,92,246,34));
  desenharFundo(0,SX(cx-larg/2),SY(centroY-altura/2),
-  SW(larg),SH(altura));
- caixaM(cx-larg/2,centroY-altura/2,larg,altura,CORA(0,0,0,0),
-  CORA(139,92,246,130));
- linhaM(cx-larg/2,centroY+altura/2,cx+larg/2,centroY+altura/2,
-  CORA(220,38,38,170));}
+  SW(larg),SH(altura));}
 static void logoM(float centroY,float altura){
  logoEmM(480,centroY,altura);}
 /* sprite nas coordenadas do Mobile; virado = direcao que ele olha.
@@ -2389,43 +2399,41 @@ static void desenharTituloTopo(void){
   elipseM(ax-46,536,92,13,CORA(0,0,0,140));
   spriteT(i,0,frameIdleClip(i,i*11),ax,542,142,ax<480?1:-1,0,1,1,
    COL_WHITE,0,0);}
- logoM(184,348);
- textoM("By DarknessMetal7",480,374,21,COR(216,180,254),0);
+ logoM(178,300);
+ textoM("By DarknessMetal7",480,366,21,COR(216,180,254),0);
  if((frame/26)%2==0){
   placaMenuM(340,392,280,54,1);
   textoContornoM("APERTE START",480,430,32,COR(255,255,255),
    COR(90,40,0));}
  textoM("SELECT pontuacoes - parado entra a demonstracao",480,488,16,
   COR(205,190,230),0);
- textoM("versao 0.12.0",480,514,15,COR(170,155,205),0);}
+ textoM("versao 0.13.0",480,514,15,COR(170,155,205),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
- logoEmM(188,208,372); /* logo opcao 1 grande, inalterada */
- textoM("By DarknessMetal7",188,424,19,COR(216,180,254),0);
- textoM("versao 0.12.0",188,452,15,COR(170,155,205),0);
- /* 0.11.0: sem 3 CONTRA 3 / 2 JOGADORES redundantes; o
-  * formato mora dentro do ARCADE e do VS */
+ /* 0.13.0 menu igual ao Mobile: logo Opcao 1 larga no topo a
+  * esquerda, opcoes em paineis inclinados embaixo, amigos
+  * fieis grandes a direita (Batuta, Darkness magrinho de
+  * cabelao roxo e Alex); so muda o controle (D-pad + A). */
+ elipseM(618-46,530-8,92,15,CORA(0,0,0,140));
+ elipseM(884-46,530-8,92,15,CORA(0,0,0,140));
+ elipseM(752-52,540-9,104,16,CORA(0,0,0,140));
+ spriteT(1,0,frameIdleClip(1,11),618,530,273,1,0,1,1,COL_WHITE,0,0);
+ spriteT(5,0,frameIdleClip(5,55),884,530,268,-1,0,1,1,COL_WHITE,0,0);
+ spriteT(0,0,frameIdleClip(0,0),752,540,330,1,0,1,1,COL_WHITE,0,0);
+ logoEmM(288,104,196);
  const char*itens[6]={"ARCADE","VS","TREINO",
   "PONTUACOES","OPCOES","CREDITOS"};
- const char*desc[6]={"solo, dupla, team",
-  "CPU ou jogador","aprenda golpes",
-  "recordes","tempo, som, cenario","quem fez"};
- for(int i=0;i<6;i++){float y=58+i*56;int sel=i==menuSel;
-  placaMenuM(sel?382:394,y,sel?540:528,46,sel);
-  textoM(itens[i],sel?468:478,y+33,29,
+ const char*desc[6]={"1v1 - 2v2 - 3v3 + chefao",
+  "CPU ou jogador","aprenda os golpes",
+  "recordes","tempo, som e cenario","quem fez o jogo"};
+ for(int i=0;i<6;i++){float y=214+i*50;int sel=i==menuSel;
+  placaMenuM(48,y,480,43,sel);
+  textoM(itens[i],128,y+31,27,
    sel?COR(255,255,255):COR(226,216,248),-1);
-  textoM(desc[i],896,y+31,16,sel?COR(255,238,238):
-   COR(172,158,206),1);}
- /* Alex x Mushi fieis no rodape (a intro em miniatura) */
- elipseM(758,534,104,13,CORA(0,0,0,140));
- elipseM(852,534,104,13,CORA(0,0,0,140));
- spriteT(5,0,frameIdleClip(5,0),810,542,132,1,0,1,1,COL_WHITE,0,0);
- spriteT(4,0,frameIdleClip(4,17),904,542,132,-1,0,1,1,COL_WHITE,0,0);
- textoM("D-pad escolhe - A confirma - B sai",560,478,16,
-  COR(205,190,230),0);
- linhaM(392,496,728,496,CORA(220,38,38,130));
- textoM("1 VS 1 - 2 VS 2 - 3 VS 3 no Arcade e no VS",560,522,15,
-  COR(170,155,205),0);}
+  textoM(desc[i],488,y+28,14,
+   sel?COR(255,238,238):COR(172,158,206),1);}
+ textoM("versao 0.13.0 - D-pad escolhe, A confirma",52,532,14,
+  COR(200,180,230),-1);}
 /* placa inclinada grande das telas de formato/VS */
 static void placaFormato(float y,const char*nome,const char*desc,int sel){
  placaMenuM(sel?186:196,y,sel?588:568,64,sel);
@@ -2441,8 +2449,8 @@ static void placaFormato(float y,const char*nome,const char*desc,int sel){
  * 3 VS 3; no VS, etapa 1 e VS CPU e o D-pad esquerda/
  * direita muda pra VS JOGADOR (A confirma, B volta). */
 static void desenharFormatoTopo(void){
- C2D_SceneBegin(topTarget);fundoMenuM();logoM(66,132);
- textoM("By DarknessMetal7",480,140,16,COR(216,180,254),0);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(62,110);
+ textoM("By DarknessMetal7",480,132,16,COR(216,180,254),0);
  char buf[96];
  if(formatoEtapa==0){
   textoContornoM(formatoArcade?"ARCADE":"VS",480,196,44,
@@ -2478,7 +2486,7 @@ static void desenharFormatoTopo(void){
   textoM("CONFIRMAR (A)",480,444,26,COR(255,255,255),0);
   textoM("Esquerda/direita muda - B volta",480,502,16,
    COR(190,170,225),0);}
- textoM("versao 0.12.0",480,530,14,COR(150,130,185),0);}
+ textoM("versao 0.13.0",480,530,14,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
  rectM(240,0,480,452,CORA(6,3,16,96)); /* centro legivel */
@@ -2683,7 +2691,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?22:26,COR(255,255,255),0);
- textoM("versao 0.12.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.13.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -3583,10 +3591,10 @@ static void desenharOpcoesTopo(void){
  placaMenuM(380,452,200,52,0);
  textoM("VOLTAR (B)",480,487,28,COR(255,255,255),0);}
 static void desenharCreditosTopo(void){
- C2D_SceneBegin(topTarget);fundoMenuM();logoM(150,240);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(150,200);
  textoM("CREDITOS",480,316,44,COR(255,255,255),0);
- textoM("Aquela Galera The Fighting Game",480,356,23,COR(250,204,21),0);
- textoM("By DarknessMetal7",480,392,30,COR(255,255,255),0);
+ textoM("Aquela Galera The Fighting Game",480,356,23,COR(255,255,255),0);
+ textoM("By DarknessMetal7",480,392,30,COR(216,180,254),0);
  textoM("Darkness (trevas) - Batuta, O Barbudo (death/punk)",480,410,20,COR(216,180,254),0);
  textoM("Nuscas Samambaia (lerdo/PC) - Piu Poi Pangua (rap/pato)",480,430,20,COR(216,180,254),0);
  textoM("Mushi Sales Mushimba (talento/drama) - Alex Freire (dramatico)",480,450,20,COR(216,180,254),0);
@@ -3643,7 +3651,7 @@ static void desenharIntroTopo(void){
     COR(216,180,254),0);}}
  float pl=(t-5.6f)/1.5f;
  if(pl>0){if(pl>1)pl=1;float suave=1-(1-pl)*(1-pl)*(1-pl);
-  logoM(238-(1-suave)*120,400*(0.6f+0.4f*suave));
+  logoM(228-(1-suave)*120,340*(0.6f+0.4f*suave));
   textoM("By DarknessMetal7",480,446,22,COR(216,180,254),0);}
  if(t>7.4f&&(frame/26)%2==0){
   placaMenuM(300,458,360,54,1);
@@ -3658,11 +3666,11 @@ static void desenharSplashTopo(void){
  float ease=1-(1-q)*(1-q);
  for(int k=0;k<6;k++)spriteT(k,0,frameIdleClip(k,k*11),
    110+k*148,545,205,k<3?1:-1,0,1,1,COR(30,20,50),0.38f,0);
- logoM(215,170+230*ease);
+ logoM(205,150+190*ease);
  placaMenuM(300,420,360,72,0);
  if(q>0.35f)textoM("By DarknessMetal7",480,448,30,
   COR(216,180,254),0);
- if(q>0.6f)textoM("versao 0.12.0",480,482,18,COR(150,130,185),0);
+ if(q>0.6f)textoM("versao 0.13.0",480,482,18,COR(150,130,185),0);
  rectM(0,0,960,540,CORA(0,0,0,(int)(200*(1-q)))); /* fade-in */}
 /* 0.6.0 PONTUACOES: placar arcade de 8 (salvo no SD). */
 static void desenharPontosTopo(void){
@@ -4339,7 +4347,7 @@ static void itemPvp(float y,const char *nome,const char *desc,int sel){
  if(desc)textoM(desc,284,y+52,14,sel?COR(255,238,238):
   COR(200,180,230),-1);}
 static void desenharPvpTopo(void){
- C2D_SceneBegin(topTarget);fundoMenuM();logoM(76,140);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(70,125);
  char buf[128];
  snprintf(buf,sizeof(buf),"VS JOGADOR %s",formatoNome());
  textoM(buf,480,176,40,COR(250,204,21),0);
@@ -4393,7 +4401,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   placaMenuM(350,368,260,56,0);
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.12.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.13.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
