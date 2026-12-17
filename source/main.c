@@ -1,4 +1,22 @@
-/* Aquela Galera The Fighting Game 3DS 0.11.0 — DarknessMetal7.
+/* Aquela Galera The Fighting Game 3DS 0.12.0 — DarknessMetal7.
+ * 0.12.0: MENUS MODERNOS combinando com a logo opcao 1
+ * (luar roxo + vermelho), SEM alterar logo/icone/banner e
+ * sem lavaredas nas pontas dos menus: saiu a grade roxa
+ * synthwave e as chamas do rodape/logo; fundo luar escuro
+ * roxo/vermelho (lua roxa, skyline, riscos diagonais limpos,
+ * brasas discretas), paineis inclinados limpos com destaque
+ * pulsante roxo->vermelho e losango, logo grande a esquerda
+ * no menu principal com Alex/Mushi fieis no rodape, titulo/
+ * formato/VS CPU-Jogador/transporte PvP/selecao/opcoes/
+ * creditos/pontuacoes/pausa/splash/ending no mesmo visual,
+ * ? do aleatorio sem chamas, baloes da intro sem encostar e
+ * APERTE START em placa limpa; tela de baixo com o mesmo
+ * fundo e comandos do lutador. Logica/modos 0.11.0 intactos
+ * (Arcade/VS 1v1 2v2 3v3, VS CPU/Jogador, UDS + Wi-Fi
+ * internet, sem Bluetooth no 3DS), intro da praca mantida,
+ * sprites fieis (Darkness magrinho, sem raposa), poucas
+ * primitivas a mais, leve no Old 3DS 64MB. Sem asset novo:
+ * gfx.zip nao muda. Sem upload nesta etapa.
  * 0.11.0: FORMATOS 1 VS 1 / 2 VS 2 / 3 VS 3 (igual ao Mobile,
  * so controle/tela de baixo diferem). Menu sem itens
  * redundantes: ARCADE abre 1 VS 1 SOLO, 2 VS 2 DUPLA e
@@ -1967,44 +1985,100 @@ static void textoContornoM(const char*s,float x,float y,float tam,u32 c,u32 cont
  textoM(s,x-2,y,tam,cont,0);textoM(s,x+2,y,tam,cont,0);
  textoM(s,x,y-2,tam,cont,0);textoM(s,x,y+2,tam,cont,0);
  textoM(s,x,y,tam,c,0);}
-static void gradeM(void){ /* 0.3.18: fundo arcade limpo */
- for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
-  rectM(0,yy,960,6,COR(20-(int)(13*t),8-(int)(5*t),38-(int)(22*t)));}
- for(int x=0;x<=960;x+=80)linhaM(x,0,x,452,CORA(139,92,246,42));
- for(int y=0;y<=452;y+=80)linhaM(0,y,960,y,CORA(139,92,246,42));
- rectM(0,451,960,3,CORA(168,85,247,170));
- for(int i=-8;i<=8;i++)linhaM(480+i*60,452,480+i*150,540,CORA(168,85,247,90));
- for(int j=1;j<=3;j++)linhaM(0,452+j*j*9,960,452+j*j*9,CORA(168,85,247,90));
- /* vinheta lateral */
- for(int i=0;i<6;i++){int a=92-i*15;
-  rectM(i*9,0,9,540,CORA(0,0,0,a));rectM(960-(i+1)*9,0,9,540,CORA(0,0,0,a));}}
-static void chamasM(float forca){ /* 0.3.18: chamas baixas
- * so no rodape, em degraus de 3 frames (sem zigzag no topo) */
- float t=(frame/3)*3/60.0f;
- for(int i=0;i<26;i++){float x=i*(960/25.0f);
-  float onda=sinf(t*3.1f+i*1.7f)*0.5f+sinf(t*5.3f+i*0.9f)*0.5f;
-  float h=(30+20*(0.5f+0.5f*onda))*forca;
-  triM(x-34,540,x+onda*10,540-h,x+34,540,CORA(220,38,38,72));
-  triM(x-18,540,x+onda*7,540-h*0.6f,x+18,540,CORA(249,115,22,92));}
- rectM(0,532,960,8,CORA(120,20,20,110));
- for(int i=0;i<34;i++){float sd=i*137.5f;
-  float y=540-fmodf(t*(30+(i%7)*8)+sd,520);
-  float x=fmodf(sd*7.3f,960)+sinf(t*1.8f+i)*14;
-  circuloM(x,y,2.0f+(i%4)*0.8f,i%5==0?CORA(250,204,21,140):
-           CORA(249,115,22,140));}}
+/* 0.12.0 FUNDO DOS MENUS combinando com a logo opcao 1:
+ * luar escuro roxo/vermelho, lua roxa a esquerda, estrelas,
+ * skyline/ruinas em silhueta, riscos diagonais limpos de
+ * pincel (sem lavaredas nas pontas), chao com brilho
+ * vermelho e brasas discretas subindo. Poucas primitivas,
+ * leve no Old 3DS; nenhum asset novo. */
+static void fundoMenuM(void){
+ for(int yy=0;yy<540;yy+=20){float t=yy/540.0f;
+  rectM(0,yy,960,21,COR(10+(int)(30*t*t),6+(int)(5*t),
+   36-(int)(14*t)));}
+ for(int i=0;i<64;i++){float sx=fmodf(i*173.3f,960);
+  float sy=fmodf(i*97.7f,340);
+  int tw=70+(int)(70*sinf(frame/28.0f+i*1.3f));
+  circuloM(sx,sy,i%8==0?2.0f:1.2f,CORA(225,220,255,tw));}
+ /* lua roxa (opcao 1) com halo e nuvens em risco */
+ circuloM(150,112,96,CORA(139,92,246,20));
+ circuloM(150,112,68,CORA(168,85,247,26));
+ circuloM(150,112,46,COR(196,164,250));
+ circuloM(136,100,9,CORA(150,110,220,140));
+ circuloM(164,126,7,CORA(150,110,220,120));
+ elipseM(66,128,180,12,CORA(12,6,30,96));
+ elipseM(96,144,150,9,CORA(12,6,30,72));
+ /* riscos diagonais limpos (pincel roxo/vermelho) */
+ triM(560,0,960,0,960,54,CORA(88,36,150,34));
+ triM(700,0,960,0,960,118,CORA(185,28,28,22));
+ triM(0,540,300,540,0,452,CORA(88,36,150,40));
+ linhaM(618,150,900,64,CORA(220,38,38,90));
+ linhaM(646,168,880,96,CORA(168,85,247,80));
+ /* skyline/ruinas em silhueta no horizonte */
+ {static const float alt[14]={86,140,64,112,52,150,74,96,58,
+   128,68,104,80,146};
+  for(int i=0;i<14;i++){float x=i*72-14;
+   rectM(x,452-alt[i]*0.8f,52,alt[i]*0.8f,CORA(8,5,20,205));}}
+ elipseM(430,410,560,72,CORA(220,38,38,18)); /* brilho chao */
+ rectM(0,452,960,88,CORA(9,5,20,238));
+ linhaM(0,452,960,452,CORA(220,38,38,150));
+ linhaM(0,453,960,453,CORA(168,85,247,90));
+ for(int i=0;i<7;i++) /* rachaduras com brasa no chao */
+  linhaM(90+i*128,540,190+i*108,470,CORA(220,70,40,64));
+ /* brasas discretas subindo (nao sao chamas) */
+ for(int i=0;i<20;i++){float sd=i*137.5f;
+  float y=540-fmodf(frame*(0.35f+(i%5)*0.09f)+sd,500);
+  float x=fmodf(sd*7.3f,960)+sinf(frame/42.0f+i)*12;
+  circuloM(x,y,1.6f+(i%3)*0.7f,i%4==0?CORA(250,204,21,105):
+   i%2?CORA(248,113,113,95):CORA(196,132,255,95));}
+ for(int i=0;i<5;i++){int a=84-i*16; /* vinheta lateral */
+  rectM(i*9,0,9,540,CORA(0,0,0,a));
+  rectM(960-(i+1)*9,0,9,540,CORA(0,0,0,a));}}
+/* 0.12.0 placa inclinada limpa dos menus: sombra, corpo
+ * roxo->vermelho quando selecionada, brilho no topo, borda
+ * pulsante e losango; pontas retas, sem lavaredas. */
+static void placaMenuM(float x,float y,float w,float h,int sel){
+ float incl=h*0.42f;if(incl>26)incl=26;
+ float corte=x+w*0.62f;
+ triM(x+incl+5,y+6,x+w+5,y+6,x+w-incl+5,y+h+6,CORA(0,0,0,125));
+ triM(x+incl+5,y+6,x+w-incl+5,y+h+6,x+5,y+h+6,CORA(0,0,0,125));
+ triM(x+incl,y,corte,y,corte-incl*0.4f,y+h,
+  sel?CORA(109,40,217,244):CORA(17,11,36,224));
+ triM(x+incl,y,corte-incl*0.4f,y+h,x,y+h,
+  sel?CORA(109,40,217,244):CORA(17,11,36,224));
+ triM(corte,y,x+w,y,x+w-incl,y+h,
+  sel?CORA(185,28,28,244):CORA(30,13,38,224));
+ triM(corte,y,x+w-incl,y+h,corte-incl*0.4f,y+h,
+  sel?CORA(185,28,28,244):CORA(30,13,38,224));
+ triM(x+incl,y,x+w,y,x+w-incl*0.2f,y+5,
+  CORA(255,255,255,sel?64:22)); /* brilho do topo */
+ int pulso=sel?170+(int)(70*sinf(frame/8.0f)):255;
+ u32 borda=sel?CORA(250,204,21,pulso):CORA(120,84,190,190);
+ linhaM(x+incl,y,x+w,y,borda);
+ linhaM(x,y+h,x+w-incl,y+h,borda);
+ linhaM(x+incl,y,x,y+h,sel?COR(250,204,21):CORA(139,92,246,170));
+ linhaM(x+w,y,x+w-incl,y+h,sel?COR(248,113,113):CORA(139,92,246,170));
+ /* faixa de acento inclinada na esquerda */
+ triM(x+incl*0.55f,y+4,x+incl*0.55f+7,y+4,x+7,y+h-4,
+  sel?COR(250,204,21):CORA(109,40,217,200));
+ triM(x+incl*0.55f,y+4,x+7,y+h-4,x,y+h-4,
+  sel?COR(250,204,21):CORA(109,40,217,200));
+ if(sel){float dx=x+30+((frame/10)%2)*3,dy=y+h/2;
+  triM(dx,dy-8,dx+7,dy,dx,dy+8,COR(255,255,255));
+  triM(dx,dy-8,dx,dy+8,dx-7,dy,COR(250,204,21));}}
+/* logo INALTERADA (gfx/logo.png da opcao 1): so halo suave
+ * roxo/vermelho atras, sem as lavaredas de codigo em volta */
+static void logoEmM(float cx,float centroY,float altura){
+ float larg=altura*174.0f/210.0f;
+ /* sombra + moldura fina: o fundo preto da logo vira poster */
+ rectM(cx-larg/2+6,centroY-altura/2+7,larg,altura,CORA(0,0,0,110));
+ desenharFundo(0,SX(cx-larg/2),SY(centroY-altura/2),
+  SW(larg),SH(altura));
+ caixaM(cx-larg/2,centroY-altura/2,larg,altura,CORA(0,0,0,0),
+  CORA(139,92,246,130));
+ linhaM(cx-larg/2,centroY+altura/2,cx+larg/2,centroY+altura/2,
+  CORA(220,38,38,170));}
 static void logoM(float centroY,float altura){
- float larg=altura*174.0f/210.0f,t=frame/60.0f;
- elipseM(480-altura*0.46f,centroY-altura*0.46f,altura*0.92f,altura*0.92f,
-         CORA(249,115,22,40));
- for(int i=0;i<30;i++){float ang=i*6.2832f/30;
-  float onda=sinf(t*4.2f+i*1.9f)*0.5f+sinf(t*6.7f+i*0.8f)*0.5f;
-  float comp=altura*(0.10f+0.07f*(0.5f+0.5f*onda));
-  float bx=480+cosf(ang)*larg*0.46f,by=centroY+sinf(ang)*altura*0.44f;
-  float px=bx+cosf(ang)*comp+onda*altura*0.03f;
-  float py=by+sinf(ang)*comp-comp*0.55f;
-  float tx=-sinf(ang)*altura*0.045f,ty=cosf(ang)*altura*0.045f;
-  triM(bx-tx,by-ty,px,py,bx+tx,by+ty,CORA(220,38,38,110));}
- desenharFundo(0,SX(480-larg/2),SY(centroY-altura/2),SX(larg),SY(altura));}
+ logoEmM(480,centroY,altura);}
 /* sprite nas coordenadas do Mobile; virado = direcao que ele olha.
  * Frente a frente sempre (selecao, luta e vitoria, igual ao Mobile).
  * Auditoria 0.3.6 (todas poses/skins dos 6): sprites de perfil
@@ -2269,8 +2343,8 @@ static void pracaNoiteM(float camY){
  circuloM(770,98,5,COR(205,214,230));
  float palcoY=150+oy;
  if(palcoY<620){
-  caixaM(258,palcoY,444,62,CORA(16,8,34,235),COR(239,68,68));
-  textoM("SHOW DE METAL",480,palcoY+44,40,COR(250,204,21),0);
+  caixaM(300,palcoY,360,62,CORA(16,8,34,235),COR(239,68,68));
+  textoM("SHOW DE METAL",480,palcoY+44,36,COR(250,204,21),0);
   for(int i=0;i<=10;i++)linhaM(220+i*52,palcoY-16,246+i*52,palcoY+2,
    COR(90,95,115));
   linhaM(220,palcoY-16,740,palcoY-16,COR(90,95,115));
@@ -2286,7 +2360,7 @@ static void pracaNoiteM(float camY){
     caixaM(bx,by,68,56,COR(18,18,26),COR(70,70,90));
     circuloM(bx+34,by+28,17,COR(52,52,68));
     circuloM(bx+34,by+28,9,COR(28,28,38));}}
-  rectM(258,palcoY+62,444,88,CORA(5,3,12,120));}
+  rectM(300,palcoY+62,360,88,CORA(5,3,12,120));}
  for(int lado=0;lado<2;lado++){float tx=lado?898:62;
   rectM(tx-7,300+oy,14,168,COR(16,26,20));
   circuloM(tx,262+oy,58,COR(16,26,20));
@@ -2294,7 +2368,7 @@ static void pracaNoiteM(float camY){
   circuloM(tx+40,292+oy,40,COR(16,26,20));
   float px=lado?832:128;
   rectM(px-3,252+oy,6,216,COR(40,42,54));
-  circuloM(px,244+oy,34,CORA(255,220,150,60));
+  circuloM(px,244+oy,22,CORA(255,220,150,44));
   circuloM(px,244+oy,10,COR(255,226,160));}
  rectM(0,468+oy,960,72,COR(30,32,46));
  for(int gx=-7;gx<=7;gx++)linhaM(480+gx*64,468+oy,480+gx*160,540+oy,
@@ -2304,29 +2378,31 @@ static void pracaNoiteM(float camY){
  linhaM(0,526+oy,960,526+oy,CORA(170,185,220,70));
  elipseM(300,460+oy,360,52,CORA(220,232,255,36));}
 static void balaoM(float x,float y,const char*fala){
- caixaM(x-62,y-26,124,34,CORA(245,245,250,232),COR(30,27,45));
- triM(x-8,y+8,x+10,y+8,x,y+24,CORA(245,245,250,232));
- textoM(fala,x,y-2,17,COR(30,27,45),0);}
+ float bx=x<80?80:x>880?880:x; /* balao nunca sai/encosta */
+ caixaM(bx-70,y-26,140,34,CORA(245,245,250,235),COR(30,27,45));
+ triM(x-8,y+8,x+10,y+8,x,y+24,CORA(245,245,250,235));
+ textoM(fala,bx,y-2,15,COR(30,27,45),0);}
 static void desenharTituloTopo(void){
- C2D_SceneBegin(topTarget);pracaNoiteM(360);chamasM(0.7f);
- logoM(196,392);
- textoM("By DarknessMetal7",480,414,21,COR(216,180,254),0);
- rectM(0,430,960,110,CORA(4,2,12,90));
+ C2D_SceneBegin(topTarget);pracaNoiteM(360);
+ rectM(0,452,960,88,CORA(4,2,12,60));
  for(int i=0;i<6;i++){float ax=118+i*145;
-  spriteT(i,0,frameIdleClip(i,i*11),ax,566,118,ax<480?1:-1,0,1,1,
+  elipseM(ax-46,536,92,13,CORA(0,0,0,140));
+  spriteT(i,0,frameIdleClip(i,i*11),ax,542,142,ax<480?1:-1,0,1,1,
    COL_WHITE,0,0);}
+ logoM(184,348);
+ textoM("By DarknessMetal7",480,374,21,COR(216,180,254),0);
  if((frame/26)%2==0){
-  triM(252,438,730,438,708,486,CORA(76,18,120,225));
-  triM(252,438,708,486,230,486,CORA(76,18,120,225));
-  linhaM(252,438,730,438,COR(250,204,21));
-  linhaM(230,486,708,486,COR(250,204,21));
-  textoContornoM("APERTE START",480,474,38,COR(250,204,21),COR(90,40,0));}
- textoM("SELECT pontuacoes - parado entra a demonstracao",480,520,16,
-  COR(190,175,220),0);
- textoM("versao 0.11.0",480,494,15,COR(170,155,205),0);}
+  placaMenuM(340,392,280,54,1);
+  textoContornoM("APERTE START",480,430,32,COR(255,255,255),
+   COR(90,40,0));}
+ textoM("SELECT pontuacoes - parado entra a demonstracao",480,488,16,
+  COR(205,190,230),0);
+ textoM("versao 0.12.0",480,514,15,COR(170,155,205),0);}
 static void desenharMenuTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(74,150);
- textoM("By DarknessMetal7",480,160,17,COR(216,180,254),0);
+ C2D_SceneBegin(topTarget);fundoMenuM();
+ logoEmM(188,208,372); /* logo opcao 1 grande, inalterada */
+ textoM("By DarknessMetal7",188,424,19,COR(216,180,254),0);
+ textoM("versao 0.12.0",188,452,15,COR(170,155,205),0);
  /* 0.11.0: sem 3 CONTRA 3 / 2 JOGADORES redundantes; o
   * formato mora dentro do ARCADE e do VS */
  const char*itens[6]={"ARCADE","VS","TREINO",
@@ -2334,41 +2410,38 @@ static void desenharMenuTopo(void){
  const char*desc[6]={"solo, dupla, team",
   "CPU ou jogador","aprenda golpes",
   "recordes","tempo, som, cenario","quem fez"};
- for(int i=0;i<6;i++){float y=178+i*48;int sel=i==menuSel;
-  /* placa inclinada arcade, selecionada acesa */
-  triM(262,y,722,y,700,y+38,sel?CORA(88,36,150,235):CORA(18,10,38,215));
-  triM(722,y,700,y+38,240,y+38,sel?CORA(88,36,150,235):CORA(18,10,38,215));
-  triM(262,y,722,y,700,y+5,CORA(255,255,255,sel?70:28));
-  linhaM(262,y,722,y,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(240,y+38,700,y+38,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(262,y,240,y+38,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(722,y,700,y+38,sel?COR(250,204,21):COR(120,84,190));
-  if(sel){int pulso=120+(int)(80*sinf(frame/9.0f));
-   rectM(262,y-3,460,3,CORA(250,204,21,pulso));
-   textoM(">",292+((frame/10)%2)*4,y+31,28,COR(250,204,21),0);}
-  textoM(itens[i],322,y+31,28,sel?COR(255,255,255):COR(220,210,245),-1);
-  textoM(desc[i],688,y+29,16,sel?COR(240,220,255):COR(170,155,205),1);}
- textoM("D-pad escolhe - A confirma - B sai",480,496,16,COR(190,170,225),0);
- textoM("versao 0.11.0",480,520,16,COR(150,130,185),0);}
+ for(int i=0;i<6;i++){float y=58+i*56;int sel=i==menuSel;
+  placaMenuM(sel?382:394,y,sel?540:528,46,sel);
+  textoM(itens[i],sel?468:478,y+33,29,
+   sel?COR(255,255,255):COR(226,216,248),-1);
+  textoM(desc[i],896,y+31,16,sel?COR(255,238,238):
+   COR(172,158,206),1);}
+ /* Alex x Mushi fieis no rodape (a intro em miniatura) */
+ elipseM(758,534,104,13,CORA(0,0,0,140));
+ elipseM(852,534,104,13,CORA(0,0,0,140));
+ spriteT(5,0,frameIdleClip(5,0),810,542,132,1,0,1,1,COL_WHITE,0,0);
+ spriteT(4,0,frameIdleClip(4,17),904,542,132,-1,0,1,1,COL_WHITE,0,0);
+ textoM("D-pad escolhe - A confirma - B sai",560,478,16,
+  COR(205,190,230),0);
+ linhaM(392,496,728,496,CORA(220,38,38,130));
+ textoM("1 VS 1 - 2 VS 2 - 3 VS 3 no Arcade e no VS",560,522,15,
+  COR(170,155,205),0);}
 /* placa inclinada grande das telas de formato/VS */
 static void placaFormato(float y,const char*nome,const char*desc,int sel){
- triM(212,y,772,y,744,y+64,sel?CORA(88,36,150,240):CORA(18,10,38,218));
- triM(772,y,744,y+64,184,y+64,sel?CORA(88,36,150,240):CORA(18,10,38,218));
- triM(212,y,772,y,744,y+6,CORA(255,255,255,sel?70:28));
- linhaM(212,y,772,y,sel?COR(250,204,21):COR(120,84,190));
- linhaM(184,y+64,744,y+64,sel?COR(250,204,21):COR(120,84,190));
- linhaM(212,y,184,y+64,sel?COR(250,204,21):COR(120,84,190));
- linhaM(772,y,744,y+64,sel?COR(250,204,21):COR(120,84,190));
- if(sel){int pulso=120+(int)(80*sinf(frame/9.0f));
-  rectM(212,y-3,560,3,CORA(250,204,21,pulso));
-  textoM(">",238+((frame/10)%2)*4,y+44,30,COR(250,204,21),0);}
- textoM(nome,272,y+44,32,sel?COR(255,255,255):COR(220,210,245),-1);
- textoM(desc,724,y+42,17,sel?COR(240,220,255):COR(170,155,205),1);}
+ placaMenuM(sel?186:196,y,sel?588:568,64,sel);
+ textoM(nome,sel?282:292,y+44,32,sel?COR(255,255,255):
+  COR(226,216,248),-1);
+ textoM(desc,748,y+44,16,sel?COR(255,238,238):
+  COR(172,158,206),1);
+ if(nome[0]>='1'&&nome[0]<='3'){ /* bolinhas do tamanho do time */
+  int n=nome[0]-'0';
+  for(int k=0;k<n;k++)circuloM(700+k*24,y+18,7,
+   sel?COR(250,204,21):CORA(139,92,246,200));}}
 /* 0.11.0 ARCADE/VS: etapa 0 escolhe 1 VS 1 / 2 VS 2 /
  * 3 VS 3; no VS, etapa 1 e VS CPU e o D-pad esquerda/
  * direita muda pra VS JOGADOR (A confirma, B volta). */
 static void desenharFormatoTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(66,132);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(66,132);
  textoM("By DarknessMetal7",480,140,16,COR(216,180,254),0);
  char buf[96];
  if(formatoEtapa==0){
@@ -2401,22 +2474,20 @@ static void desenharFormatoTopo(void){
   if(vsContraJogador)
    textoM("Bluetooth/Wi-Fi Direct: so no celular",480,382,16,
     COR(170,155,205),0);
-  caixaM(330,408,300,56,COR(109,40,217),COR(250,204,21));
+  placaMenuM(330,408,300,56,1);
   textoM("CONFIRMAR (A)",480,444,26,COR(255,255,255),0);
   textoM("Esquerda/direita muda - B volta",480,502,16,
    COR(190,170,225),0);}
- textoM("versao 0.11.0",480,530,14,COR(150,130,185),0);}
+ textoM("versao 0.12.0",480,530,14,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
- C2D_SceneBegin(topTarget);
- for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
-  rectM(0,yy,960,6,COR(18-(int)(13*t),14-(int)(11*t),48-(int)(32*t)));}
- elipseM(225,35,510,440,CORA(88,28,135,44));
- linhaM(0,58,960,58,CORA(125,211,252,70));
+ C2D_SceneBegin(topTarget);fundoMenuM();
+ rectM(240,0,480,452,CORA(6,3,16,96)); /* centro legivel */
+ elipseM(225,35,510,440,CORA(88,28,135,40));
  float hxs[3]={300,480,660};
  for(int i=0;i<3;i++){float hx=hxs[i];
-  triM(hx,66,hx-115,435,hx+115,435,CORA(125,211,252,16));
-  elipseM(hx-24,54,48,48,CORA(125,211,252,50));
-  elipseM(hx-12,66,24,24,CORA(205,242,255,170));}
+  triM(hx,66,hx-115,435,hx+115,435,CORA(196,164,250,13));
+  elipseM(hx-24,54,48,48,CORA(196,164,250,42));
+  elipseM(hx-12,66,24,24,CORA(238,230,255,160));}
  rectM(0,452,960,88,CORA(10,5,26,130));
  rectM(0,452,960,3,CORA(168,85,247,200));
  int cpu=modo==MODO_PVP?selRemoto:
@@ -2425,8 +2496,8 @@ static void desenharSelecaoTopo(void){
   selCpu;
  int skinCpuDraw=modo==MODO_PVP?skinRemoto:
   ehTime()?skinTimeCpu[0]:skinCpu;
- elipseM(16,80,244,430,CORA(168,85,247,52));
- elipseM(700,80,244,430,CORA(239,68,68,44));
+ elipseM(16,80,244,430,CORA(168,85,247,30));
+ elipseM(700,80,244,430,CORA(239,68,68,24));
  elipseM(48,482,180,20,CORA(0,0,0,175));
  elipseM(732,482,180,20,CORA(0,0,0,175));
  /* grandes de frente um pro outro, se olhando; Assombrado
@@ -2517,17 +2588,17 @@ static void desenharSelecaoTopo(void){
     caixaM(x,y0,38,64,CORA(0,0,0,0),CORA(180,190,255,140));
     caixaM(x+4,y0+4,30,56,CORA(0,0,0,0),CORA(139,92,246,90));
     textoM("?",x+19,y0+43,30,CORA(167,139,250,200),0);}}}
- /* ? preto/vermelho flamejante 2x2 exato */
- elipseM(427,202,106,158,CORA(220,38,38,90));
- caixaM(441,216,78,130,COR(5,2,2),roleta>0?COR(250,204,21):COR(220,38,38));
- u32 coresChama[3]={COR(185,28,28),COR(234,88,12),COR(250,204,21)};
- for(int camada=0;camada<3;camada++){
-  float alt=130*(0.78f-camada*0.18f);
-  for(int i=0;i<7;i++){float cx=449+i*62.0f/6;
-   float trem=sinf(frame/60.0f*11+i*1.7f+camada)*7;
-   float h=alt+trem-abs(i-3)*5,larg=11-camada*2.5f;
-   triM(cx-larg,344,cx+trem*0.4f,344-h,cx+larg,344,coresChama[camada]);}}
- textoContornoM("?",480,299,72,COR(0,0,0),COR(220,38,38));
+ /* ? do aleatorio 2x2: placa limpa roxo/vermelho, sem chamas */
+ elipseM(427,202,106,158,CORA(185,28,28,70));
+ caixaM(441,216,78,130,CORA(14,7,30,246),
+  roleta>0?COR(250,204,21):COR(220,38,38));
+ triM(441,346,519,216,519,252,CORA(109,40,217,90));
+ triM(441,346,441,310,519,216,CORA(109,40,217,90));
+ linhaM(449,338,511,224,CORA(248,113,113,150));
+ {int pulso=120+(int)(80*sinf(frame/8.0f));
+  caixaM(437,212,86,138,CORA(0,0,0,0),
+   CORA(250,204,21,roleta>0?pulso:70));}
+ textoContornoM("?",480,299,72,COR(255,255,255),COR(185,28,28));
  textoM(roleta>0?"ROLETA...":"ALEATORIO",480,338,12,COR(255,255,255),0);
  if(ehTime()){
   caixaM(245,348,116,64,CORA(12,6,28,235),COR(250,204,21));
@@ -2596,8 +2667,7 @@ static void desenharSelecaoTopo(void){
   textoM("PRONTO",138,392,24,COR(74,222,128),0);
  if(modo==MODO_PVP&&prontoRemoto)
   textoM("PRONTO",822,392,24,COR(74,222,128),0);
- caixaM(350,468,260,52,modo==MODO_PVP&&prontoLocal?
-        COR(22,101,52):COR(109,40,217),COR(250,204,21));
+ placaMenuM(350,468,260,52,1);
  if(ehTime()&&modo==MODO_PVP){
   if(selTimeEtapa<tamTime)snprintf(buf,sizeof(buf),
    "CONFIRMAR %d/%d (A)",selTimeEtapa+1,tamTime);
@@ -2613,7 +2683,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?22:26,COR(255,255,255),0);
- textoM("versao 0.11.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.12.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -2794,7 +2864,7 @@ static void desenharComandosTopo(void){
   textoM(linhas[i],480,120+i*17,(i==6||i==10)?21:19,
          (i==6||i==10)?COR(250,204,21):
          (i>=7)?COR(216,180,254):COR(255,255,255),0);
- caixaM(380,428,200,48,COR(109,40,217),COR(250,204,21));
+ placaMenuM(380,428,200,48,1);
  textoM("VOLTAR (B)",480,461,26,COR(255,255,255),0);}
 
 /* 0.3.8 hitbox do treino (so MODO_TREINO + opcao ligada).
@@ -2877,7 +2947,7 @@ static void desenharTimesHud(void){
 static void desenharVsTopo(void){
  char buf[96];float entra=(110-faseTimer)/22.0f;
  if(entra>1)entra=1;if(entra<0)entra=0;
- gradeM();chamasM(0.85f);
+ fundoMenuM();
  triM(0,0,560,0,400,540,CORA(88,36,150,120)); /* metade roxa */
  triM(560,0,960,0,960,540,CORA(120,20,30,110)); /* metade vermelha */
  linhaM(560,0,400,540,COR(250,204,21));
@@ -3482,17 +3552,21 @@ static void desenharLutaTopo(void){
    const char*itensPvp[3]={"CONTINUAR","COMANDOS","SAIR"};
    int nPausa=modo==MODO_PVP?3:5;
    for(int i=0;i<nPausa;i++){float y=modo==MODO_PVP?190+i*74:140+i*62;
-    caixaM(320,y,320,54,CORA(20,10,38,220),
-           i==pausaSel?COR(250,204,21):COR(139,92,246));
-    textoM(modo==MODO_PVP?itensPvp[i]:itens[i],480,y+36,27,i==pausaSel?COR(250,204,21):COR(255,255,255),0);}}}}
+    placaMenuM(i==pausaSel?312:320,y,i==pausaSel?336:320,54,
+     i==pausaSel);
+    textoM(modo==MODO_PVP?itensPvp[i]:itens[i],480,y+36,27,
+     i==pausaSel?COR(255,255,255):COR(226,216,248),0);}}}}
 static void desenharOpcoesTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.5f);
- caixaM(150,24,660,492,CORA(14,7,30,205),COR(139,92,246));
- textoM("OPCOES",480,72,50,COR(255,255,255),0);
+ C2D_SceneBegin(topTarget);fundoMenuM();
+ caixaM(150,24,660,492,CORA(12,6,28,218),COR(139,92,246));
+ textoContornoM("OPCOES",480,72,50,COR(255,255,255),COR(76,18,120));
+ linhaM(300,88,660,88,CORA(220,38,38,160));
  char buf[96];const char*rot[6]={"Tempo do round","Dificuldade da CPU",
   "Som","Musica","Cenario","Hitbox no treino"};
  for(int i=0;i<6;i++){float y=122+i*52;
-  textoM(rot[i],250,y+11,28,COR(255,255,255),-1);
+  if(i==optSel)placaMenuM(182,y-28,410,50,1);
+  textoM(rot[i],250,y+11,28,i==optSel?COR(255,255,255):
+   COR(226,216,248),-1);
   caixaM(600,y-25,200,50,CORA(20,10,38,200),
          i==optSel?COR(250,204,21):COR(139,92,246));
   if(i==0)snprintf(buf,sizeof(buf),"%d",optTempo);
@@ -3506,10 +3580,10 @@ static void desenharOpcoesTopo(void){
   else snprintf(buf,sizeof(buf),"%s",optHitbox?"Ligada":"Desligada");
   textoM(buf,700,y+11,28,COR(250,204,21),0);}
  textoM("D-pad muda - baixo+X = golpe forte",480,440,19,COR(200,180,230),0);
- caixaM(380,452,200,52,CORA(20,10,38,200),COR(139,92,246));
+ placaMenuM(380,452,200,52,0);
  textoM("VOLTAR (B)",480,487,28,COR(255,255,255),0);}
 static void desenharCreditosTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.6f);logoM(150,240);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(150,240);
  textoM("CREDITOS",480,316,44,COR(255,255,255),0);
  textoM("Aquela Galera The Fighting Game",480,356,23,COR(250,204,21),0);
  textoM("By DarknessMetal7",480,392,30,COR(255,255,255),0);
@@ -3517,7 +3591,7 @@ static void desenharCreditosTopo(void){
  textoM("Nuscas Samambaia (lerdo/PC) - Piu Poi Pangua (rap/pato)",480,430,20,COR(216,180,254),0);
  textoM("Mushi Sales Mushimba (talento/drama) - Alex Freire (dramatico)",480,450,20,COR(216,180,254),0);
  textoM("Assombrado, O Chefao (jogavel e final do Arcade)",480,470,17,COR(235,120,120),0);
- caixaM(380,486,200,44,CORA(20,10,38,200),COR(139,92,246));
+ placaMenuM(380,486,200,44,0);
  textoM("VOLTAR (B)",480,516,24,COR(255,255,255),0);}
 
 /* INTRO (0.10.0, cena do Guigo, igual Mobile): noite numa
@@ -3533,14 +3607,14 @@ static void desenharIntroTopo(void){
  float chao=468+camY;
  if(camY<330){
   static const int amigos[4]={0,1,2,3};
-  static const float ax4[4]={118,232,730,848};
+  static const float ax4[4]={104,238,722,856};
   static const char*falas[4]={"Alex, calma!","Eita!",
-   "Carregando...","Qua?!"};
+   "Carregando","Qua?!"};
   for(int k=0;k<4;k++){float ax=ax4[k];
    elipseM(ax-52,chao-5,104,14,CORA(0,0,0,130));
    spriteT(amigos[k],0,t>2.55f?FR_BLOCK:frameIdleClip(amigos[k],k*11),
     ax,chao+4,196,ax<480?1:-1,0,1,1,COL_WHITE,0,0);
-   if(t>2.7f&&t<5.6f)balaoM(ax,chao-238,falas[k]);}
+   if(t>2.7f&&t<5.6f)balaoM(ax,chao-272+(k%2)*38,falas[k]);}
   float av=(t-1.1f)/1.1f;if(av<0)av=0;if(av>1)av=1;
   av=1-(1-av)*(1-av)*(1-av);
   float alexX=356+av*62;
@@ -3562,41 +3636,41 @@ static void desenharIntroTopo(void){
      ix+cosf(ang)*(14+44*k),iy+sinf(ang)*(14+44*k),
      CORA(255,236,150,(int)(k*255)));}
    circuloM(ix,iy,13*k+4,CORA(255,236,150,(int)(k*255)));
-   textoContornoM("POW!",ix-6,iy-52,34,COR(250,204,21),COR(90,40,0));}
+   textoContornoM("POW!",ix+88,iy-34,30,COR(250,204,21),COR(90,40,0));}
   if(t<3.9f){textoContornoM("ALEX x MUSHI",480,62,30,
     COR(255,255,255),COR(60,30,90));
    textoM("na praca, no show de metal",480,90,17,
     COR(216,180,254),0);}}
  float pl=(t-5.6f)/1.5f;
  if(pl>0){if(pl>1)pl=1;float suave=1-(1-pl)*(1-pl)*(1-pl);
-  chamasM(0.55f*suave);
   logoM(238-(1-suave)*120,400*(0.6f+0.4f*suave));
-  textoM("By DarknessMetal7",480,452,22,COR(216,180,254),0);}
- if(t>7.4f&&(frame/26)%2==0)
-  textoContornoM("APERTE START",480,502,38,COR(250,204,21),COR(90,40,0));
+  textoM("By DarknessMetal7",480,446,22,COR(216,180,254),0);}
+ if(t>7.4f&&(frame/26)%2==0){
+  placaMenuM(300,458,360,54,1);
+  textoContornoM("APERTE START",480,496,36,COR(255,255,255),
+   COR(90,40,0));}
  textoM("botao pula a abertura",480,24,14,CORA(200,180,230,170),0);}
 /* 0.6.0 SPLASH de abertura: logo crescendo sobre a fileira
  * dos lutadores, tela cheia; qualquer botao pula pro titulo. */
 static void desenharSplashTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(1);
+ C2D_SceneBegin(topTarget);fundoMenuM();
  float q=1.0f-splashTimer/170.0f;if(q<0)q=0;if(q>1)q=1;
  float ease=1-(1-q)*(1-q);
  for(int k=0;k<6;k++)spriteT(k,0,frameIdleClip(k,k*11),
    110+k*148,545,205,k<3?1:-1,0,1,1,COR(30,20,50),0.38f,0);
  logoM(215,170+230*ease);
- rectM(280,420,400,72,CORA(5,3,16,190));
+ placaMenuM(300,420,360,72,0);
  if(q>0.35f)textoM("By DarknessMetal7",480,448,30,
   COR(216,180,254),0);
- if(q>0.6f)textoM("versao 0.11.0",480,482,18,COR(150,130,185),0);
+ if(q>0.6f)textoM("versao 0.12.0",480,482,18,COR(150,130,185),0);
  rectM(0,0,960,540,CORA(0,0,0,(int)(200*(1-q)))); /* fade-in */}
 /* 0.6.0 PONTUACOES: placar arcade de 8 (salvo no SD). */
 static void desenharPontosTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.6f);
+ C2D_SceneBegin(topTarget);fundoMenuM();
  textoContornoM("PONTUACOES",480,66,52,COR(250,204,21),COR(90,40,0));
  textoM("MELHORES DO ARCADE",480,96,19,COR(216,180,254),0);
  for(int i=0;i<N_PONTOS;i++){float y=112+i*46;int novo=i==pontosNovoIdx;
-  caixaM(190,y,580,40,novo?CORA(109,40,217,240):CORA(18,10,38,220),
-   novo?COR(250,204,21):COR(91,55,160));
+  placaMenuM(novo?182:190,y,novo?596:580,40,novo);
   char buf[64];snprintf(buf,sizeof(buf),"%d",i+1);
   textoM(buf,222,y+29,24,i==0?COR(250,204,21):COR(200,180,230),0);
   if(placarQuem[i]==IDX_ASSOMBRADO)
@@ -3634,7 +3708,7 @@ static const char *ENDING_TXT[N_SELECAO][3]={
   "Ninguem sabe qual estilo ela usa amanha.",
   "Assombrado, O Chefao, tomou o trono."}};
 static void desenharEndingTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.8f);
+ C2D_SceneBegin(topTarget);fundoMenuM();
  elipseM(480-170,60,340,400,CORA(249,115,22,36));
  if(endingQuem==IDX_ASSOMBRADO)
   sombraChefaoM(480,420,320,1,1,1,0,0,endingSkin,255);
@@ -4259,18 +4333,13 @@ static void atualizarLutaConvidado(u32 down,u32 held){
  if(shake>0)shake-=0.7f;}
 /* desenho da tela PvP (mesmo visual do menu/pausa) */
 static void itemPvp(float y,const char *nome,const char *desc,int sel){
- triM(224,y,736,y,202,y+62,sel?CORA(38,18,66,235):CORA(20,10,38,215));
- triM(736,y,714,y+62,202,y+62,sel?CORA(38,18,66,235):CORA(20,10,38,215));
- linhaM(224,y,736,y,sel?COR(250,204,21):COR(139,92,246));
- linhaM(202,y+62,714,y+62,sel?COR(250,204,21):COR(139,92,246));
- linhaM(224,y,202,y+62,COR(139,92,246));
- linhaM(736,y,714,y+62,COR(139,92,246));
- rectM(216,y+8,10,46,COR(109,40,217));
- if(sel)textoM(">",252,y+42,28,COR(250,204,21),0);
- textoM(nome,282,desc?y+30:y+42,29,COR(255,255,255),-1);
- if(desc)textoM(desc,284,y+52,14,COR(200,180,230),-1);}
+ placaMenuM(sel?194:202,y,sel?572:556,62,sel);
+ textoM(nome,282,desc?y+30:y+42,29,sel?COR(255,255,255):
+  COR(226,216,248),-1);
+ if(desc)textoM(desc,284,y+52,14,sel?COR(255,238,238):
+  COR(200,180,230),-1);}
 static void desenharPvpTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.6f);logoM(76,140);
+ C2D_SceneBegin(topTarget);fundoMenuM();logoM(76,140);
  char buf[128];
  snprintf(buf,sizeof(buf),"VS JOGADOR %s",formatoNome());
  textoM(buf,480,176,40,COR(250,204,21),0);
@@ -4302,7 +4371,7 @@ static void desenharPvpTopo(void){
    if(i<3)textoM(".",x+104,288,40,COR(255,255,255),0);}
   textoM("Esquerda/direita escolhe - cima/baixo muda",480,356,19,
          COR(200,180,230),0);
-  caixaM(330,386,300,56,COR(109,40,217),COR(250,204,21));
+  placaMenuM(330,386,300,56,1);
   textoM("CONECTAR (A)",480,422,26,COR(255,255,255),0);
   textoM("B volta",480,478,18,COR(200,180,230),0);}
  else if(pvpEtapa==3){
@@ -4322,16 +4391,22 @@ static void desenharPvpTopo(void){
  else{ /* erro */
   textoM(pvpStatus,480,262,36,COR(248,113,113),0);
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
-  caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
+  placaMenuM(350,368,260,56,0);
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.11.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.12.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
  * controles fisicos no layout do Mobile (direcional + botoes). */
 static void desenharBaixo(void){
  C2D_SceneBegin(botTarget);
- C2D_DrawRectSolid(0,0,0,BOT_W,BOT_H,COR(5,3,10));
+ for(int yy=0;yy<BOT_H;yy+=12){float t=yy/(float)BOT_H;
+  C2D_DrawRectSolid(0,yy,0,BOT_W,13,
+   COR(10+(int)(26*t*t),6+(int)(4*t),34-(int)(12*t)));}
+ C2D_DrawCircleSolid(292,30,0.3f,34,CORA(139,92,246,40));
+ C2D_DrawCircleSolid(292,30,0.31f,20,CORA(196,164,250,120));
+ C2D_DrawLine(0,64,COR(220,38,38),BOT_W,64,COR(139,92,246),2,0.4f);
+ C2D_DrawLine(0,222,COR(139,92,246),BOT_W,222,COR(220,38,38),1,0.4f);
  int idxLocal=(modo==MODO_PVP&&!pvpHost)?1:0;
  /* Assombrado: identidade sombra, golpes do estilo atual
   * (na selecao o estilo ainda nao foi sorteado: semEstilo) */
@@ -4345,8 +4420,8 @@ static void desenharBaixo(void){
   skinJogador;
  const Ficha*f=&FICHAS[assombLocal?IDX_ASSOMBRADO:quem];
  /* retrato + nome do escolhido */
- C2D_DrawRectSolid(8,8,0.5f,54,54,COR(24,10,46));
- C2D_DrawRectSolid(8,8,0.55f,54,2,COR(139,92,246));
+ C2D_DrawRectSolid(6,6,0.5f,58,58,COR(250,204,21));
+ C2D_DrawRectSolid(8,8,0.52f,54,54,COR(24,10,46));
  if(assombLocal){const SombraSkin*sk=&SOMBRA_SKINS[skinSombraLocal];
   C2D_DrawRectSolid(8,8,0.56f,54,54,COR(2,0,8));
   C2D_DrawEllipseSolid(14,40,0.6f,42,22,COR(10,6,22)); /* ombros */
