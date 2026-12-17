@@ -4688,12 +4688,13 @@ int main(void){
  sheets2[5]=C2D_SpriteSheetLoadFromMem(alex2_t3x,alex2_t3x_size);
  fundos=C2D_SpriteSheetLoadFromMem(fundos_t3x,fundos_t3x_size);
  /* pixel definido estilo arcade: lutador sem borrao linear */
- for(int i=0;i<N_LUTADORES;i++){if(sheets[i])
-  C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets[i],0).tex,
-   GPU_NEAREST,GPU_NEAREST);
-  if(sheets2[i])
-  C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets2[i],0).tex,
-   GPU_NEAREST,GPU_NEAREST);}
+ for(int i=0;i<N_LUTADORES;i++){
+  if(sheets[i]){
+   C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets[i],0).tex,
+    GPU_NEAREST,GPU_NEAREST);}
+  if(sheets2[i]){
+   C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets2[i],0).tex,
+    GPU_NEAREST,GPU_NEAREST);}}
  srand((unsigned)svcGetSystemTick());
  audioInit(); /* sem dspfirm: mudo, sem crash */
  carregarPontos(); /* 0.6.0 placar do SD (falhou = padrao) */
@@ -4872,7 +4873,8 @@ int main(void){
   C3D_FrameEnd(0);}
  pvpFecharTransporte(); /* fecha UDS/SOC se sair no meio do PvP */
  audioExit();
- for(int i=0;i<N_LUTADORES;i++){if(sheets[i])C2D_SpriteSheetFree(sheets[i]);
-  if(sheets2[i])C2D_SpriteSheetFree(sheets2[i]);}
+ for(int i=0;i<N_LUTADORES;i++){
+  if(sheets[i]){C2D_SpriteSheetFree(sheets[i]);}
+  if(sheets2[i]){C2D_SpriteSheetFree(sheets2[i]);}}
  if(fundos)C2D_SpriteSheetFree(fundos);
  C2D_TextBufDelete(textBuf);C2D_Fini();C3D_Fini();gfxExit();return 0;}
