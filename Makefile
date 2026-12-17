@@ -109,6 +109,13 @@ clean:
 else
 #[STRIPPED 81 bytes]
 $(OUTPUT).3dsx : $(OUTPUT).elf $(_3DSXDEPS)
+# Regra explicita do SMDH: a regra padrao do 3ds_rules some se o
+# icon.png nao existir no checkout (CI extrai do gfx.zip), gerando
+# "No rule to make target RealFighters3DS.smdh". Com a regra aqui,
+# a falta do icone falha com mensagem clara no pre-requisito.
+$(OUTPUT).smdh : $(APP_ICON)
+	@echo $(notdir $@)
+	@smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 $(OFILES_SOURCES) : $(HFILES)
 $(OUTPUT).elf : $(OFILES)
 %.bin.o %_bin.h : %.bin
