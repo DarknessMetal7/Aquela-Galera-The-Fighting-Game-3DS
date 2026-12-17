@@ -1,4 +1,4 @@
-/* Real Fighters 3DS 0.3.12 — por DarknessMetal7.
+/* Real Fighters 3DS 0.3.13 — por DarknessMetal7.
  * Igual ao Mobile, comparando lado a lado: mesmas telas, layout,
  * cores e coordenadas (960x540 escalado p/ 400x240), logo, selecao,
  * luta/HUD, vitoria, pausa/comandos, opcoes e creditos. Personagens
@@ -80,10 +80,25 @@
  * (20 de energia cada; sem energia nao executa). Frente = direcao
  * do oponente (virado), tras = oposta. Prioridade no X: cima+X
  * unico > baixo+X forte > frente+X > tras+X > X normal.
+ * 0.3.13: PvP 2 JOGADORES igual ao Mobile: LOCAL SEM INTERNET
+ * (UDS local wireless, sem roteador) e ONLINE (sockets SOC,
+ * porta 7777, IP do host). Host = PLAYER 1 esquerda e simula os
+ * dois; convidado = PLAYER 2 direita, manda inputs e recebe
+ * snapshots ~30x/s. Selecao com PRONTO dos dois, pausa
+ * CONTINUAR/COMANDOS/SAIR, revanche so com os dois no A.
+ * Personagens/skins/cenarios/balanceamento inalterados.
  */
 #include <3ds.h>
 #include <citro2d.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <malloc.h>
 #include <math.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -124,8 +139,8 @@
 
 enum { POSE_IDLE,POSE_ANDAR,POSE_SOCO,POSE_CHUTE,POSE_ESPECIAL,
        POSE_TAUNT,POSE_AGACHAR,POSE_PULAR,POSE_HIT,POSE_VITORIA };
-enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS };
-enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO };
+enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS,TELA_PVP };
+enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO,MODO_PVP };
 enum { FASE_INTRO,FASE_LUTANDO,FASE_FIM_ROUND,FASE_FIM_LUTA };
 /* fundos: 0 logo, 1 bar(Usina), 2 terror, 3 treino.
  * 0.3.12: Usina em proporcao KOF igual ao Mobile (bar 88%,
@@ -256,12 +271,32 @@ static int selJogador=0,selCpu=1,skinJogador=0,skinCpu=0,roleta=0;
 static int arcadeIdx=0,arcadeOrdem[5]; /* 5 oponentes, ordem do array */
 static int optSel=0,optCenario=0,optTempo=60,optDificuldade=1,optSom=1,optMusica=1;
 static int optHitbox=0,optVeioDaPausa=0; /* 0.3.8 hitbox treino (padrao desligada) */
-static int pausaSel=0,mostrandoComandos=0,comboHits=0,comboTimer=0,ultimoToqueDir=0,ultimoToqueFrame=-99;
+static int pausaSel=0,mostrandoComandos=0,comboHits=0,comboTimer=0,comboDono=0;
+static int ultimoToqueDirF[2]={0,0},ultimoToqueFrameF[2]={-99,-99};
 static Lutador lut[2]; static Projetil proj[2]; static Faisca faiscas[90];
 static int fase=FASE_INTRO,faseTimer=0,roundAtual=1,tempoRound=3600,pausado=0;
 static int vencedorRound=-1,cenarioAtual=1; static float shake=0;
 static int hitstop=0; /* 0.3.6: congelamento curto no acerto */
-static u32 bufDown=0,bufHeld=0; static int bufTimer=0; /* buffer de botao */
+static u32 bufDownF[2]={0,0},bufHeldF[2]={0,0};
+static int bufTimerF[2]={0,0}; /* buffer de botao por lutador */
+static u32 entradaHeld[2]={0,0}; /* segurado de cada humano (defesa) */
+/* 0.3.13 PvP: estado (implementacao apos os creditos) */
+static int pvpAtivo=0,pvpHost=0,pvpOnline=0,pvpConectado=0;
+static int pvpEtapa=0,pvpSel=0; /* 0 transporte 1 sala 2 ip 3 espera 4 erro */
+static char pvpStatus[96]="",pvpDetalhe[160]="",pvpIpHost[32]="";
+static int selRemoto=1,skinRemoto=0,prontoLocal=0,prontoRemoto=0;
+static int pvpQuem[2]={0,1},pvpSkin[2]={0,0};
+static u32 remotoDown=0,remotoHeld=0;
+static int revancheLocal=0,revancheRemoto=0,pvpPedidoPausa=0;
+static int pvpUltimoPacote=0,pvpEsperaInicio=0,pvpScanTimer=0;
+static int pvpComecarPendente=0,pvpComecarTimer=0;
+static int ipOct[4]={192,168,0,1},ipSel=0;
+static void pvpReceberPacotes(void);
+static void pvpEnviarSnapshot(void);
+static void pvpSairDaLuta(void);
+static void pvpIniciarPartidaHost(int revanche);
+static int pvpVigiar(void);
+static void pvpReenviarComecar(void);
 
 static float larguraTexto(const char*s,float e){C2D_Text t;float w=0,h=0;
  C2D_TextBufClear(textBuf);C2D_TextParse(&t,textBuf,s);C2D_TextOptimize(&t);
@@ -327,11 +362,17 @@ static void prepararRound(void){
   l->reacaoTipo=l->movDir=0;l->puloVy=l->recuoVel=l->agachaBlend=0;
   l->dirAlcance=l->dirEmpurrao=l->dirVel=0;}
  tempoRound=optTempo*60;fase=FASE_INTRO;faseTimer=75;vencedorRound=-1;
- comboHits=comboTimer=0;hitstop=0;bufTimer=0;}
+ comboHits=comboTimer=0;hitstop=0;bufTimerF[0]=bufTimerF[1]=0;
+ bufDownF[0]=bufDownF[1]=0;}
 static void iniciarLuta(void){
- lut[0].quem=selJogador;lut[0].skin=skinJogador;
- lut[1].quem=modo==MODO_ARCADE?arcadeOrdem[arcadeIdx]:selCpu;
- lut[1].skin=skinCpu;lut[0].vitorias=lut[1].vitorias=0;
+ if(modo==MODO_PVP){ /* host esquerda (P1), convidado direita (P2) */
+  lut[0].quem=pvpQuem[0];lut[0].skin=pvpSkin[0];
+  lut[1].quem=pvpQuem[1];lut[1].skin=pvpSkin[1];}
+ else{
+  lut[0].quem=selJogador;lut[0].skin=skinJogador;
+  lut[1].quem=modo==MODO_ARCADE?arcadeOrdem[arcadeIdx]:selCpu;
+  lut[1].skin=skinCpu;}
+ lut[0].vitorias=lut[1].vitorias=0;
  lut[0].energia=lut[1].energia=30;roundAtual=1;pausado=0;
  cenarioAtual=optCenario==0?1+rand()%3:optCenario;
  prepararRound();tela=TELA_LUTA;}
@@ -410,7 +451,7 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
   l->energia+=4;if(l->energia>100)l->energia=100;return 4;}
  int emCombo=l->hitstun>0||l->y>0; /* ja estava preso/no ar */
  if(l->y==0&&l->atkTimer==0&&l->hitstun==0&&l->puloTimer==0){
-  if(idx==0){u32 h=hidKeysHeld();
+  if(idx==0||modo==MODO_PVP){u32 h=entradaHeld[idx];
    /* segurar tras defende; baixo+tras defende agachado */
    def=(l->virado>0?(h&KEY_LEFT):(h&KEY_RIGHT))!=0;}
   else def=l->iaAcao==2&&modo!=MODO_TREINO;}
@@ -438,8 +479,8 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
    if(l->y>0){l->juggle++;if(l->vy<4.2f)l->vy=4.2f;}}
   /* combo so conta acerto de verdade, e so emenda se ele ja
    * estava em hitstun/no ar (defesa e golpe solto nao contam) */
-  if(idx==1){comboHits=emCombo?comboHits+1:1;
-   comboTimer=hitstun+12;}}
+  if(idx==1||modo==MODO_PVP){comboHits=emCombo?comboHits+1:1;
+   comboTimer=hitstun+12;comboDono=1-idx;}}
  /* pushback no canto: sem espaco pra recuar, quem bateu e
   * empurrado pra tras (senao o combo no canto nao acabava) */
  if(o->y==0&&((dir>0&&l->x>TOP_W-46)||(dir<0&&l->x<46)))
@@ -550,6 +591,9 @@ static void golpeDirecional(int idx,int dir){
  l->poseTimer=l->atkTotal;}
 static void atualizarLutador(int idx,u32 down,u32 held){
  Lutador*l=&lut[idx],*o=&lut[1-idx];const Ficha*f=&FICHAS[l->quem];
+ /* humano: P1 sempre; no PvP o host tambem aplica os inputs
+  * remotos no lut[1] com o mesmo dash/corrida/pulo/buffer */
+ int humano=idx==0||modo==MODO_PVP;
  l->andando=l->agachado=0;l->movDir=0;
  /* recuo suave (pushback com easing) no chao */
  if(l->recuoVel!=0&&l->y==0){l->x+=l->recuoVel;l->recuoVel*=0.78f;
@@ -561,21 +605,22 @@ static void atualizarLutador(int idx,u32 down,u32 held){
  /* 0.3.10 buffer de 8 frames: apertar A/B/X/Y ou cima durante
   * golpe, hitstun, pouso ou derrapada guarda o comando e ele
   * executa assim que liberar (ou na janela de cancelamento) */
- if(idx==0&&fase==FASE_LUTANDO){
+ if(humano&&fase==FASE_LUTANDO){
   if(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP)){
-   bufDown=down;bufHeld=held;bufTimer=8;}
-  else if(bufTimer>0)bufTimer--;}
+   bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=8;}
+  else if(bufTimerF[idx]>0)bufTimerF[idx]--;}
  if(fase==FASE_LUTANDO&&(!ocupado(l)||(podeCancelar(l)&&
-    (idx==1||bufTimer>0||(down&(KEY_A|KEY_B|KEY_X)))))){
+    (!humano||bufTimerF[idx]>0||(down&(KEY_A|KEY_B|KEY_X)))))){
   int esq=0,dir=0,cima=0,baixo=0,soco=0,chute=0,esp=0,taunt=0,unico=0;
   int dirFrente=0,dirTras=0; /* CPU: golpe direcional as vezes */
-  if(idx==0){u32 bd=down,bh=held;
-   if(!(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP))&&bufTimer>0&&bufDown){
-    bd=bufDown;bh=held|bufHeld;bufTimer=0;bufDown=0;} /* usa o buffer */
+  if(humano){u32 bd=down,bh=held;
+   if(!(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP))&&bufTimerF[idx]>0&&bufDownF[idx]){
+    bd=bufDownF[idx];bh=held|bufHeldF[idx];
+    bufTimerF[idx]=0;bufDownF[idx]=0;} /* usa o buffer */
    esq=held&KEY_LEFT;dir=held&KEY_RIGHT;cima=bd&KEY_UP;
    baixo=bh&KEY_DOWN;soco=bd&KEY_A;chute=bd&KEY_B;
    esp=bd&KEY_X;taunt=bd&KEY_Y;unico=(bh&KEY_UP)&&(bd&KEY_X);
-   if(soco||chute||esp||taunt||cima)bufDown=0;}
+   if(soco||chute||esp||taunt||cima)bufDownF[idx]=0;}
   else if(modo!=MODO_TREINO){float dist=fabsf(o->x-l->x);
    /* 0.3.8 CPU tatica: reage a ameaca conforme a dificuldade
     * (facil reage pouco e devagar, dificil le o jogo). A chance
@@ -652,16 +697,16 @@ static void atualizarLutador(int idx,u32 down,u32 held){
   if(baixo&&l->y==0)l->agachado=1;
   /* KOF: toque duplo frente+segurar=corrida, tras tras=dash tras,
    * segurar frente longe tambem corre (igual ao Mobile 0.9.15) */
-  if(idx==0&&l->y==0&&!l->agachado&&!cancelando){
+  if(humano&&l->y==0&&!l->agachado&&!cancelando){
    int tocou=(down&KEY_RIGHT)?1:(down&KEY_LEFT)?-1:0;
-   if(tocou){if(tocou==ultimoToqueDir&&frame-ultimoToqueFrame<=17){
+   if(tocou){if(tocou==ultimoToqueDirF[idx]&&frame-ultimoToqueFrameF[idx]<=17){
       if(tocou==l->virado){l->dashTimer=MECANICAS[l->quem].dashFrente;
        l->dashDir=tocou;l->correndo=1;l->skidTimer=0;}
       else{l->dashTimer=MECANICAS[l->quem].dashTras;l->dashDir=tocou;
        l->invuln=MECANICAS[l->quem].invulnTras;l->correndo=0;
        l->skidTimer=0;}
-      ultimoToqueDir=0;}
-     else{ultimoToqueDir=tocou;ultimoToqueFrame=frame;}}
+      ultimoToqueDirF[idx]=0;}
+     else{ultimoToqueDirF[idx]=tocou;ultimoToqueFrameF[idx]=frame;}}
    int frente=l->virado>0?dir:esq;
    if(frente&&fabsf(o->x-l->x)>90){if(++l->segFrente>18)l->correndo=1;}
    else l->segFrente=0;
@@ -742,7 +787,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
   * CPU segura cima iaPuloSegura frames (2=baixo, 99=alto). */
  if(l->puloTimer>0){
   if(l->cortePulo){
-   int soltou=idx==0?!(held&KEY_UP):(l->iaPuloSegura>0?--l->iaPuloSegura==0:1);
+   int soltou=humano?!(held&KEY_UP):(l->iaPuloSegura>0?--l->iaPuloSegura==0:1);
    if(soltou){l->puloVy=f->pulo*PULO_IMPULSO*MECANICAS[l->quem].cortePulo;
     l->cortePulo=0;}}
   l->x+=l->vx*0.30f; /* desliza um pouco no agachamento */
@@ -752,7 +797,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
                                  FICHAS[l->quem].corProj);}}
  else if(l->cortePulo&&
   l->vy>f->pulo*PULO_IMPULSO*MECANICAS[l->quem].cortePulo){
-  int soltou=idx==0?!(held&KEY_UP):(l->iaPuloSegura>0?--l->iaPuloSegura==0:1);
+  int soltou=humano?!(held&KEY_UP):(l->iaPuloSegura>0?--l->iaPuloSegura==0:1);
   if(soltou){l->vy=f->pulo*PULO_IMPULSO*MECANICAS[l->quem].cortePulo;
    l->cortePulo=0;}}
  else l->cortePulo=0;
@@ -777,7 +822,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
      if(l->atkTimer>0){l->atkTimer=0;l->dirTipo=0;l->atkPendente=0;}}
     soltarPoeira(l->x,0,forte?10:6,(forte?1.25f:0.9f)*ANIMS[l->quem].poeiraEsc);}
    /* pousou segurando frente: retoma a corrida; soltou, para */
-   if(idx==0&&!(l->virado>0?(held&KEY_RIGHT):(held&KEY_LEFT)))
+   if(humano&&!(l->virado>0?(held&KEY_RIGHT):(held&KEY_LEFT)))
     l->correndo=0;}
   else if(l->vy<-11.0f&&(frame+idx)%3==0) /* queda rapida: riscos */
    soltarRisco(l->x+(rand()%25-12),CHAO_Y-60-l->y,
@@ -840,14 +885,19 @@ static void atualizarLutador(int idx,u32 down,u32 held){
      ANIMS[l->quem].cicloCorrida:ANIMS[l->quem].cicloAndar))+idx)%2?
     POSE_ANDAR:POSE_IDLE;
   else l->pose=POSE_IDLE;}}
-static void atualizarLuta(u32 down,u32 held){
+static void atualizarLutaInterna(u32 down,u32 held){
  if(down&KEY_START&&fase!=FASE_FIM_LUTA){pausado=!pausado;pausaSel=0;mostrandoComandos=0;}
  if(pausado){
   if(mostrandoComandos){if(down&(KEY_B|KEY_A))mostrandoComandos=0;return;}
-  if(down&KEY_UP)pausaSel=(pausaSel+4)%5;
-  if(down&KEY_DOWN)pausaSel=(pausaSel+1)%5;
+  int nPausa=modo==MODO_PVP?3:5; /* PvP: CONTINUAR/COMANDOS/SAIR */
+  if(down&KEY_UP)pausaSel=(pausaSel+nPausa-1)%nPausa;
+  if(down&KEY_DOWN)pausaSel=(pausaSel+1)%nPausa;
   if(down&KEY_B)pausado=0;
-  if(down&KEY_A){if(pausaSel==0)pausado=0;
+  if(down&KEY_A){
+   if(modo==MODO_PVP){if(pausaSel==0)pausado=0;
+    else if(pausaSel==1)mostrandoComandos=1;
+    else pvpSairDaLuta();}
+   else if(pausaSel==0)pausado=0;
    else if(pausaSel==1)mostrandoComandos=1;
    else if(pausaSel==2){pausado=0;iniciarLuta();}
    else if(pausaSel==3){optVeioDaPausa=1;optSel=5;tela=TELA_OPCOES;}
@@ -858,6 +908,10 @@ static void atualizarLuta(u32 down,u32 held){
    if(lut[0].vitorias>=2||lut[1].vitorias>=2)fase=FASE_FIM_LUTA;
    else{roundAtual++;prepararRound();}}return;}
  if(fase==FASE_FIM_LUTA){
+  if(modo==MODO_PVP){ /* revanche so com os dois apertando A */
+   if(down&KEY_A)revancheLocal=1;
+   if(down&KEY_B)pvpSairDaLuta();
+   return;}
   if(down&KEY_A){if(modo==MODO_ARCADE&&lut[0].vitorias>=2&&arcadeIdx<4){
      arcadeIdx++;iniciarLuta();}
     else if(modo==MODO_ARCADE&&lut[0].vitorias>=2)tela=TELA_MENU;
@@ -865,7 +919,12 @@ static void atualizarLuta(u32 down,u32 held){
   if(down&KEY_B)tela=TELA_MENU;return;}
  if(hitstop>0){hitstop--;return;} /* 0.3.6 hitstop curto */
  if(comboTimer>0&&--comboTimer==0)comboHits=0;
- atualizarLutador(0,down,held);atualizarLutador(1,down,held);
+ entradaHeld[0]=held;
+ entradaHeld[1]=modo==MODO_PVP?remotoHeld:held;
+ atualizarLutador(0,down,held);
+ if(modo==MODO_PVP){atualizarLutador(1,remotoDown,remotoHeld);
+  remotoDown=0;}
+ else atualizarLutador(1,down,held);
  for(int i=0;i<2;i++){if(!proj[i].ativo)continue;proj[i].x+=proj[i].vx;
   Lutador*alvo=&lut[1-proj[i].dono];
   if(proj[i].x<-20||proj[i].x>TOP_W+20)proj[i].ativo=0;
@@ -892,6 +951,25 @@ static void atualizarLuta(u32 down,u32 held){
  if(fim>=0&&modo!=MODO_TREINO){vencedorRound=fim;
   if(fim<2)lut[fim].vitorias++;fase=FASE_FIM_ROUND;faseTimer=100;}
  else if(fim>=0){prepararRound();fase=FASE_LUTANDO;}}
+static void atualizarLuta(u32 down,u32 held){
+ if(modo==MODO_PVP&&pvpHost){ /* host autoritativo */
+  pvpReceberPacotes();
+  if(tela!=TELA_LUTA)return; /* caiu/erro */
+  if(!pvpVigiar())return;
+  if(pvpPedidoPausa){pvpPedidoPausa=0;
+   if(fase!=FASE_FIM_LUTA){pausado=!pausado;pausaSel=0;
+    mostrandoComandos=0;}}
+  if(pausado||fase==FASE_FIM_LUTA)remotoDown=0;
+  atualizarLutaInterna(down,held);
+  if(tela!=TELA_LUTA)return; /* saiu pela pausa/fim */
+  if(fase==FASE_FIM_LUTA&&revancheLocal&&revancheRemoto)
+   pvpIniciarPartidaHost(1);
+  if(pvpComecarPendente&&frame-pvpComecarTimer>20){
+   /* COMECAR pode se perder no UDS: reenvia ate o ACK */
+   pvpReenviarComecar();}
+  if((frame%2)==0)pvpEnviarSnapshot(); /* ~30x/s */
+  return;}
+ atualizarLutaInterna(down,held);}
 
 /* ---------- desenho: mesmas coordenadas do Mobile (960x540)
  * escaladas p/ a tela de cima do 3DS (400x240) ---------- */
@@ -1038,25 +1116,27 @@ static void desenharTituloTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(1);logoM(222,408);
  textoM("By DarknessMetal7",480,438,22,COR(216,180,254),0);
  if((frame/18)%2==0)textoM("APERTE A PARA COMECAR",480,486,40,COR(250,204,21),0);
- textoM("versao 0.3.12",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.3.13",480,524,17,COR(150,130,185),0);}
 static void desenharMenuTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(94,172);
- textoM("By DarknessMetal7",480,196,19,COR(216,180,254),0);
- const char*itens[5]={"ARCADE","VERSUS","TREINO","OPCOES","CREDITOS"};
- const char*desc[5]={"escada: venca todos","escolha o oponente",
-  "aprenda os golpes","tempo, som e cenario","quem fez o jogo"};
- for(int i=0;i<5;i++){float y=212+i*58;
-  triM(284,y,698,y,262,y+50,CORA(20,10,38,215));
-  triM(698,y,676,y+50,262,y+50,CORA(20,10,38,215));
+ C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(80,148);
+ textoM("By DarknessMetal7",480,166,18,COR(216,180,254),0);
+ const char*itens[6]={"ARCADE","VERSUS","2 JOGADORES","TREINO",
+  "OPCOES","CREDITOS"};
+ const char*desc[6]={"escada: 5 lutas","escolha o oponente",
+  "local/online","aprenda os golpes",
+  "tempo e som","quem fez o jogo"};
+ for(int i=0;i<6;i++){float y=184+i*52;
+  triM(284,y,698,y,262,y+44,CORA(20,10,38,215));
+  triM(698,y,676,y+44,262,y+44,CORA(20,10,38,215));
   linhaM(284,y,698,y,i==menuSel?COR(250,204,21):COR(139,92,246));
-  linhaM(262,y+50,676,y+50,i==menuSel?COR(250,204,21):COR(139,92,246));
-  linhaM(284,y,262,y+50,COR(139,92,246));
-  linhaM(698,y,676,y+50,COR(139,92,246));
-  rectM(276,y+6,10,38,COR(109,40,217));
-  textoM(">",314,y+36,26,COR(250,204,21),0);
-  textoM(itens[i],345,y+36,32,COR(255,255,255),-1);
-  textoM(desc[i],668,y+34,16,COR(200,180,230),1);}
- textoM("versao 0.3.12 - D-pad e A",480,524,17,COR(180,160,210),0);}
+  linhaM(262,y+44,676,y+44,i==menuSel?COR(250,204,21):COR(139,92,246));
+  linhaM(284,y,262,y+44,COR(139,92,246));
+  linhaM(698,y,676,y+44,COR(139,92,246));
+  rectM(276,y+6,10,32,COR(109,40,217));
+  textoM(">",314,y+32,24,COR(250,204,21),0);
+  textoM(itens[i],345,y+32,29,COR(255,255,255),-1);
+  textoM(desc[i],668,y+30,15,COR(200,180,230),1);}
+ textoM("versao 0.3.13 - D-pad e A",480,524,17,COR(180,160,210),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -1074,21 +1154,24 @@ static void desenharSelecaoTopo(void){
   elipseM(hx-15,67,30,30,CORA(205,242,255,205));}
  rectM(0,452,960,88,CORA(10,5,26,130));
  rectM(0,452,960,3,CORA(168,85,247,200));
- int cpu=modo==MODO_ARCADE?arcadeOrdem[arcadeIdx]:selCpu;
+ int cpu=modo==MODO_ARCADE?arcadeOrdem[arcadeIdx]:
+  modo==MODO_PVP?selRemoto:selCpu;
+ int skinCpuDraw=modo==MODO_PVP?skinRemoto:skinCpu;
  elipseM(16,66,244,458,CORA(168,85,247,76));
  elipseM(700,66,244,458,CORA(239,68,68,64));
  elipseM(52,516,172,22,CORA(0,0,0,150));
  elipseM(736,516,172,22,CORA(0,0,0,150));
  /* grandes de frente um pro outro, se olhando */
  spriteM(selJogador,skinJogador,POSE_IDLE,138,542+sinf(frame/9.0f)*3.0f,484,1,0);
- spriteM(cpu,skinCpu,POSE_IDLE,822,542+sinf((frame+17)/9.0f)*3.0f,484,-1,0);
+ spriteM(cpu,skinCpuDraw,POSE_IDLE,822,542+sinf((frame+17)/9.0f)*3.0f,484,-1,0);
  caixaM(424,8,112,30,CORA(12,6,28,220),COR(139,92,246));
  textoM("= VOLTAR",480,29,17,COR(255,255,255),0);
  C2D_DrawEllipseSolid(SX(456),SY(56),0.5f,SX(24),SY(20),CORA(165,220,255,0));
  linhaM(456,66,480,56,COR(165,220,255));linhaM(480,56,504,66,COR(165,220,255));
  linhaM(456,66,480,76,COR(165,220,255));linhaM(480,76,504,66,COR(165,220,255));
- textoM(modo==MODO_ARCADE?"ARCADE":modo==MODO_VERSUS?"MODO VERSUS":"MODO TREINO",
-        480,102,15,COR(216,180,254),0);
+ textoM(modo==MODO_ARCADE?"ARCADE":modo==MODO_VERSUS?"MODO VERSUS":
+        modo==MODO_PVP?(pvpOnline?"2 JOGADORES ONLINE":"2 JOGADORES LOCAL"):
+        "MODO TREINO",480,102,15,COR(216,180,254),0);
  char buf[96];
  textoM("COSTUME",14,24,15,COR(250,204,21),-1);
  textoM(FICHAS[selJogador].skins[skinJogador],250,24,13,COR(216,180,254),1);
@@ -1097,12 +1180,13 @@ static void desenharSelecaoTopo(void){
  textoM("<",33,47,18,COR(255,255,255),0);textoM(">",231,47,18,COR(255,255,255),0);
  snprintf(buf,sizeof(buf),"%02d / 05",skinJogador+1);
  textoM(buf,132,47,18,COR(30,16,8),0);
- textoM(FICHAS[cpu].skins[skinCpu],710,24,13,COR(216,180,254),-1);
- textoM("COSTUME CPU",946,24,15,COR(248,113,113),1);
+ textoM(FICHAS[cpu].skins[skinCpuDraw],710,24,13,COR(216,180,254),-1);
+ textoM(modo==MODO_PVP?"COSTUME AMIGO":"COSTUME CPU",946,24,15,COR(248,113,113),1);
  rectM(710,30,236,22,COR(220,38,38));
  rectM(710,30,38,22,COR(60,16,30));rectM(908,30,38,22,COR(60,16,30));
- textoM("2P",729,47,14,COR(255,255,255),0);textoM("2P",927,47,14,COR(255,255,255),0);
- snprintf(buf,sizeof(buf),"%02d / 05",skinCpu+1);
+ snprintf(buf,sizeof(buf),"%dP",modo==MODO_PVP?(pvpHost?2:1):2);
+ textoM(buf,729,47,14,COR(255,255,255),0);textoM(buf,927,47,14,COR(255,255,255),0);
+ snprintf(buf,sizeof(buf),"%02d / 05",skinCpuDraw+1);
  textoM(buf,828,47,18,COR(255,255,255),0);
  /* nomes grandes na canela */
  rectM(6,408,264,44,CORA(8,4,24,165));
@@ -1121,13 +1205,17 @@ static void desenharSelecaoTopo(void){
   float larg=n*38+(n-1)*2,x0=480-larg/2,y0=150+r*66;
   for(int c=0;c<n;c++,idx++){float x=x0+c*40;
    if(idx<N_LUTADORES){rectM(x,y0,38,64,COR(24,10,46));
-    recorteM(idx,idx==selJogador?skinJogador:idx==cpu?skinCpu:0,
+    recorteM(idx,idx==selJogador?skinJogador:idx==cpu?skinCpuDraw:0,
              x+1,y0+1,36,62,0.16f,0.84f,0.38f,0);
     caixaM(x,y0,38,64,CORA(0,0,0,0),CORA(220,228,255,220));
     if(idx==selJogador){caixaM(x-2,y0-2,42,68,CORA(0,0,0,0),COR(250,204,21));
-     rectM(x,y0,20,16,COR(250,204,21));textoM("1P",x+10,y0+13,11,COR(30,16,8),0);}
+     rectM(x,y0,20,16,COR(250,204,21));
+     snprintf(buf,sizeof(buf),"%dP",modo==MODO_PVP?(pvpHost?1:2):1);
+     textoM(buf,x+10,y0+13,11,COR(30,16,8),0);}
     if(idx==cpu){caixaM(x-2,y0-2,42,68,CORA(0,0,0,0),COR(248,113,113));
-     rectM(x+18,y0,20,16,COR(220,38,38));textoM("2P",x+28,y0+13,11,COR(255,255,255),0);}}
+     rectM(x+18,y0,20,16,COR(220,38,38));
+     snprintf(buf,sizeof(buf),"%dP",modo==MODO_PVP?(pvpHost?2:1):2);
+     textoM(buf,x+28,y0+13,11,COR(255,255,255),0);}}
    else{rectM(x,y0,38,64,CORA(10,8,30,205));
     caixaM(x,y0,38,64,CORA(0,0,0,0),CORA(180,190,255,140));
     caixaM(x+4,y0+4,30,56,CORA(0,0,0,0),CORA(139,92,246,90));
@@ -1144,7 +1232,7 @@ static void desenharSelecaoTopo(void){
    triM(cx-larg,344,cx+trem*0.4f,344-h,cx+larg,344,coresChama[camada]);}}
  textoContornoM("?",480,299,72,COR(0,0,0),COR(220,38,38));
  textoM(roleta>0?"ROLETA...":"ALEATORIO",480,338,12,COR(255,255,255),0);
- if(modo!=MODO_ARCADE){caixaM(281,348,72,64,CORA(12,6,28,235),COR(139,92,246));
+ if(modo!=MODO_ARCADE&&modo!=MODO_PVP){caixaM(281,348,72,64,CORA(12,6,28,235),COR(139,92,246));
   textoM("OPONENTE",317,368,12,COR(248,113,113),0);
   textoM(FICHAS[cpu].nome,317,388,14,COR(255,255,255),0);
   textoM("X TROCAR",317,405,11,COR(216,180,254),0);}
@@ -1156,21 +1244,34 @@ static void desenharSelecaoTopo(void){
    FICHAS[arcadeOrdem[2]].nome,FICHAS[arcadeOrdem[3]].nome,
    FICHAS[arcadeOrdem[4]].nome);
   textoM(buf,480,460,13,COR(200,180,230),0);}
+ else if(modo==MODO_PVP)
+  textoM(prontoLocal&&prontoRemoto?"Os dois prontos!":
+         prontoLocal?"Esperando o amigo ficar PRONTO...":
+         prontoRemoto?"Amigo PRONTO! Escolha e aperte A":
+         "Escolha lutador e skin, A = PRONTO",480,460,15,
+         COR(200,180,230),0);
  else textoM(modo==MODO_VERSUS?"D-pad num retrato ou cima no ? de chamas":
              "oponente parado, aprenda os golpes",480,460,15,COR(200,180,230),0);
- caixaM(370,472,220,46,COR(109,40,217),COR(250,204,21));
- textoM("LUTAR! >",480,503,24,COR(255,255,255),0);
- textoM("versao 0.3.12",480,533,12,COR(150,130,185),0);
+ if(modo==MODO_PVP&&prontoLocal)
+  textoM("PRONTO",138,392,24,COR(74,222,128),0);
+ if(modo==MODO_PVP&&prontoRemoto)
+  textoM("PRONTO",822,392,24,COR(74,222,128),0);
+ caixaM(370,472,220,46,modo==MODO_PVP&&prontoLocal?
+        COR(22,101,52):COR(109,40,217),COR(250,204,21));
+ textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
+        prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
+        480,503,modo==MODO_PVP&&prontoLocal?20:24,COR(255,255,255),0);
+ textoM("versao 0.3.13",480,533,12,COR(150,130,185),0);
  caixaM(10,490,186,44,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,490,186,44,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,508,13,COR(255,255,255),-1);
- textoM("1",30,531,30,COR(250,204,21),-1);
+ textoM(modo==MODO_PVP&&!pvpHost?"2":"1",30,531,30,COR(250,204,21),-1);
  retratoM(selJogador,skinJogador,78,495,40,34,0);
  textoM("VOCE",126,522,15,COR(250,204,21),-1);
  textoM("PLAYER",940,508,13,COR(255,255,255),1);
- textoM("2",930,531,30,COR(248,113,113),1);
- retratoM(cpu,skinCpu,842,495,40,34,1);
- textoM(modo==MODO_TREINO?"OPONENTE":"CPU",834,522,15,COR(248,113,113),1);}
+ textoM(modo==MODO_PVP&&!pvpHost?"1":"2",930,531,30,COR(248,113,113),1);
+ retratoM(cpu,skinCpuDraw,842,495,40,34,1);
+ textoM(modo==MODO_TREINO?"OPONENTE":modo==MODO_PVP?"AMIGO":"CPU",834,522,15,COR(248,113,113),1);}
 static void barraVidaM(int idx){
  Lutador*l=&lut[idx];const Ficha*f=&FICHAS[l->quem];
  float x0=idx==0?30:530,frac=(float)l->hp/f->hpMax;
@@ -1513,7 +1614,8 @@ static void desenharLutaTopo(void){
  if(modo==MODO_ARCADE){snprintf(buf,sizeof(buf),"ARCADE %d/5",arcadeIdx+1);
   textoM(buf,92,122,18,COR(250,204,21),-1);}
  if(comboHits>=2&&comboTimer>0){snprintf(buf,sizeof(buf),"%d HITS!",comboHits);
-  textoM(buf,120,150,34,COR(250,204,21),-1);}
+  if(comboDono==0)textoM(buf,120,150,34,COR(250,204,21),-1);
+  else textoM(buf,840,150,34,COR(250,204,21),1);}
  retratoM(lut[0].quem,lut[0].skin,28,60,56,56,0);
  retratoM(lut[1].quem,lut[1].skin,876,60,56,56,1);
  textoM(FICHAS[lut[0].quem].nome,92,96,24,COR(255,255,255),-1);
@@ -1542,8 +1644,13 @@ static void desenharLutaTopo(void){
   textoM(campeao?"CAMPEAO DO REAL FIGHTERS!":"VITORIA",480,112,40,COR(250,204,21),0);
   textoM(FICHAS[lut[v].quem].completo,480,152,36,COR(255,255,255),0);
   caixaM(280,336,400,62,COR(109,40,217),COR(250,204,21));
-  textoM(modo==MODO_ARCADE&&v==0&&arcadeIdx<4?"PROXIMO OPONENTE >":"REVANCHE (A)",
-         480,377,32,COR(255,255,255),0);
+  textoM(modo==MODO_PVP?(revancheLocal&&revancheRemoto?"COMECANDO...":
+         revancheLocal?"AGUARDANDO AMIGO...":"REVANCHE (A)"):
+         modo==MODO_ARCADE&&v==0&&arcadeIdx<4?"PROXIMO OPONENTE >":
+         "REVANCHE (A)",480,377,
+         modo==MODO_PVP&&revancheLocal?26:32,COR(255,255,255),0);
+  if(modo==MODO_PVP&&revancheRemoto&&!revancheLocal)
+   textoM("O amigo quer revanche!",480,330,20,COR(74,222,128),0);
   caixaM(340,412,280,54,CORA(20,10,38,220),COR(139,92,246));
   textoM("MENU (B)",480,449,30,COR(255,255,255),0);}
  if(pausado){
@@ -1551,10 +1658,12 @@ static void desenharLutaTopo(void){
   else{rectM(0,0,960,540,CORA(0,0,0,170));
    textoM("PAUSADO",480,118,54,COR(255,255,255),0);
    const char*itens[5]={"CONTINUAR","COMANDOS","REINICIAR LUTA","OPCOES","SAIR PRO MENU"};
-   for(int i=0;i<5;i++){float y=140+i*62;
+   const char*itensPvp[3]={"CONTINUAR","COMANDOS","SAIR"};
+   int nPausa=modo==MODO_PVP?3:5;
+   for(int i=0;i<nPausa;i++){float y=modo==MODO_PVP?190+i*74:140+i*62;
     caixaM(320,y,320,54,CORA(20,10,38,220),
            i==pausaSel?COR(250,204,21):COR(139,92,246));
-    textoM(itens[i],480,y+36,27,i==pausaSel?COR(250,204,21):COR(255,255,255),0);}}}}
+    textoM(modo==MODO_PVP?itensPvp[i]:itens[i],480,y+36,27,i==pausaSel?COR(250,204,21):COR(255,255,255),0);}}}}
 static void desenharOpcoesTopo(void){
  C2D_SceneBegin(topTarget);gradeM();
  textoM("OPCOES",480,72,50,COR(255,255,255),0);
@@ -1587,14 +1696,571 @@ static void desenharCreditosTopo(void){
  textoM("Mushi Sales Mushimba - Alex Freire",480,462,20,COR(216,180,254),0);
  caixaM(380,478,200,50,CORA(20,10,38,200),COR(139,92,246));
  textoM("VOLTAR (B)",480,512,26,COR(255,255,255),0);}
+
+/* ---------- 0.3.13: PvP 2 jogadores (LOCAL sem internet via
+ * UDS + ONLINE via sockets SOC, mesma UX do Mobile) ----------
+ * Host (quem cria a sala) e o PLAYER 1, a esquerda, e simula os
+ * dois lutadores (autoritativo). Convidado e o PLAYER 2, a
+ * direita: manda os inputs e recebe snapshots ~30x/s pra
+ * desenhar, sem rodar CPU/fisica. Pacotes pequenos com cabecalho
+ * 'R','F',versao,tipo,seq; snapshot compacto (~140 bytes, bem
+ * abaixo do UDS_DATAFRAME_MAXSIZE de 0x5C6). Sem servidor central:
+ * online e direto no IP do host, porta 7777. */
+#define PVP_WLANCOMM_ID 0x524C4654u /* "RLFT", so salas do jogo */
+#define PVP_CANAL 1
+#define PVP_PORTA 7777
+#define PVP_PROTO 1
+static const char *PVP_SENHA="realfighters-pvp-7777";
+enum { PKT_HELLO=1,PKT_SELECAO,PKT_COMECAR,PKT_INPUT,PKT_SNAPSHOT,
+       PKT_PAUSA,PKT_REVANCHE,PKT_ACK,PKT_TCHAU,PKT_PING };
+/* transporte */
+static int udsLigado=0,udsNaRede=0,udsBindFeito=0;
+static udsBindContext udsCtx;
+static int socLigado=0;static u32 *socBuffer=NULL;
+static int sockEscuta=-1,sockPar=-1,sockConectando=0;
+static u8 tcpRx[4096];static int tcpRxLen=0;
+static u8 tcpTx[8192];static int tcpTxLen=0;
+static u16 pvpSeq=0;static int pvpUltimoEnvio=0;
+static void pvpFecharTransporte(void){
+ if(udsLigado){
+  if(udsNaRede){if(pvpHost)udsDestroyNetwork();
+   else udsDisconnectNetwork();udsNaRede=0;}
+  if(udsBindFeito){udsUnbind(&udsCtx);udsBindFeito=0;}
+  udsExit();udsLigado=0;}
+ if(sockPar>=0){close(sockPar);sockPar=-1;}
+ if(sockEscuta>=0){close(sockEscuta);sockEscuta=-1;}
+ sockConectando=0;tcpRxLen=tcpTxLen=0;
+ if(socLigado){socExit();socLigado=0;}
+ if(socBuffer){free(socBuffer);socBuffer=NULL;}}
+static void pvpErro(const char *msg,const char *det){
+ pvpFecharTransporte();pvpConectado=0;pausado=0;
+ snprintf(pvpStatus,sizeof(pvpStatus),"%s",msg);
+ snprintf(pvpDetalhe,sizeof(pvpDetalhe),"%s",det);
+ pvpEtapa=4;tela=TELA_PVP;}
+static void pvpConexaoPerdida(void){
+ pvpErro("Conexao perdida","O amigo saiu ou a conexao caiu.");}
+static int pvpEnviarRaw(const u8 *buf,int len){
+ if(len<=0||len>UDS_DATAFRAME_MAXSIZE)return 0;
+ if(!pvpOnline){
+  if(!udsLigado||!udsNaRede)return 0;
+  Result r=udsSendTo(UDS_BROADCAST_NETWORKNODEID,PVP_CANAL,
+                     UDS_SENDFLAG_Default,buf,(size_t)len);
+  return R_SUCCEEDED(r);}
+ if(sockPar<0)return 0;
+ if(tcpTxLen+2+len>(int)sizeof(tcpTx))return 0; /* fila cheia: descarta */
+ tcpTx[tcpTxLen++]=(u8)(len&0xFF);tcpTx[tcpTxLen++]=(u8)(len>>8);
+ memcpy(tcpTx+tcpTxLen,buf,(size_t)len);tcpTxLen+=len;
+ return 1;}
+static void pvpFlushTcp(void){
+ while(sockPar>=0&&tcpTxLen>0){
+  int n=send(sockPar,tcpTx,tcpTxLen,0);
+  if(n>0){memmove(tcpTx,tcpTx+n,(size_t)(tcpTxLen-n));tcpTxLen-=n;}
+  else break; /* EAGAIN ou erro: timeout/desconexao trata */}}
+static int pvpEnviar(int tipo,const u8 *payload,int plen){
+ u8 buf[256];if(plen>240)return 0;
+ buf[0]='R';buf[1]='F';buf[2]=PVP_PROTO;buf[3]=(u8)tipo;
+ buf[4]=(u8)(pvpSeq&0xFF);buf[5]=(u8)(pvpSeq>>8);pvpSeq++;
+ if(plen>0)memcpy(buf+6,payload,(size_t)plen);
+ pvpUltimoEnvio=frame;
+ return pvpEnviarRaw(buf,6+plen);}
+static void pvpEnviarSimples(int tipo){pvpEnviar(tipo,NULL,0);}
+static void pvpEnviarSelecao(void){
+ u8 p[3]={(u8)selJogador,(u8)skinJogador,(u8)prontoLocal};
+ pvpEnviar(PKT_SELECAO,p,3);}
+static void pvpEnviarComecar(void){
+ u8 p[6]={(u8)pvpQuem[0],(u8)pvpSkin[0],(u8)pvpQuem[1],
+  (u8)pvpSkin[1],(u8)cenarioAtual,(u8)optTempo};
+ pvpEnviar(PKT_COMECAR,p,6);pvpComecarTimer=frame;}
+void pvpReenviarComecar(void){pvpEnviarComecar();}
+void pvpSairDaLuta(void){ /* B/SAIR: avisa e volta ao menu */
+ if(pvpConectado)pvpEnviarSimples(PKT_TCHAU);
+ pvpFlushTcp();pvpFecharTransporte();
+ pvpAtivo=0;pvpConectado=0;pausado=0;modo=MODO_VERSUS;
+ tela=TELA_MENU;}
+static void pvpEntrarSelecao(void){
+ modo=MODO_PVP;prontoLocal=prontoRemoto=0;
+ selRemoto=(selJogador+1)%N_LUTADORES;skinRemoto=0;
+ revancheLocal=revancheRemoto=0;roleta=0;
+ pvpUltimoPacote=frame;tela=TELA_SELECAO;
+ pvpEnviarSelecao();}
+void pvpIniciarPartidaHost(int revanche){
+ if(!revanche){
+  pvpQuem[0]=selJogador;pvpSkin[0]=skinJogador;
+  pvpQuem[1]=selRemoto;pvpSkin[1]=skinRemoto;}
+ revancheLocal=revancheRemoto=0;pausado=0;
+ int cen=optCenario==0?1+rand()%3:optCenario; /* host decide */
+ iniciarLuta();cenarioAtual=cen;
+ pvpEnviarComecar();pvpComecarPendente=1;}
+/* serializacao compacta do snapshot (inteiros escalados) */
+static u8 snapBuf[256];static int snapPos=0;
+static void put8(int v){snapBuf[snapPos++]=(u8)v;}
+static void put16(int v){put8(v&0xFF);put8((v>>8)&0xFF);}
+static void putEsc(float v,float esc){put16((int)(v*esc));}
+static int get8(const u8 *b,int *p){return b[(*p)++];}
+static int get16(const u8 *b,int *p){
+ int v=b[*p]|(b[*p+1]<<8);*p+=2;return v>32767?v-65536:v;}
+void pvpEnviarSnapshot(void){
+ if(!pvpAtivo||!pvpHost||!pvpConectado)return;
+ snapPos=0;
+ put8(fase);put16(faseTimer);put16(tempoRound);put8(roundAtual);
+ put8(vencedorRound+1);put8(cenarioAtual);put8(pausado);
+ put8(comboHits);put16(comboTimer);put8(comboDono);
+ put8((int)(shake*10));put8((revancheLocal?1:0)|(revancheRemoto?2:0));
+ for(int i=0;i<2;i++){Lutador *l=&lut[i];
+  put8(l->quem);put8(l->skin);putEsc(l->x,2);putEsc(l->y,2);
+  putEsc(l->vx,10);putEsc(l->vy,10);put16(l->hp);put8(l->energia);
+  put8(l->virado+1);put8(l->pose);put8(l->poseTimer);
+  put8(l->atkTimer);put8(l->atkTotal);put8(l->atkTipo);
+  put8(l->atkStartup);put8(l->atkActive);put8(l->hitstun);
+  put8(l->blockstun);put8(l->tauntTimer);
+  put8((l->agachado?1:0)|(l->andando?2:0)|(l->correndo?4:0)|
+       (l->quedaPendente?8:0));
+  put8(l->dashTimer);put8(l->dashDir+1);put8(l->invuln);
+  put8(l->puloTimer);put8(l->pousoTimer);put8(l->quedaTimer);
+  put8(l->reacaoTipo);put8(l->movDir+1);
+  put8((int)(l->agachaBlend*100));put8(l->vitorias);
+  put16(l->escudoTimer);put16(l->overclockTimer);put16(l->lagTimer);}
+ for(int i=0;i<2;i++){
+  put8(proj[i].ativo);putEsc(proj[i].x,2);putEsc(proj[i].y,2);
+  putEsc(proj[i].vx,10);put8(proj[i].dono);}
+ pvpEnviar(PKT_SNAPSHOT,snapBuf,snapPos);}
+static void pvpAplicarSnapshot(const u8 *b,int len){
+ int p=0;if(len<113)return; /* tamanho exato do snapshot */
+ int hpAntes[2]={lut[0].hp,lut[1].hp};
+ fase=get8(b,&p);if(fase>FASE_FIM_LUTA)fase=FASE_LUTANDO;
+ faseTimer=get16(b,&p);tempoRound=get16(b,&p);
+ roundAtual=get8(b,&p);vencedorRound=get8(b,&p)-1;
+ cenarioAtual=get8(b,&p);if(cenarioAtual<1||cenarioAtual>3)cenarioAtual=1;
+ int pausaNova=get8(b,&p);
+ if(pausaNova&&!pausado){pausaSel=0;mostrandoComandos=0;}
+ pausado=pausaNova;comboHits=get8(b,&p);comboTimer=get16(b,&p);
+ comboDono=get8(b,&p);shake=get8(b,&p)/10.0f;
+ int rev=get8(b,&p);revancheRemoto=rev&1; /* flag do host */
+ if(rev&2)revancheLocal=1;
+ for(int i=0;i<2;i++){Lutador *l=&lut[i];
+  l->quem=get8(b,&p)%N_LUTADORES;l->skin=get8(b,&p)%5;
+  l->x=get16(b,&p)/2.0f;l->y=get16(b,&p)/2.0f;
+  l->vx=get16(b,&p)/10.0f;l->vy=get16(b,&p)/10.0f;
+  l->hp=get16(b,&p);l->energia=get8(b,&p);
+  l->virado=get8(b,&p)-1;if(l->virado==0)l->virado=i==0?1:-1;
+  l->pose=get8(b,&p)%10;l->poseTimer=get8(b,&p);
+  l->atkTimer=get8(b,&p);l->atkTotal=get8(b,&p);l->atkTipo=get8(b,&p);
+  l->atkStartup=get8(b,&p);l->atkActive=get8(b,&p);
+  l->hitstun=get8(b,&p);l->blockstun=get8(b,&p);
+  l->tauntTimer=get8(b,&p);
+  int fl=get8(b,&p);l->agachado=fl&1;l->andando=(fl>>1)&1;
+  l->correndo=(fl>>2)&1;l->quedaPendente=(fl>>3)&1;
+  l->dashTimer=get8(b,&p);l->dashDir=get8(b,&p)-1;
+  l->invuln=get8(b,&p);l->puloTimer=get8(b,&p);
+  l->pousoTimer=get8(b,&p);l->quedaTimer=get8(b,&p);
+  l->reacaoTipo=get8(b,&p);l->movDir=get8(b,&p)-1;
+  l->agachaBlend=get8(b,&p)/100.0f;l->vitorias=get8(b,&p);
+  l->escudoTimer=get16(b,&p);l->overclockTimer=get16(b,&p);
+  l->lagTimer=get16(b,&p);
+  if(l->hp<hpAntes[i]&&tela==TELA_LUTA)
+   soltarImpacto(l->x,CHAO_Y-82-l->y,l->virado>0?-1:1,0,COL_GOLD);}
+ for(int i=0;i<2;i++){
+  proj[i].ativo=get8(b,&p);proj[i].x=get16(b,&p)/2.0f;
+  proj[i].y=get16(b,&p)/2.0f;proj[i].vx=get16(b,&p)/10.0f;
+  proj[i].dono=get8(b,&p)&1;}}
+static u32 bitsParaTeclas(int bits){
+ u32 k=0;
+ if(bits&1)k|=KEY_LEFT;if(bits&2)k|=KEY_RIGHT;
+ if(bits&4)k|=KEY_UP;if(bits&8)k|=KEY_DOWN;
+ if(bits&16)k|=KEY_A;if(bits&32)k|=KEY_B;
+ if(bits&64)k|=KEY_X;if(bits&128)k|=KEY_Y;
+ return k;}
+static int teclasParaBits(u32 k){
+ int bits=0;
+ if(k&KEY_LEFT)bits|=1;if(k&KEY_RIGHT)bits|=2;
+ if(k&KEY_UP)bits|=4;if(k&KEY_DOWN)bits|=8;
+ if(k&KEY_A)bits|=16;if(k&KEY_B)bits|=32;
+ if(k&KEY_X)bits|=64;if(k&KEY_Y)bits|=128;
+ return bits;}
+static void pvpTratarPacote(const u8 *buf,int len){
+ if(len<6||buf[0]!='R'||buf[1]!='F')return;
+ if(buf[2]!=PVP_PROTO){
+  pvpErro("Versoes diferentes","Os dois precisam da mesma versao do jogo.");
+  return;}
+ int tipo=buf[3];const u8 *p=buf+6;int plen=len-6;
+ pvpUltimoPacote=frame;
+ switch(tipo){
+ case PKT_HELLO:
+  if(!pvpConectado){pvpConectado=1;
+   u8 h[2]={PVP_PROTO,(u8)pvpHost};pvpEnviar(PKT_HELLO,h,2);
+   if(tela==TELA_PVP)pvpEntrarSelecao();}
+  break;
+ case PKT_SELECAO:
+  if(plen>=3){selRemoto=p[0]%N_LUTADORES;skinRemoto=p[1]%5;
+   prontoRemoto=p[2]?1:0;}
+  break;
+ case PKT_COMECAR:
+  if(!pvpHost&&plen>=6){
+   pvpQuem[0]=p[0]%N_LUTADORES;pvpSkin[0]=p[1]%5;
+   pvpQuem[1]=p[2]%N_LUTADORES;pvpSkin[1]=p[3]%5;
+   int cen=p[4];if(cen<1||cen>3)cen=1;
+   if(p[5]>=30&&p[5]<=99)optTempo=p[5];
+   revancheLocal=revancheRemoto=0;pausado=0;
+   iniciarLuta();cenarioAtual=cen;
+   pvpEnviarSimples(PKT_ACK);}
+  break;
+ case PKT_ACK:pvpComecarPendente=0;break;
+ case PKT_INPUT:
+  if(pvpHost&&plen>=2){remotoHeld=bitsParaTeclas(p[0]);
+   remotoDown|=bitsParaTeclas(p[1]);}
+  break;
+ case PKT_SNAPSHOT:
+  if(!pvpHost)pvpAplicarSnapshot(p,plen);
+  break;
+ case PKT_PAUSA:if(pvpHost)pvpPedidoPausa=1;break;
+ case PKT_REVANCHE:if(pvpHost)revancheRemoto=1;break;
+ case PKT_TCHAU:
+  if(pvpConectado||tela==TELA_SELECAO||tela==TELA_LUTA)
+   pvpConexaoPerdida();
+  break;
+ default:break;}}
+void pvpReceberPacotes(void){
+ if(!pvpOnline){
+  if(!udsLigado||!udsNaRede)return;
+  for(int i=0;i<16;i++){
+   u8 buf[512];size_t real=0;u16 src=0;
+   Result r=udsPullPacket(&udsCtx,buf,sizeof(buf),&real,&src);
+   if(R_FAILED(r)||real==0)break;
+   pvpTratarPacote(buf,(int)real);
+   if(tela==TELA_PVP&&pvpEtapa==4)return; /* erro no meio */}}
+ else{
+  if(sockPar<0)return;
+  for(int i=0;i<8;i++){
+   if(tcpRxLen>=(int)sizeof(tcpRx))break;
+   int n=recv(sockPar,tcpRx+tcpRxLen,
+              sizeof(tcpRx)-(size_t)tcpRxLen,0);
+   if(n>0)tcpRxLen+=n;
+   else if(n==0){if(pvpConectado)pvpConexaoPerdida();return;}
+   else{if(errno!=EAGAIN&&errno!=EWOULDBLOCK&&pvpConectado)
+     pvpConexaoPerdida();break;}}
+  while(tcpRxLen>=2){
+   int len=tcpRx[0]|(tcpRx[1]<<8);
+   if(len<6||len>250){tcpRxLen=0;break;} /* fluxo perdido */
+   if(tcpRxLen<2+len)break;
+   pvpTratarPacote(tcpRx+2,len);
+   memmove(tcpRx,tcpRx+2+len,(size_t)(tcpRxLen-2-len));
+   tcpRxLen-=2+len;
+   if(tela==TELA_PVP&&pvpEtapa==4)return;}}
+ pvpFlushTcp();}
+/* vigilancia: timeout de pacotes + queda do UDS */
+int pvpVigiar(void){ /* retorna 0 se caiu */
+ if(!pvpConectado)return 1;
+ if(frame-pvpUltimoPacote>360){pvpConexaoPerdida();return 0;}
+ if(!pvpOnline&&udsLigado&&(frame%30)==0){
+  udsConnectionStatus st;memset(&st,0,sizeof(st));
+  if(R_SUCCEEDED(udsGetConnectionStatus(&st))&&st.total_nodes<2){
+   pvpConexaoPerdida();return 0;}}
+ return 1;}
+/* ---------- comecar sala / entrar ---------- */
+static void pvpPreparar(int online,int host){
+ pvpFecharTransporte();
+ pvpAtivo=1;pvpOnline=online;pvpHost=host;pvpConectado=0;
+ prontoLocal=prontoRemoto=0;revancheLocal=revancheRemoto=0;
+ remotoDown=remotoHeld=0;pvpPedidoPausa=0;pvpComecarPendente=0;
+ pvpUltimoPacote=frame;pvpEsperaInicio=frame;pvpScanTimer=0;
+ pvpIpHost[0]=0;}
+static void pvpErroSimples(const char *msg){
+ pvpErro(msg,"Confira o Wi-Fi e tente de novo.");}
+static void pvpCriarLocal(void){
+ pvpPreparar(0,1);
+ if(R_FAILED(udsInit(0x1000,"Jogador"))){
+  pvpErroSimples("Nao deu pra ligar o Wi-Fi local");return;}
+ udsLigado=1;
+ udsNetworkStruct rede;
+ udsGenerateDefaultNetworkStruct(&rede,PVP_WLANCOMM_ID,0,2);
+ Result r=udsCreateNetwork(&rede,PVP_SENHA,strlen(PVP_SENHA)+1,
+  &udsCtx,PVP_CANAL,UDS_DEFAULT_RECVBUFSIZE);
+ if(R_FAILED(r)){pvpErroSimples("Nao deu pra criar a sala");return;}
+ udsNaRede=1;udsBindFeito=1;pvpEtapa=3;
+ snprintf(pvpStatus,sizeof(pvpStatus),"Aguardando amigo...");
+ snprintf(pvpDetalhe,sizeof(pvpDetalhe),
+  "Local sem internet: os dois 3DS perto um do outro.");}
+static void pvpEntrarLocal(void){
+ pvpPreparar(0,0);
+ if(R_FAILED(udsInit(0x1000,"Jogador"))){
+  pvpErroSimples("Nao deu pra ligar o Wi-Fi local");return;}
+ udsLigado=1;pvpEtapa=3;pvpScanTimer=0;
+ snprintf(pvpStatus,sizeof(pvpStatus),"Procurando sala...");
+ snprintf(pvpDetalhe,sizeof(pvpDetalhe),
+  "O amigo precisa criar a sala primeiro, perto de voce.");}
+static int pvpLigarSoc(void){
+ socBuffer=(u32*)memalign(0x1000,0x100000);
+ if(!socBuffer)return 0;
+ if(R_FAILED(socInit(socBuffer,0x100000))){
+  free(socBuffer);socBuffer=NULL;return 0;}
+ socLigado=1;return 1;}
+static void naoBloqueante(int s){
+ fcntl(s,F_SETFL,fcntl(s,F_GETFL,0)|O_NONBLOCK);}
+static void pvpCriarOnline(void){
+ pvpPreparar(1,1);
+ if(!pvpLigarSoc()){pvpErroSimples("Nao deu pra ligar a rede");return;}
+ sockEscuta=socket(AF_INET,SOCK_STREAM,0);
+ if(sockEscuta<0){pvpErroSimples("Nao deu pra criar a sala");return;}
+ int sim=1;setsockopt(sockEscuta,SOL_SOCKET,SO_REUSEADDR,&sim,sizeof(sim));
+ struct sockaddr_in end;memset(&end,0,sizeof(end));
+ end.sin_family=AF_INET;end.sin_port=htons(PVP_PORTA);
+ end.sin_addr.s_addr=htonl(INADDR_ANY);
+ if(bind(sockEscuta,(struct sockaddr*)&end,sizeof(end))<0||
+    listen(sockEscuta,1)<0){
+  pvpErroSimples("Nao deu pra abrir a porta 7777");return;}
+ naoBloqueante(sockEscuta);
+ struct in_addr ip;memset(&ip,0,sizeof(ip));
+ if(SOCU_GetIPInfo(&ip,NULL,NULL)==0&&ip.s_addr!=0)
+  snprintf(pvpIpHost,sizeof(pvpIpHost),"%s",inet_ntoa(ip));
+ else snprintf(pvpIpHost,sizeof(pvpIpHost),"(sem Wi-Fi?)");
+ pvpEtapa=3;
+ snprintf(pvpStatus,sizeof(pvpStatus),"Aguardando amigo...");
+ snprintf(pvpDetalhe,sizeof(pvpDetalhe),
+  "Passe seu IP pro amigo.");}
+static void pvpEntrarOnline(void){
+ char ipTxt[32];
+ snprintf(ipTxt,sizeof(ipTxt),"%d.%d.%d.%d",
+  ipOct[0],ipOct[1],ipOct[2],ipOct[3]);
+ pvpPreparar(1,0);
+ if(!pvpLigarSoc()){pvpErroSimples("Nao deu pra ligar a rede");return;}
+ sockPar=socket(AF_INET,SOCK_STREAM,0);
+ if(sockPar<0){pvpErroSimples("Nao deu pra conectar");return;}
+ naoBloqueante(sockPar);
+ struct sockaddr_in end;memset(&end,0,sizeof(end));
+ end.sin_family=AF_INET;end.sin_port=htons(PVP_PORTA);
+ end.sin_addr.s_addr=inet_addr(ipTxt);
+ int r=connect(sockPar,(struct sockaddr*)&end,sizeof(end));
+ if(r==0)sockConectando=2; /* ja conectou */
+ else if(errno==EINPROGRESS)sockConectando=1;
+ else{pvpErro("Nao deu pra conectar",
+   "Confira o IP, a sala do amigo e a porta 7777.");return;}
+ pvpEtapa=3;
+ snprintf(pvpStatus,sizeof(pvpStatus),"Conectando...");
+ snprintf(pvpDetalhe,sizeof(pvpDetalhe),"IP do amigo: %s",ipTxt);}
+/* scan UDS do convidado: uma varredura por segundo (pode bloquear
+ * um pouquinho, com o status ja na tela); B cancela entre elas */
+static void pvpScanLocal(void){
+ if(frame<pvpScanTimer)return;
+ pvpScanTimer=frame+60;
+ size_t tamBuf=0x4000;void *buf=malloc(tamBuf);
+ if(!buf)return;
+ udsNetworkScanInfo *redes=NULL;size_t total=0;
+ Result r=udsScanBeacons(buf,tamBuf,&redes,&total,
+  PVP_WLANCOMM_ID,0,NULL,false);
+ if(R_SUCCEEDED(r)&&total>0&&redes){
+  snprintf(pvpStatus,sizeof(pvpStatus),"Sala achada! Conectando...");
+  udsNetworkStruct rede=redes[0].network; /* copia antes de liberar */
+  free(redes);free(buf);
+  Result rc=udsConnectNetwork(&rede,PVP_SENHA,strlen(PVP_SENHA)+1,
+   &udsCtx,UDS_BROADCAST_NETWORKNODEID,UDSCONTYPE_Client,
+   PVP_CANAL,UDS_DEFAULT_RECVBUFSIZE);
+  if(R_SUCCEEDED(rc)){udsNaRede=1;udsBindFeito=1;
+   pvpEsperaInicio=frame;
+   snprintf(pvpStatus,sizeof(pvpStatus),"Conectado! Cumprimentando...");
+   return;}
+  pvpScanTimer=frame+120;
+  snprintf(pvpStatus,sizeof(pvpStatus),"Procurando sala...");
+  return;}
+ if(redes)free(redes);
+ free(buf);}
+/* ---------- telas PvP (atualizacao) ---------- */
+static void atualizarPvp(u32 down,u32 held){
+ if(pvpEtapa==0){ /* LOCAL / ONLINE / VOLTAR */
+  if(down&KEY_UP)pvpSel=(pvpSel+2)%3;
+  if(down&KEY_DOWN)pvpSel=(pvpSel+1)%3;
+  if(down&KEY_B){tela=TELA_MENU;return;}
+  if(down&KEY_A){
+   if(pvpSel==2){tela=TELA_MENU;return;}
+   pvpOnline=pvpSel; pvpSel=0;pvpEtapa=1;}
+  return;}
+ if(pvpEtapa==1){ /* CRIAR / ENTRAR / VOLTAR */
+  if(down&KEY_UP)pvpSel=(pvpSel+2)%3;
+  if(down&KEY_DOWN)pvpSel=(pvpSel+1)%3;
+  if(down&KEY_B){pvpEtapa=0;pvpSel=pvpOnline;return;}
+  if(down&KEY_A){
+   if(pvpSel==2){pvpEtapa=0;pvpSel=pvpOnline;return;}
+   if(!pvpOnline){if(pvpSel==0)pvpCriarLocal();else pvpEntrarLocal();}
+   else if(pvpSel==0)pvpCriarOnline();
+   else pvpEtapa=2; /* digitar IP */}
+  return;}
+ if(pvpEtapa==2){ /* IP do amigo: D-pad escolhe e muda o numero */
+  if(down&KEY_LEFT)ipSel=(ipSel+3)%4;
+  if(down&KEY_RIGHT)ipSel=(ipSel+1)%4;
+  int passo=(down&KEY_UP)?1:(down&KEY_DOWN)?-1:0;
+  if(!passo&&(held&(KEY_UP|KEY_DOWN))&&(frame%6)==0)
+   passo=(held&KEY_UP)?1:-1; /* segurar repete */
+  if(passo){ipOct[ipSel]=(ipOct[ipSel]+passo+256)%256;}
+  if(down&KEY_B){pvpEtapa=1;pvpSel=1;return;}
+  if(down&KEY_A)pvpEntrarOnline();
+  return;}
+ if(pvpEtapa==4){ /* erro */
+  if(down&(KEY_B|KEY_A)){pvpAtivo=0;modo=MODO_VERSUS;tela=TELA_MENU;}
+  return;}
+ /* etapa 3: aguardando/conectando; B cancela e encerra */
+ if(down&KEY_B){
+  pvpFecharTransporte();pvpAtivo=0;pvpConectado=0;modo=MODO_VERSUS;
+  pvpEtapa=1;pvpSel=pvpHost?0:1;return;}
+ if(!pvpOnline&&pvpHost){
+  udsConnectionStatus st;memset(&st,0,sizeof(st));
+  if(R_SUCCEEDED(udsGetConnectionStatus(&st))&&st.total_nodes>=2){
+   snprintf(pvpStatus,sizeof(pvpStatus),"Amigo chegou! Cumprimentando...");
+   if((frame%30)==0){u8 h[2]={PVP_PROTO,1};
+    pvpEnviar(PKT_HELLO,h,2);}}}
+ if(!pvpOnline&&!pvpHost){
+  if(!udsNaRede)pvpScanLocal();
+  else if((frame%30)==0){u8 h[2]={PVP_PROTO,0};
+   pvpEnviar(PKT_HELLO,h,2);}}
+ if(pvpOnline&&pvpHost&&sockPar<0&&sockEscuta>=0){
+  struct sockaddr_in cli;socklen_t clen=sizeof(cli);
+  int s=accept(sockEscuta,(struct sockaddr*)&cli,&clen);
+  if(s>=0){sockPar=s;naoBloqueante(sockPar);
+   snprintf(pvpStatus,sizeof(pvpStatus),"Amigo chegou! Cumprimentando...");
+   pvpEsperaInicio=frame;}}
+ if(pvpOnline&&!pvpHost&&sockConectando==1){
+  fd_set ws;FD_ZERO(&ws);FD_SET(sockPar,&ws);
+  struct timeval tv;tv.tv_sec=0;tv.tv_usec=0;
+  if(select(sockPar+1,NULL,&ws,NULL,&tv)>0){
+   int erro=0;socklen_t elen=sizeof(erro);
+   getsockopt(sockPar,SOL_SOCKET,SO_ERROR,&erro,&elen);
+   if(erro==0){sockConectando=2;pvpEsperaInicio=frame;
+    snprintf(pvpStatus,sizeof(pvpStatus),"Conectado! Cumprimentando...");}
+   else{pvpErro("Nao deu pra conectar",
+     "Confira o IP, a sala do amigo e a porta 7777.");return;}}
+  else if(frame-pvpEsperaInicio>600){
+   pvpErro("Nao deu pra conectar",
+    "Demorou demais. Confira o IP e a porta 7777.");return;}}
+ if(pvpOnline&&sockPar>=0&&(frame%30)==0){
+  u8 h[2]={PVP_PROTO,(u8)pvpHost};pvpEnviar(PKT_HELLO,h,2);}
+ pvpReceberPacotes();
+ /* amigo conectou no transporte mas nao respondeu o HELLO */
+ int transporteOk=pvpOnline?(sockPar>=0&&sockConectando!=1):udsNaRede;
+ if(transporteOk&&!pvpConectado&&frame-pvpEsperaInicio>900)
+  pvpErro("Amigo nao respondeu",
+   "Os dois precisam estar na mesma versao do jogo.");}
+static void atualizarSelecaoPvp(u32 down){
+ pvpReceberPacotes();
+ if(tela!=TELA_SELECAO)return; /* caiu/erro */
+ if(!pvpVigiar())return;
+ if(down&KEY_B){pvpSairDaLuta();return;}
+ int mudou=0;
+ if(roleta>0){roleta--;if(frame%3==0){selJogador=rand()%N_LUTADORES;mudou=1;}}
+ else if(!prontoLocal){
+  if(down&KEY_RIGHT){selJogador=(selJogador+1)%N_LUTADORES;mudou=1;}
+  if(down&KEY_LEFT){selJogador=(selJogador+N_LUTADORES-1)%N_LUTADORES;mudou=1;}
+  if(down&KEY_UP)roleta=60;
+  if(down&KEY_L){skinJogador=(skinJogador+4)%5;mudou=1;}
+  if(down&KEY_R){skinJogador=(skinJogador+1)%5;mudou=1;}}
+ if(down&KEY_A&&roleta==0){prontoLocal=!prontoLocal;mudou=1;}
+ if(mudou||(frame%30)==0)pvpEnviarSelecao();
+ if(pvpHost&&prontoLocal&&prontoRemoto)
+  pvpIniciarPartidaHost(0);}
+/* convidado na luta: manda inputs, recebe snapshots, nao simula */
+static void atualizarLutaConvidado(u32 down,u32 held){
+ pvpReceberPacotes();
+ if(tela!=TELA_LUTA)return;
+ if(!pvpVigiar())return;
+ if(mostrandoComandos){
+  if(down&(KEY_B|KEY_A))mostrandoComandos=0;}
+ else if(pausado){
+  if(down&KEY_UP)pausaSel=(pausaSel+2)%3;
+  if(down&KEY_DOWN)pausaSel=(pausaSel+1)%3;
+  if(down&KEY_B)pvpEnviarSimples(PKT_PAUSA); /* continuar */
+  else if(down&KEY_A){
+   if(pausaSel==0)pvpEnviarSimples(PKT_PAUSA);
+   else if(pausaSel==1)mostrandoComandos=1;
+   else{pvpSairDaLuta();return;}}}
+ else if(fase==FASE_FIM_LUTA){
+  if(down&KEY_A){revancheLocal=1;pvpEnviarSimples(PKT_REVANCHE);}
+  else if(down&KEY_B){pvpSairDaLuta();return;}}
+ else if(down&KEY_START){pausaSel=0;pvpEnviarSimples(PKT_PAUSA);}
+ /* inputs: direcoes seguradas + botoes como evento */
+ u8 inp[2];inp[0]=(u8)teclasParaBits(held);
+ inp[1]=(!pausado&&fase!=FASE_FIM_LUTA)?
+  (u8)teclasParaBits(down&(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN|
+                           KEY_A|KEY_B|KEY_X|KEY_Y)):0;
+ if(pausado||fase==FASE_FIM_LUTA)inp[0]=0;
+ pvpEnviar(PKT_INPUT,inp,2);
+ pvpFlushTcp();
+ /* particulas locais (efeito visual do convidado) */
+ for(int i=0;i<90;i++){Faisca *pt=&faiscas[i];if(pt->vida<=0)continue;
+  pt->vida--;pt->x+=pt->vx;pt->y+=pt->vy;
+  if(pt->tipo==0)pt->vy+=0.45f;
+  else if(pt->tipo==2){pt->vx*=0.88f;pt->vy=pt->vy*0.9f-0.03f;}
+  else if(pt->tipo==1)pt->vx*=0.8f;}
+ if(shake>0)shake-=0.7f;}
+/* desenho da tela PvP (mesmo visual do menu/pausa) */
+static void itemPvp(float y,const char *nome,const char *desc,int sel){
+ triM(224,y,736,y,202,y+62,sel?CORA(38,18,66,235):CORA(20,10,38,215));
+ triM(736,y,714,y+62,202,y+62,sel?CORA(38,18,66,235):CORA(20,10,38,215));
+ linhaM(224,y,736,y,sel?COR(250,204,21):COR(139,92,246));
+ linhaM(202,y+62,714,y+62,sel?COR(250,204,21):COR(139,92,246));
+ linhaM(224,y,202,y+62,COR(139,92,246));
+ linhaM(736,y,714,y+62,COR(139,92,246));
+ rectM(216,y+8,10,46,COR(109,40,217));
+ if(sel)textoM(">",252,y+42,28,COR(250,204,21),0);
+ textoM(nome,282,desc?y+30:y+42,29,COR(255,255,255),-1);
+ if(desc)textoM(desc,284,y+52,14,COR(200,180,230),-1);}
+static void desenharPvpTopo(void){
+ C2D_SceneBegin(topTarget);gradeM();chamasM(0.6f);logoM(76,140);
+ textoM("2 JOGADORES",480,176,42,COR(250,204,21),0);
+ if(pvpEtapa==0){
+  itemPvp(206,"LOCAL SEM INTERNET","2 consoles perto, sem roteador",pvpSel==0);
+  itemPvp(282,"ONLINE","Wi-Fi, pelo IP do amigo",pvpSel==1);
+  itemPvp(358,"VOLTAR",NULL,pvpSel==2);
+  textoM("Cada um no seu 3DS, mesmo lutador pode",480,462,18,
+         COR(200,180,230),0);}
+ else if(pvpEtapa==1){
+  textoM(pvpOnline?"ONLINE (Wi-Fi)":"LOCAL SEM INTERNET",480,204,20,
+         COR(216,180,254),0);
+  itemPvp(222,"CRIAR SALA",pvpOnline?"voce e o PLAYER 1":"voce e o PLAYER 1",pvpSel==0);
+  itemPvp(298,"ENTRAR NA SALA",pvpOnline?"digitar o IP do amigo":"procurar a sala dele",pvpSel==1);
+  itemPvp(374,"VOLTAR",NULL,pvpSel==2);
+  textoM(pvpOnline?"Mesma rede Wi-Fi ou porta 7777 liberada":
+         "Os dois perto um do outro, sem internet",480,478,18,
+         COR(200,180,230),0);}
+ else if(pvpEtapa==2){
+  textoM("IP DO AMIGO",480,216,30,COR(255,255,255),0);
+  for(int i=0;i<4;i++){float x=268+i*112;char buf[8];
+   caixaM(x,238,96,72,CORA(20,10,38,230),
+          i==ipSel?COR(250,204,21):COR(139,92,246));
+   snprintf(buf,sizeof(buf),"%d",ipOct[i]);
+   textoM(buf,x+48,288,40,i==ipSel?COR(250,204,21):COR(255,255,255),0);
+   if(i<3)textoM(".",x+104,288,40,COR(255,255,255),0);}
+  textoM("Esquerda/direita escolhe - cima/baixo muda",480,356,19,
+         COR(200,180,230),0);
+  caixaM(330,386,300,56,COR(109,40,217),COR(250,204,21));
+  textoM("CONECTAR (A)",480,422,26,COR(255,255,255),0);
+  textoM("B volta",480,478,18,COR(200,180,230),0);}
+ else if(pvpEtapa==3){
+  int pulso=(frame/18)%3;char buf[128];
+  snprintf(buf,sizeof(buf),"%s%s",pvpStatus,
+           pulso==0?"":pulso==1?".":"..");
+  textoM(buf,480,252,32,COR(255,255,255),0);
+  if(pvpOnline&&pvpHost&&pvpIpHost[0]){
+   textoM("SEU IP:",480,306,20,COR(216,180,254),0);
+   textoM(pvpIpHost,480,356,46,COR(250,204,21),0);
+   textoM("porta 7777",480,390,20,COR(216,180,254),0);}
+  textoM(pvpDetalhe,480,430,17,COR(200,180,230),0);
+  if(pvpOnline&&pvpHost)
+   textoM("Pela internet: liberar a porta 7777 no roteador",
+          480,454,15,COR(200,180,230),0);
+  textoM("B cancela",480,490,20,COR(248,113,113),0);}
+ else{ /* erro */
+  textoM(pvpStatus,480,262,36,COR(248,113,113),0);
+  textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
+  caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
+  textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
+ textoM("versao 0.3.13",480,524,17,COR(150,130,185),0);}
+
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
  * controles fisicos no layout do Mobile (direcional + botoes). */
 static void desenharBaixo(void){
  C2D_SceneBegin(botTarget);
  C2D_DrawRectSolid(0,0,0,BOT_W,BOT_H,COR(5,3,10));
- int quem=tela==TELA_LUTA?lut[0].quem:selJogador;
- int skin=tela==TELA_LUTA?lut[0].skin:skinJogador;
+ int idxLocal=(modo==MODO_PVP&&!pvpHost)?1:0;
+ int quem=tela==TELA_LUTA?lut[idxLocal].quem:selJogador;
+ int skin=tela==TELA_LUTA?lut[idxLocal].skin:skinJogador;
  const Ficha*f=&FICHAS[quem];
  /* retrato + nome do escolhido */
  C2D_DrawRectSolid(8,8,0.5f,54,54,COR(24,10,46));
@@ -1664,6 +2330,11 @@ static void desenharBaixo(void){
  if(tela==TELA_LUTA&&modo==MODO_TREINO&&optHitbox)
   textoCentro(160,230,0.42f,COR(74,222,128),
    "Hitbox: verde corpo, vermelho ataque");
+ else if(modo==MODO_PVP&&(tela==TELA_LUTA||tela==TELA_SELECAO)){
+  char buf2[64];snprintf(buf2,sizeof(buf2),
+   "2 JOGADORES %s - voce e o PLAYER %d",
+   pvpOnline?"ONLINE":"LOCAL",pvpHost?1:2);
+  textoCentro(160,230,0.42f,COR(150,130,185),buf2);}
  else textoCentro(160,230,0.42f,COR(150,130,185),"By DarknessMetal7");}
 
 int main(void){
@@ -1690,14 +2361,19 @@ int main(void){
   down|=analog&~analogPrev;held|=analog;analogPrev=analog;
   if(tela==TELA_TITULO){if(down&(KEY_A|KEY_START))tela=TELA_MENU;}
   else if(tela==TELA_MENU){
-   if(down&KEY_UP)menuSel=(menuSel+4)%5;
-   if(down&KEY_DOWN)menuSel=(menuSel+1)%5;
-   if(down&KEY_A){if(menuSel<3){modo=menuSel;
+   if(down&KEY_UP)menuSel=(menuSel+5)%6;
+   if(down&KEY_DOWN)menuSel=(menuSel+1)%6;
+   if(down&KEY_A){
+    if(menuSel==2){pvpEtapa=0;pvpSel=0;tela=TELA_PVP;}
+    else if(menuSel<4){modo=menuSel==3?MODO_TREINO:menuSel;
       if(modo==MODO_ARCADE)prepararArcade();
       if(selCpu==selJogador)selCpu=(selJogador+1)%N_LUTADORES;
       tela=TELA_SELECAO;}
-     else{optVeioDaPausa=0;tela=menuSel==3?TELA_OPCOES:TELA_CREDITOS;}}
+     else{optVeioDaPausa=0;tela=menuSel==4?TELA_OPCOES:TELA_CREDITOS;}}
    if(down&KEY_B)sair=1;}
+  else if(tela==TELA_PVP)atualizarPvp(down,held);
+  else if(tela==TELA_SELECAO&&modo==MODO_PVP)
+   atualizarSelecaoPvp(down);
   else if(tela==TELA_SELECAO){
    if(roleta>0){roleta--;if(frame%3==0)selJogador=rand()%N_LUTADORES;
     if(roleta==0){prepararArcade();
@@ -1728,6 +2404,7 @@ int main(void){
     if(optVeioDaPausa){optVeioDaPausa=0;tela=TELA_LUTA;pausado=1;}
     else tela=TELA_MENU;}}
   else if(tela==TELA_CREDITOS){if(down&(KEY_B|KEY_A))tela=TELA_MENU;}
+  else if(modo==MODO_PVP&&!pvpHost)atualizarLutaConvidado(down,held);
   else atualizarLuta(down,held);
   C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
   if(tela==TELA_TITULO)desenharTituloTopo();
@@ -1735,9 +2412,11 @@ int main(void){
   else if(tela==TELA_SELECAO)desenharSelecaoTopo();
   else if(tela==TELA_OPCOES)desenharOpcoesTopo();
   else if(tela==TELA_CREDITOS)desenharCreditosTopo();
+  else if(tela==TELA_PVP)desenharPvpTopo();
   else desenharLutaTopo();
   desenharBaixo();
   C3D_FrameEnd(0);}
+ pvpFecharTransporte(); /* fecha UDS/SOC se sair no meio do PvP */
  for(int i=0;i<N_LUTADORES;i++)if(sheets[i])C2D_SpriteSheetFree(sheets[i]);
  if(fundos)C2D_SpriteSheetFree(fundos);
  C2D_TextBufDelete(textBuf);C2D_Fini();C3D_Fini();gfxExit();return 0;}
