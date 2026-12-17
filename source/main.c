@@ -1,4 +1,4 @@
-/* Real Fighters 3DS 0.3.10 — por DarknessMetal7.
+/* Real Fighters 3DS 0.3.12 — por DarknessMetal7.
  * Igual ao Mobile, comparando lado a lado: mesmas telas, layout,
  * cores e coordenadas (960x540 escalado p/ 400x240), logo, selecao,
  * luta/HUD, vitoria, pausa/comandos, opcoes e creditos. Personagens
@@ -127,29 +127,34 @@ enum { POSE_IDLE,POSE_ANDAR,POSE_SOCO,POSE_CHUTE,POSE_ESPECIAL,
 enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS };
 enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO };
 enum { FASE_INTRO,FASE_LUTANDO,FASE_FIM_ROUND,FASE_FIM_LUTA };
-/* fundos: 0 logo, 1 bar(Usina), 2 terror, 3 treino */
+/* fundos: 0 logo, 1 bar(Usina), 2 terror, 3 treino.
+ * 0.3.12: Usina em proporcao KOF igual ao Mobile (bar 88%,
+ * letreiro fora do HUD); asset 400x240 sem esticar na vertical. */
 
+/* cor em inicializador static: C2D_Color32 e funcao inline,
+ * nao expressao constante, entao monta o ABGR na mao aqui */
+#define COR_CONST(r,g,b) (((u32)255<<24)|((u32)(b)<<16)|((u32)(g)<<8)|(u32)(r))
 typedef struct { const char *nome,*titulo,*apelido,*completo; int hpMax;
  float vel,pulo,escala; int dSoco,dChute,dEsp; float velProj; u32 corProj;
  const char *skins[5]; } Ficha;
 #define N_LUTADORES 6
 static const Ficha FICHAS[N_LUTADORES]={
- {"DARKNESS","Magia das Trevas","Of The Moon","DARKNESS OF THE MOON",100,3.9f,14.4f,1.02f,5,8,12,6.9f,C2D_Color32(170,90,255,255),
+ {"DARKNESS","Magia das Trevas","Of The Moon","DARKNESS OF THE MOON",100,3.9f,14.4f,1.02f,5,8,12,6.9f,COR_CONST(170,90,255),
   {"Trevas Profundas","Colete Metal","Camisa Roxa","Correntes","Aura Intensa"}},
- {"BATUTA","Tank","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,C2D_Color32(255,150,50,255),
+ {"BATUTA","Tank","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,COR_CONST(255,150,50),
   {"Classic","Rock","Metal","Street","Beach Bar"}},
- {"NUSCAS","Atacante Meio Tank","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,C2D_Color32(74,222,128,255),
+ {"NUSCAS","Atacante Meio Tank","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
   {"Camiseta Verde","Regata Preta","Xadrez","Computador","Aura Samambaia"}},
- {"PIU","Comico Musical","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,C2D_Color32(56,189,248,255),
+ {"PIU","Comico Musical","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
   {"Camiseta Azul","Bone Virado","Regata Azul","Moletom Azul","Aura Azul"}},
  /* Meio tank cibernetico: braco de metal, raio, escudo/overclock.
   * Diferente do Nuscas (computador/lag): aqui e hardware no corpo. */
- {"MUSHI","Meio Tank Cibernetico","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,C2D_Color32(255,220,60,255),
+ {"MUSHI","Meio Tank Cibernetico","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,COR_CONST(255,220,60),
   {"Azul Cibernetico","Vermelho Plasma","Verde Neon","Roxo Violeta","Amarelo Solar"}},
  /* Impulsivo, socos rapidos e avanco (estilo Balrog so no jeito
   * de lutar, sem luvas): soco forte/rapido, chute fraco, X e
   * Dash Punch avancando sem projetil (velProj nao usado). */
- {"ALEX","Punho Impulsivo","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,C2D_Color32(255,90,40,255),
+ {"ALEX","Punho Impulsivo","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,COR_CONST(255,90,40),
   {"Jeans Azul","Chapeu de Mafia","Jaqueta de Couro","Cargo Verde","Jeans Claro"}},
 };
 static const char *CENARIOS[4]={"Aleatorio","Usina do Metal","Corredor do Terror","Treino"};
@@ -909,7 +914,7 @@ static void elipseM(float x,float y,float w,float h,u32 c){
 static void circuloM(float cx,float cy,float r,u32 c){
  C2D_DrawCircleSolid(SX(cx),SY(cy),0.45f,SX(r),c);}
 static void triM(float x1,float y1,float x2,float y2,float x3,float y3,u32 c){
- C2D_DrawTriangle(SX(x1),SY(y1),0.4f,SX(x2),SY(y2),0.4f,SX(x3),SY(y3),0.4f,c,c,c);}
+ C2D_DrawTriangle(SX(x1),SY(y1),c,SX(x2),SY(y2),c,SX(x3),SY(y3),c,0.4f);}
 /* texto nas coordenadas do Mobile: y e a linha de base, tam em px */
 static void textoM(const char*s,float x,float y,float tam,u32 c,int align){
  float e=tam/54.0f;float w=align<0?0:larguraTexto(s,e); /* 0.3.5: fluidez */
@@ -1033,7 +1038,7 @@ static void desenharTituloTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(1);logoM(222,408);
  textoM("By DarknessMetal7",480,438,22,COR(216,180,254),0);
  if((frame/18)%2==0)textoM("APERTE A PARA COMECAR",480,486,40,COR(250,204,21),0);
- textoM("versao 0.3.10",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.3.12",480,524,17,COR(150,130,185),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(94,172);
  textoM("By DarknessMetal7",480,196,19,COR(216,180,254),0);
@@ -1051,7 +1056,7 @@ static void desenharMenuTopo(void){
   textoM(">",314,y+36,26,COR(250,204,21),0);
   textoM(itens[i],345,y+36,32,COR(255,255,255),-1);
   textoM(desc[i],668,y+34,16,COR(200,180,230),1);}
- textoM("versao 0.3.10 - D-pad e A",480,524,17,COR(180,160,210),0);}
+ textoM("versao 0.3.12 - D-pad e A",480,524,17,COR(180,160,210),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -1155,7 +1160,7 @@ static void desenharSelecaoTopo(void){
              "oponente parado, aprenda os golpes",480,460,15,COR(200,180,230),0);
  caixaM(370,472,220,46,COR(109,40,217),COR(250,204,21));
  textoM("LUTAR! >",480,503,24,COR(255,255,255),0);
- textoM("versao 0.3.10",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.3.12",480,533,12,COR(150,130,185),0);
  caixaM(10,490,186,44,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,490,186,44,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,508,13,COR(255,255,255),-1);
