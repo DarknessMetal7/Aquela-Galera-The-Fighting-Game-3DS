@@ -92,8 +92,6 @@ ifeq ($(strip $(NO_SMDH)),)
 export _3DSXFLAGS += --smdh=$(CURDIR)/$(TARGET).smdh
 endif
 
-endif
-
 .PHONY: all clean
 #[STRIPPED 81 bytes]
 all: $(BUILD)
