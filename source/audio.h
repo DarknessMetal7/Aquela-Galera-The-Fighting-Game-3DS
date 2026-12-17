@@ -1,4 +1,9 @@
-/* Real Fighters 3DS 0.4.1 — audio NDSP sintetizado por codigo.
+/* Real Fighters 3DS 0.4.2 — audio NDSP sintetizado por codigo.
+ * 0.4.2: Mushi falante (bla-bla rapido, birra e pausa de
+ * quem demora a entender, sintetizado, sem voz imitada),
+ * Alex impulsivo que estressa do nada (surtos abruptos, sem
+ * glorificar agressao real) e Nuscas serio/lerdo de PC
+ * (beeps e carregamento); Batuta/Piu da 0.4.1 mantidos.
  * 0.4.1: Batuta death metal/punk (riff grave distorcido/
  * palm mute, bateria punk, gutural sintetizado) e Piu rap/
  * rimas/produtor musical bobo (beat de rap sintetizado e

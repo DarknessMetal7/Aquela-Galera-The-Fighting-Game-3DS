@@ -1,4 +1,15 @@
-/* Real Fighters 3DS 0.4.1 — audio NDSP sintetizado por codigo.
+/* Real Fighters 3DS 0.4.2 — audio NDSP sintetizado por codigo.
+ * 0.4.2 caracteristicas (Guigo, 2026-12-17): MUSHI fala
+ * muito, e bom amigo, faz birra e demora a entender — sons
+ * falantes sintetizados (silabas abstratas bla-bla rapido,
+ * birra chorosa e pausa com "hm?" subindo de quem demora a
+ * entender) misturados ao raio/escudo cibernetico dele, sem
+ * voz imitada. ALEX impulsivo, estressa do nada com coisa
+ * boba — surtos abruptos e staccato do nada, sem glorificar
+ * agressao real. NUSCAS serio, lerdo, de computador — beeps
+ * serios e espacados, teclado e carregamento com pausa.
+ * BATUTA death metal/punk e PIU rap/pato da 0.4.1 mantidos.
+ * Sem dspfirm continua mudo, sem crash.
  * 0.4.1 identidade (Guigo, 2026-12-17): BATUTA death metal
  * e punk — especial/unico/taunt/direcionais com riff grave
  * distorcido/palm mute, bateria punk e gutural sintetizado
@@ -50,13 +61,13 @@ static const Perfil PERFIS[6]={
  {0.85f,0.95f,ONDA_SERRA,47,0,0.55f},
  /* BATUTA death metal/punk: grave e pesado, volume cheio */
  {0.72f,1.00f,ONDA_QUADRADA,41,0,0.45f},
- /* NUSCAS medio glitch: quadrada picotada (gate rapido) */
+ /* NUSCAS serio/lerdo PC: quadrada picotada (gate rapido) */
  {1.00f,0.85f,ONDA_QUADRADA,57,28,0.0f},
  /* PIU rap/rimas/produtor bobo: agudo, beat e pato sintetizados */
  {1.30f,0.80f,ONDA_TRI,69,0,0.0f},
- /* MUSHI cibernetico: quadrada aguda com gate de robo */
+ /* MUSHI falante cibernetico: quadrada aguda, gate de robo */
  {1.15f,0.85f,ONDA_QUADRADA,62,45,0.15f},
- /* ALEX medio pancada: serra curta e percussiva */
+ /* ALEX impulsivo do nada: serra curta e percussiva */
  {0.95f,0.95f,ONDA_SERRA,50,0,0.30f},
 };
 
@@ -184,6 +195,67 @@ static void patoQuack(Render *r,float inicio,float amp){
       0.005f,16.0f,0,0);
   ruido(r,t,0.12f,amp*0.4f,0.32f,0,0.004f,18.0f);}}
 
+/* ---- 0.4.2 pecas de personalidade (tudo sintetizado,
+ * original, sem voz imitada) ---- */
+static void silabaBla(Render *r,float inicio,float dur,float f0,
+ float f1,float amp){ /* silaba abstrata do bla-bla do Mushi:
+  * fundamental triangular deslizando + formante agudo */
+ tom(r,inicio,dur,f0,f1,amp,ONDA_TRI,0.008f,14.0f,0,0);
+ tom(r,inicio,dur*0.9f,f0*2.6f,f1*2.4f,amp*0.26f,ONDA_SENO,
+     0.006f,18.0f,0,0);}
+static void blaRapido(Render *r,float inicio,int n,float passo,
+ float amp,float base){ /* Mushi fala muito: silabas rapidas
+  * subindo e descendo, sem parar pra respirar */
+ static const float sobe[8]={1.0f,1.18f,0.92f,1.25f,
+                             1.05f,0.88f,1.15f,1.0f};
+ for(int i=0;i<n;i++){float f=base*sobe[i%8];
+  silabaBla(r,inicio+i*passo,passo*0.92f,f,f*0.82f,amp);}}
+static void birraMushi(Render *r,float inicio,float amp){
+ /* birra do Mushi: tres choramingos sintetizados descendo,
+  * cada um mais manhoso (textura abstrata, nao e voz) */
+ static const float ini[3]={620,660,705};
+ static const float fim[3]={430,440,385};
+ for(int i=0;i<3;i++){float t=inicio+i*0.105f;
+  silabaBla(r,t,0.13f,ini[i],fim[i],amp);
+  tom(r,t,0.13f,ini[i]*0.5f,fim[i]*0.5f,amp*0.35f,ONDA_SERRA,
+      0.01f,10.0f,16,0);}} /* tremolo de manhoso */
+static void pausaEntender(Render *r,float inicio,float amp){
+ /* Mushi demora a entender: silencio (quem chama agenda o
+  * vazio) e um "hm?" sintetizado subindo, sozinho */
+ silabaBla(r,inicio,0.11f,375,525,amp);}
+static void zapEletrico(Render *r,float inicio,float amp){
+ /* raio/escudo cibernetico do Mushi sob o bla-bla */
+ tom(r,inicio,0.14f,1450,480,amp,ONDA_QUADRADA,0.002f,22.0f,0,0);
+ ruido(r,inicio,0.10f,amp*0.7f,0.65f,1,0.001f,30.0f);}
+static void beepPC(Render *r,float inicio,float freq,float dur,
+ float amp){ /* Nuscas serio: beep de PC reto, sem enfeite */
+ tom(r,inicio,dur,freq,freq,amp,ONDA_QUADRADA,0.003f,6.0f,0,0);
+ tom(r,inicio,dur,freq*2.0f,freq*2.0f,amp*0.18f,ONDA_SENO,
+     0.003f,8.0f,0,0);}
+static void carregandoPC(Render *r,float inicio,int passos,
+ float passo,float amp){ /* Nuscas lerdo carregando: barra de
+  * progresso em beeps subindo devagar, com uma repeticao
+  * travada no meio e ventoinha surda ao fundo */
+ ruido(r,inicio,passos*passo+0.12f,amp*0.22f,0.05f,0,0.05f,3.0f);
+ for(int i=0;i<passos;i++){
+  int degrau=i-(i>passos/2?1:0); /* trava e repete um passo */
+  beepPC(r,inicio+i*passo,440.0f+degrau*74.0f,
+         i==passos-1?0.16f:0.07f,amp);}}
+static void estresseAlex(Render *r,float inicio,float amp){
+ /* Alex estressa do nada com coisa boba: surto abrupto e
+  * staccato sintetizado (sem voz, sem glorificar agressao) */
+ static const float notas[4]={330,392,311,466};
+ for(int i=0;i<4;i++){float t=inicio+i*0.055f;
+  tom(r,t,0.07f,notas[i],notas[i]*0.9f,amp,ONDA_SERRA,
+      0.002f,20.0f,0,0.25f);
+  ruido(r,t,0.04f,amp*0.4f,0.4f,1,0.001f,34.0f);}}
+static void resmungoAlex(Render *r,float inicio,float amp){
+ /* Alex recuando ainda estressado: resmungo curto descendo */
+ static const float notas[3]={392,330,262};
+ for(int i=0;i<3;i++)
+  tom(r,inicio+i*0.07f,0.09f,notas[i],notas[i]*0.92f,amp,
+      ONDA_SERRA,0.004f,16.0f,0,0.25f);}
+
 static Som fecharRender(Render *r){
  Som s;s.buf=NULL;s.n=0;
  if(!r->mix||r->n<=0){free(r->mix);return s;}
@@ -252,8 +324,11 @@ static void renderizarEfeitos(void){
  * direcionais frente/tras, com altura, timbre e frase proprios
  * (sem imitar voz: so instrumento/efeito sintetizado).
  * 0.4.1: Batuta (q=1) death metal/punk e Piu (q=3) rap/rimas/
- * produtor bobo ganham receitas proprias; os demais mantem a
- * frase generica do perfil (direcional = variacao curta dela). */
+ * produtor bobo ganham receitas proprias. 0.4.2: Nuscas
+ * (q=2) serio/lerdo/PC, Mushi (q=4) falante bla-bla/birra/
+ * pausa e Alex (q=5) impulsivo do nada tambem; so o
+ * Darkness mantem a frase generica do perfil. Duracoes dos
+ * buffers iguais as de antes (mecanica/tempo inalterados). */
 static void renderizarMotivos(void){
  static const signed char fraseEsp[6][4]={
   {0,6,11,-99},{0,-5,0,-99},{0,0,6,0},{0,4,7,12},{0,12,7,12},{0,-2,3,-99}};
@@ -341,6 +416,106 @@ static void renderizarMotivos(void){
     for(int i=0;i<3;i++){float f=freqMidi((float)tromp[i]);
      tom(&r,0.03f+i*0.13f,0.2f,f,f*0.99f,0.3f,ONDA_SERRA,
          0.012f,8.0f,0,0);}}
+   motivos[q][4]=fecharRender(&r);
+   continue;}
+  if(q==2){ /* NUSCAS serio, lerdo, computador, carregando */
+   r=abrirRender(0.55f,200+q); /* especial ERRO: beeps serios
+    * de PC travando, espacados do jeito lerdo dele */
+   beepPC(&r,0,880,0.14f,0.34f);
+   beepPC(&r,0.20f,587,0.16f,0.34f);
+   carregandoPC(&r,0.38f,2,0.08f,0.22f);
+   motivos[q][0]=fecharRender(&r);
+   r=abrirRender(0.95f,220+q); /* unico Lag: carregando o
+    * rival bem devagar, com trava no meio da barra */
+   carregandoPC(&r,0.02f,7,0.115f,0.3f);
+   beepPC(&r,0.86f,1047,0.08f,0.26f);
+   motivos[q][1]=fecharRender(&r);
+   r=abrirRender(0.70f,240+q); /* taunt serio carregando...:
+    * barra lenta que nem termina (so provoca, +energia) */
+   carregandoPC(&r,0.02f,5,0.125f,0.28f);
+   motivos[q][2]=fecharRender(&r);
+   r=abrirRender(0.45f,260+q); /* frente Teclado Voador:
+    * teclas clicando no ritmo lerdo dele + beep serio */
+   for(int i=0;i<4;i++){float t=0.02f+i*0.09f;
+    ruido(&r,t,0.035f,0.5f,0.6f,1,0.001f,40.0f);
+    tom(&r,t,0.05f,1250-i*90,1100-i*90,0.16f,ONDA_TRI,
+        0.001f,30.0f,0,0);}
+   beepPC(&r,0.36f,784,0.08f,0.26f);
+   motivos[q][3]=fecharRender(&r);
+   r=abrirRender(0.45f,280+q); /* tras Backup: salvando com
+    * beeps subindo e confirmacao seria no fim */
+   carregandoPC(&r,0.02f,4,0.085f,0.27f);
+   beepPC(&r,0.37f,1319,0.07f,0.24f);
+   motivos[q][4]=fecharRender(&r);
+   continue;}
+  if(q==4){ /* MUSHI fala muito, bom amigo, birra, demora a
+    * entender (rate x1.15: bla-bla sai mais rapido/agudo) */
+   r=abrirRender(0.55f,200+q); /* especial RAIO: bla-bla
+    * rapido sem parar + zap cibernetico por baixo */
+   blaRapido(&r,0.01f,7,0.062f,0.4f,540);
+   zapEletrico(&r,0.05f,0.26f);zapEletrico(&r,0.34f,0.3f);
+   motivos[q][0]=fecharRender(&r);
+   r=abrirRender(0.95f,220+q); /* unico Escudo/Overclock:
+    * bla-bla, pausa de quem demora a entender, birra curta
+    * e o escudo ligando no zap final */
+   blaRapido(&r,0.01f,6,0.06f,0.4f,545);
+   pausaEntender(&r,0.52f,0.38f); /* vazio 0.37-0.52: pensando */
+   birraMushi(&r,0.64f,0.34f);
+   zapEletrico(&r,0.80f,0.3f);
+   tom(&r,0.78f,0.16f,196,196,0.3f,ONDA_SENO,0.01f,8.0f,0,0.4f);
+   motivos[q][1]=fecharRender(&r);
+   r=abrirRender(0.70f,240+q); /* taunt: bla-bla rapido,
+    * pausa demora a entender e birra (so provoca, +energia) */
+   blaRapido(&r,0.01f,4,0.058f,0.42f,550);
+   pausaEntender(&r,0.36f,0.4f); /* vazio 0.24-0.36: pensando */
+   birraMushi(&r,0.48f,0.38f);
+   motivos[q][2]=fecharRender(&r);
+   r=abrirRender(0.45f,260+q); /* frente Punho Voltaico:
+    * bla-bla curto avancando + zap do punho */
+   blaRapido(&r,0.01f,4,0.055f,0.4f,560);
+   zapEletrico(&r,0.16f,0.32f);
+   ruido(&r,0.18f,0.12f,0.4f,0.35f,1,0.01f,16.0f);
+   motivos[q][3]=fecharRender(&r);
+   r=abrirRender(0.45f,280+q); /* tras Campo Magnetico:
+    * birra recuando + zumbido do campo ligando */
+   birraMushi(&r,0.01f,0.34f);
+   tom(&r,0.05f,0.36f,147,147,0.34f,ONDA_SENO,0.02f,6.0f,18,0.5f);
+   zapEletrico(&r,0.30f,0.22f);
+   motivos[q][4]=fecharRender(&r);
+   continue;}
+  if(q==5){ /* ALEX impulsivo, estressa do nada com coisa
+    * boba (surto sintetizado, sem glorificar agressao real) */
+   r=abrirRender(0.55f,200+q); /* especial Dash Punch: surto
+    * abrupto do nada + rajada do avanco e impacto */
+   estresseAlex(&r,0.01f,0.42f);
+   ruido(&r,0.05f,0.3f,0.45f,0.32f,1,0.04f,10.0f);
+   tom(&r,0.30f,0.2f,165,55,0.75f,ONDA_SENO,0.001f,18.0f,0,0);
+   motivos[q][0]=fecharRender(&r);
+   r=abrirRender(0.95f,220+q); /* unico Cabecada/Upper: comeca
+    * calmo, estressa do nada e vem o golpe em dois tempos */
+   tomMidi(&r,0.01f,0.16f,57,0.26f,ONDA_TRI,0.005f,10.0f);
+   estresseAlex(&r,0.24f,0.44f);
+   tom(&r,0.48f,0.22f,150,50,0.8f,ONDA_SENO,0.001f,16.0f,0,0);
+   estresseAlex(&r,0.62f,0.36f);
+   tom(&r,0.80f,0.14f,220,80,0.6f,ONDA_SENO,0.001f,20.0f,0,0);
+   motivos[q][1]=fecharRender(&r);
+   r=abrirRender(0.70f,240+q); /* taunt: normalzinho e de
+    * repente estressa com coisa boba (so provoca, +energia) */
+   tomMidi(&r,0.01f,0.15f,57,0.28f,ONDA_TRI,0.005f,10.0f);
+   tomMidi(&r,0.16f,0.15f,60,0.28f,ONDA_TRI,0.005f,10.0f);
+   estresseAlex(&r,0.38f,0.46f); /* do nada, sem aviso */
+   resmungoAlex(&r,0.58f,0.3f);
+   motivos[q][2]=fecharRender(&r);
+   r=abrirRender(0.45f,260+q); /* frente Soco Avancando:
+    * surto curto + whoosh do soco avancando */
+   estresseAlex(&r,0.01f,0.4f);
+   ruido(&r,0.08f,0.2f,0.5f,0.42f,1,0.03f,14.0f);
+   motivos[q][3]=fecharRender(&r);
+   r=abrirRender(0.45f,280+q); /* tras Guarda Recuada:
+    * resmungo descendo + toque metalico da guarda */
+   resmungoAlex(&r,0.01f,0.38f);
+   tomMidi(&r,0.24f,0.16f,79,0.3f,ONDA_TRI,0.001f,22.0f);
+   tomMidi(&r,0.24f,0.12f,86,0.18f,ONDA_TRI,0.001f,28.0f);
    motivos[q][4]=fecharRender(&r);
    continue;}
   /* especial: frase curta subindo + camada de impacto */

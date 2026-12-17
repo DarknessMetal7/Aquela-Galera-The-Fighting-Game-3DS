@@ -1,4 +1,18 @@
-/* Real Fighters 3DS 0.4.1 — por DarknessMetal7.
+/* Real Fighters 3DS 0.4.2 — por DarknessMetal7.
+ * 0.4.2: caracteristicas de todos (Guigo, 2026-12-17), so
+ * texto e som, sem mudar visual aprovado/sprites/skins/ordem,
+ * mecanicas, balanceamento, PvP, 3vs3 nem Assombrado:
+ * MUSHI fala muito, e bom amigo, faz birra e demora a
+ * entender (subtitulo, comandos, vitoria, creditos, tela de
+ * baixo e taunt bla-bla/birra; sons falantes sintetizados
+ * em audio.c: bla-bla rapido, birra e pausa de quem demora
+ * a entender, sem voz imitada). ALEX impulsivo, estressa do
+ * nada com coisa boba (texto e som abrupto, sem glorificar
+ * agressao real). NUSCAS serio, lerdo, de computador, sempre
+ * carregando (texto e beeps de PC/carregamento). BATUTA death
+ * metal/punk e PIU rap/rimas/produtor/pato mantidos da
+ * 0.4.1; Darkness trevas. Signos nunca na tela. Nenhum
+ * asset novo, gfx.zip nao mudou; sem dspfirm abre mudo.
  * 0.4.1: identidade ensinada pelo Guigo (2026-12-17), so
  * texto e som, sem mudar visual aprovado/sprites/skins/ordem,
  * mecanicas, balanceamento, PvP, 3vs3 nem Assombrado:
@@ -303,18 +317,21 @@ static const Ficha FICHAS[N_SELECAO]={
   {"Trevas Profundas","Colete Metal","Camisa Roxa","Correntes","Aura Intensa"}},
  {"BATUTA","Death Metal Punk","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,COR_CONST(255,150,50),
   {"Classic","Rock","Metal","Street","Beach Bar"}},
- {"NUSCAS","Atacante Meio Tank","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
+ {"NUSCAS","Serio, Lerdo, Carregando","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
   {"Camiseta Verde","Regata Preta","Xadrez","Computador","Aura Samambaia"}},
  {"PIU","Rap, Rimas e Beat","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
   {"Camiseta Azul","Bone Virado","Regata Azul","Moletom Azul","Aura Azul"}},
  /* Meio tank cibernetico: braco de metal, raio, escudo/overclock.
-  * Diferente do Nuscas (computador/lag): aqui e hardware no corpo. */
- {"MUSHI","Meio Tank Cibernetico","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,COR_CONST(255,220,60),
+  * Diferente do Nuscas (computador/lag): aqui e hardware no corpo.
+  * 0.4.2: fala muito, bom amigo, faz birra, demora a entender. */
+ {"MUSHI","Fala Muito, Faz Birra","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,COR_CONST(255,220,60),
   {"Azul Cibernetico","Vermelho Plasma","Verde Neon","Roxo Violeta","Amarelo Solar"}},
  /* Impulsivo, socos rapidos e avanco (estilo Balrog so no jeito
   * de lutar, sem luvas): soco forte/rapido, chute fraco, X e
-  * Dash Punch avancando sem projetil (velProj nao usado). */
- {"ALEX","Punho Impulsivo","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,COR_CONST(255,90,40),
+  * Dash Punch avancando sem projetil (velProj nao usado).
+  * 0.4.2: estressa do nada com coisa boba (sem glorificar
+  * agressao real: e so o jeito impulsivo dele no jogo). */
+ {"ALEX","Impulsivo, Estressa do Nada","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,COR_CONST(255,90,40),
   {"Jeans Azul","Chapeu de Mafia","Jaqueta de Couro","Cargo Verde","Jeans Claro"}},
  /* ASSOMBRADO: ficha so pra selecao/HUD/tela de baixo; na luta
   * quem/skin sao o estilo copiado (vida/golpes dele). Skins =
@@ -1673,7 +1690,7 @@ static void desenharTituloTopo(void){
  textoM("By DarknessMetal7",480,424,22,COR(216,180,254),0);
  if((frame/18)%2==0)textoContornoM("APERTE A PARA COMECAR",480,478,40,
   COR(250,204,21),COR(90,40,0));
- textoM("versao 0.4.1",480,516,17,COR(150,130,185),0);}
+ textoM("versao 0.4.2",480,516,17,COR(150,130,185),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(74,150);
  textoM("By DarknessMetal7",480,160,17,COR(216,180,254),0);
@@ -1695,7 +1712,7 @@ static void desenharMenuTopo(void){
   textoM(itens[i],322,y+29,27,sel?COR(255,255,255):COR(220,210,245),-1);
   textoM(desc[i],688,y+27,15,sel?COR(240,220,255):COR(170,155,205),1);}
  textoM("D-pad escolhe - A confirma - B sai",480,496,16,COR(190,170,225),0);
- textoM("versao 0.4.1",480,520,16,COR(150,130,185),0);}
+ textoM("versao 0.4.2",480,520,16,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -1867,7 +1884,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?20:24,COR(255,255,255),0);
- textoM("versao 0.4.1",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.4.2",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -2017,19 +2034,19 @@ static void desenharComandosTopo(void){
   "Frente frente + segurar = corrida - soltar derrapa",
   "Corrida+cima pulo longo - cima rapido baixo - segurar alto",
   "Tras tras = dash pra tras invulneravel curto - pouso recupera",
-  "A soco - B chute - X especial - Y taunt PIU pato/espirro",
+  "A soco - B chute - X esp. - Y taunt PIU pato, MUSHI bla-bla",
   "Acerto de soco/chute cancela p/ outro golpe - buffer 10f",
   "Baixo+X = golpe forte (50) - CIMA+X = golpe unico:",
   "DARKNESS Teleporte (20) - BATUTA Agarrao/Ombrada punk",
-  "NUSCAS Lag (25) - PIU Rima no beat - MUSHI Escudo (25)",
-  "ALEX Cabecada / Upper (cima+X)",
+  "NUSCAS Lag serio (25) - PIU Rima - MUSHI Escudo (25)",
+  "ALEX do nada: Cabecada / Upper (cima+X)",
   "FRENTE+X / TRAS+X = golpe direcional (20 cada):",
   "DARKNESS Garra das Trevas / Passo Sombrio",
   "BATUTA Cabecada punk / Rugido gutural",
-  "NUSCAS Teclado Voador / Backup (+energia)",
+  "NUSCAS lerdo: Teclado Voador / Backup (+energia)",
   "PIU Pandeiro no beat / Trompete no beat",
-  "MUSHI Punho Voltaico / Campo Magnetico",
-  "ALEX Soco Avancando / Guarda Recuada",
+  "MUSHI falante: Punho Voltaico / Campo Magnetico",
+  "ALEX impulsivo: Soco Avancando / Guarda Recuada",
   "ASSOMBRADO: X alterna a silhueta e usa o poder dela",
   };
  for(int i=0;i<18;i++)
@@ -2653,7 +2670,19 @@ static void desenharLutaTopo(void){
            COR(255,180,120),0);
    else if(!lut[v].assombrado&&lut[v].quem==3)
     textoM("Rima, beat e pato tipo espirro!",480,150,22,
-           COR(150,220,255),0);}
+           COR(150,220,255),0);
+   else if(!lut[v].assombrado&&lut[v].quem==0)
+    textoM("Magia das trevas ate o fim!",480,150,22,
+           COR(216,180,254),0);
+   else if(!lut[v].assombrado&&lut[v].quem==2)
+    textoM("Serio e lerdo... mas carregou!",480,150,22,
+           COR(134,239,172),0);
+   else if(!lut[v].assombrado&&lut[v].quem==4)
+    textoM("Bla-bla, birra e bom amigo: venceu!",480,150,22,
+           COR(255,230,120),0);
+   else if(!lut[v].assombrado&&lut[v].quem==5)
+    textoM("Estressou com coisa boba e venceu!",480,150,22,
+           COR(255,170,120),0);}
   caixaM(280,362,400,62,COR(109,40,217),COR(250,204,21));
   textoM(modo==MODO_PVP?(revancheLocal&&revancheRemoto?"COMECANDO...":
          revancheLocal?"AGUARDANDO AMIGO...":"REVANCHE (A)"):
@@ -2704,10 +2733,10 @@ static void desenharCreditosTopo(void){
  textoM("CREDITOS",480,316,44,COR(255,255,255),0);
  textoM("Real Fighters",480,356,28,COR(250,204,21),0);
  textoM("By DarknessMetal7",480,392,30,COR(255,255,255),0);
- textoM("Darkness - Batuta, O Barbudo (death/punk)",480,414,20,COR(216,180,254),0);
- textoM("Nuscas - Piu Poi Pangua (rap, rimas, pato)",480,438,20,COR(216,180,254),0);
- textoM("Mushi Sales Mushimba - Alex Freire",480,454,20,COR(216,180,254),0);
- textoM("Assombrado, O Chefao (jogavel e final do Arcade)",480,476,17,COR(235,120,120),0);
+ textoM("Darkness (trevas) - Batuta, O Barbudo (death/punk)",480,410,20,COR(216,180,254),0);
+ textoM("Nuscas Samambaia (lerdo/PC) - Piu Poi Pangua (rap/pato)",480,430,20,COR(216,180,254),0);
+ textoM("Mushi Sales Mushimba (bla-bla) - Alex Freire (do nada)",480,450,20,COR(216,180,254),0);
+ textoM("Assombrado, O Chefao (jogavel e final do Arcade)",480,470,17,COR(235,120,120),0);
  caixaM(380,486,200,44,CORA(20,10,38,200),COR(139,92,246));
  textoM("VOLTAR (B)",480,516,24,COR(255,255,255),0);}
 
@@ -3298,7 +3327,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.4.1",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.4.2",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
@@ -3356,7 +3385,7 @@ static void desenharBaixo(void){
   "X  DASH PUNCH: avanca socando"};
  const char*unico[N_LUTADORES]={"Cima+X  Teleporte das Trevas (20)",
   "Cima+X  Agarrao / Ombrada punk",
-  "Cima+X  Lag: oponente lento (25)",
+  "Cima+X  Lag: carregando o rival (25)",
   "Cima+X  Rima no beat: +energia/vida",
   "Cima+X  Escudo/Overclock (25)",
   "Cima+X  Cabecada / Upper"};
@@ -3374,10 +3403,10 @@ static void desenharBaixo(void){
   "Tras+X  Guarda Recuada (20)"};
  const char*extra[N_LUTADORES]={"Aura roxa com 50+ de energia",
   "Tank death metal/punk, vida 130, lento",
-  "Serio de computador; lerdo (Samambaia)",
+  "Serio e lerdo: PC sempre carregando",
   "Produtor rap; pato do nada tipo espirro",
-  "Meio tank cibernetico: braco de metal",
-  "Impulsivo: soco rapido/forte, chute fraco"};
+  "Bom amigo falante; demora a entender",
+  "Impulsivo: estressa com coisa boba"};
  texto(10,66,0.46f,COR(250,204,21),assombLocal&&tela==TELA_LUTA?
   "GOLPES DO ESTILO ATUAL:":"MOVIMENTOS DELE:");
  if(semEstilo){ /* estilo sorteado ao entrar na luta */
@@ -3397,12 +3426,12 @@ static void desenharBaixo(void){
  texto(10,126,0.46f,COR(216,180,254),frente[quem]);
  texto(10,141,0.46f,COR(216,180,254),tras[quem]);
  texto(10,156,0.46f,COR(255,255,255),"Baixo+X  Golpe forte (50)");
- const char*taunt[N_LUTADORES]={"Y  Taunt (so provoca, +energia)",
+ const char*taunt[N_LUTADORES]={"Y  Taunt sombrio (+energia, provoca)",
   "Y  Taunt gutural (+energia, so provoca)",
-  "Y  Taunt (so provoca, +energia)",
+  "Y  Taunt serio: carregando... (+energia)",
   "Y  Taunt rima/pato (+energia, provoca)",
-  "Y  Taunt (so provoca, +energia)",
-  "Y  Taunt (so provoca, +energia)"};
+  "Y  Taunt bla-bla e birra (+energia)",
+  "Y  Taunt estressa do nada (+energia)"};
  texto(10,171,0.46f,COR(255,255,255),taunt[quem]);
  texto(10,186,0.42f,COR(200,180,230),extra[quem]);}
  /* tempos dele em frames: startup/ativo/recovery */
