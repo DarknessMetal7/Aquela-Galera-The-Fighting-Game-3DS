@@ -1,4 +1,28 @@
-/* Real Fighters 3DS 0.4.2 — por DarknessMetal7.
+/* Real Fighters 3DS 0.5.0 — por DarknessMetal7.
+ * 0.5.0: PASSAGEM VISUAL COMPLETA (Guigo achou estranho/
+ * colagem): sprites REDESENHADOS quadro a quadro em perfil
+ * de luta (30 frames desenhados por lutador: idle x3, andar
+ * x4, correr x4, pular x3, soco/chute/especial antecipacao+
+ * ativo, apanhar x2, bloquear, agachar, cair, chao,
+ * levantar, taunt, vitoria, retrato; 160px, pes alinhados,
+ * agachado/caido baixos de verdade sem esticar), cenarios
+ * pintados novos (bar metal/terror/treino 640x360) com
+ * ambientacao viva, selecao com idle animado, HUD/menus/
+ * vitoria limpos, sem arcos de braco nem squash de colagem
+ * (transforms minimos, o frame desenhado carrega o
+ * movimento). Skins 2-5 viram variacoes de cor arcade
+ * (palette swap por tint, nomes mantidos). Mecanicas, PvP
+ * UDS local/online (protocolo intacto), 3vs3, Assombrado,
+ * balanceamento e sons mantidos; 64MB todos os modelos,
+ * sem dspfirm abre mudo sem crash, texto sem acentos.
+ * Caracteristicas novas: MUSHI inteligente e talentoso,
+ * mas desiste por preocupacoes/dramas (texto/taunt/
+ * vitoria/som: suspiro dramatico sintetizado apos o
+ * bla-bla); ALEX mais dramatico, conta historia como se
+ * ninguem percebesse e os amigos concordam pra ele ficar
+ * de boa (humor leve, sem humilhar nem glorificar
+ * agressao; taunt com tchan teatral sintetizado).
+ * gfx mudou: gfx.zip regenerado. Sem upload nesta etapa.
  * 0.4.2: caracteristicas de todos (Guigo, 2026-12-17), so
  * texto e som, sem mudar visual aprovado/sprites/skins/ordem,
  * mecanicas, balanceamento, PvP, 3vs3 nem Assombrado:
@@ -296,6 +320,12 @@
 
 enum { POSE_IDLE,POSE_ANDAR,POSE_SOCO,POSE_CHUTE,POSE_ESPECIAL,
        POSE_TAUNT,POSE_AGACHAR,POSE_PULAR,POSE_HIT,POSE_VITORIA };
+/* 0.5.0 frames desenhados do atlas (30 por lutador) */
+enum { FR_IDLE=0,FR_ANDAR=3,FR_CORRER=7,FR_PULAR=11,
+ FR_SOCO_ANT=14,FR_SOCO=15,FR_CHUTE_ANT=16,FR_CHUTE=17,
+ FR_ESP_ANT=18,FR_ESP=19,FR_HIT=20,FR_HIT2=21,FR_BLOCK=22,
+ FR_AGACHAR=23,FR_CAIR=24,FR_CHAO=25,FR_LEVANTAR=26,
+ FR_TAUNT=27,FR_VITORIA=28,FR_RETRATO=29 };
 enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS,TELA_PVP };
 enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO,MODO_PVP,MODO_3VS3 };
 enum { FASE_INTRO,FASE_LUTANDO,FASE_FIM_ROUND,FASE_FIM_LUTA };
@@ -317,21 +347,21 @@ static const Ficha FICHAS[N_SELECAO]={
   {"Trevas Profundas","Colete Metal","Camisa Roxa","Correntes","Aura Intensa"}},
  {"BATUTA","Death Metal Punk","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,COR_CONST(255,150,50),
   {"Classic","Rock","Metal","Street","Beach Bar"}},
- {"NUSCAS","Serio, Lerdo, Carregando","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
+ {"NUSCAS","Serio, Lerdo, Programador","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
   {"Camiseta Verde","Regata Preta","Xadrez","Computador","Aura Samambaia"}},
- {"PIU","Rap, Rimas e Beat","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
+ {"PIU","Rap, Beat e Mordomia","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
   {"Camiseta Azul","Bone Virado","Regata Azul","Moletom Azul","Aura Azul"}},
  /* Meio tank cibernetico: braco de metal, raio, escudo/overclock.
   * Diferente do Nuscas (computador/lag): aqui e hardware no corpo.
   * 0.4.2: fala muito, bom amigo, faz birra, demora a entender. */
- {"MUSHI","Fala Muito, Faz Birra","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,COR_CONST(255,220,60),
+ {"MUSHI","Talento, Drama e Bla-Bla","Sales Mushimba","MUSHI SALES MUSHIMBA",120,3.0f,12.5f,1.06f,7,11,17,7.2f,COR_CONST(255,220,60),
   {"Azul Cibernetico","Vermelho Plasma","Verde Neon","Roxo Violeta","Amarelo Solar"}},
  /* Impulsivo, socos rapidos e avanco (estilo Balrog so no jeito
   * de lutar, sem luvas): soco forte/rapido, chute fraco, X e
   * Dash Punch avancando sem projetil (velProj nao usado).
   * 0.4.2: estressa do nada com coisa boba (sem glorificar
   * agressao real: e so o jeito impulsivo dele no jogo). */
- {"ALEX","Impulsivo, Estressa do Nada","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,COR_CONST(255,90,40),
+ {"ALEX","Dramatico, Estressa do Nada","Freire","ALEX FREIRE",110,4.2f,13.8f,1.04f,7,5,14,0.0f,COR_CONST(255,90,40),
   {"Jeans Azul","Chapeu de Mafia","Jaqueta de Couro","Cargo Verde","Jeans Claro"}},
  /* ASSOMBRADO: ficha so pra selecao/HUD/tela de baixo; na luta
   * quem/skin sao o estilo copiado (vida/golpes dele). Skins =
@@ -560,8 +590,12 @@ static void texto(float x,float y,float e,u32 c,const char*s){C2D_Text t;
  C2D_DrawText(&t,C2D_WithColor,x,y,0.9f,e,e,c);}
 static void textoCentro(float cx,float y,float e,u32 c,const char*s){
  texto(cx-larguraTexto(s,e)/2,y,e,c,s);}
-static C2D_Image imgLut(int quem,int skin,int pose){
- return C2D_SpriteSheetGetImage(sheets[quem],skin*10+pose);}
+static C2D_Image imgLut(int quem,int frame){
+ return C2D_SpriteSheetGetImage(sheets[quem],frame);}
+/* 0.5.0 skins 2-5: variacao de cor arcade (palette swap) */
+static const u32 SKIN_TINT[5]={0,COR_CONST(255,120,90),
+ COR_CONST(110,200,255),COR_CONST(140,255,150),
+ COR_CONST(255,215,90)};
 static void desenharFundo(int idx,float x,float y,float w,float h){
  if(!fundos)return;
  C2D_Image img=C2D_SpriteSheetGetImage(fundos,idx);
@@ -1491,8 +1525,9 @@ static void spriteT(int quem,int skin,int pose,float cx,float pes,
    spriteT(quem,skin,pose,cx+off[k][0],pes+off[k][1],altura,
     virado,0,escX,escY,COR(6,3,12),1.0f,inclinacao);
   desenhandoContorno=0;}
- if(quem==0&&skin==0&&pose==POSE_IDLE)virado=-virado;
- C2D_Image img=imgLut(quem,skin,pose);
+ C2D_Image img=imgLut(quem,pose);
+ if(tintForca<0.2f&&skin>0&&skin<5){tintCor=SKIN_TINT[skin];
+  tintForca=0.30f;} /* palette swap da skin */
  float h=SH(altura)*escY,sc=h/img.subtex->height;
  float w=img.subtex->width*sc*escX,scx=sc*escX;
  C2D_ImageTint tint;
@@ -1642,8 +1677,7 @@ static void recorteM(int quem,int skin,float x,float y,float w,float h,
  if(!sheets[quem])return;
  /* idle Darkness skin1 nasce olhando p/ esquerda (auditoria
   * 0.3.6): inverte o espelho p/ retrato nunca ficar de costas */
- if(quem==0&&skin==0)esp=!esp;
- C2D_Image img=imgLut(quem,skin,POSE_IDLE);
+ C2D_Image img=imgLut(quem,FR_RETRATO);
  Tex3DS_SubTexture sub=*img.subtex;
  float l=img.subtex->left,r=img.subtex->right;
  float tp=img.subtex->top,bt=img.subtex->bottom;
@@ -1653,14 +1687,17 @@ static void recorteM(int quem,int skin,float x,float y,float w,float h,
  sub.height=(u16)(img.subtex->height*fy1);
  img.subtex=&sub;
  float scx=SW(w)/sub.width,scy=SH(h)/sub.height;
- if(!esp)C2D_DrawImageAt(img,SX(x),SY(y),0.65f,NULL,scx,scy);
- else C2D_DrawImageAt(img,SX(x+w),SY(y),0.65f,NULL,-scx,scy);}
+ C2D_ImageTint tint;C2D_ImageTint*pt=NULL;
+ if(skin>0&&skin<5){C2D_PlainImageTint(&tint,SKIN_TINT[skin],0.30f);
+  pt=&tint;}
+ if(!esp)C2D_DrawImageAt(img,SX(x),SY(y),0.65f,pt,scx,scy);
+ else C2D_DrawImageAt(img,SX(x+w),SY(y),0.65f,pt,-scx,scy);}
 static void retratoM(int quem,int skin,float x,float y,float w,float h,int esp){
  /* moldura metalica arcade: prata fora, roxo dentro */
  rectM(x-3,y-3,w+6,h+6,COR(178,186,205));
  rectM(x-1,y-1,w+2,h+2,COR(52,40,84));
  caixaM(x,y,w,h,CORA(18,10,38,240),COR(139,92,246));
- recorteM(quem,skin,x+3,y+3,w-6,h-6,0.05f,0.95f,0.34f,esp);
+ recorteM(quem,skin,x+3,y+3,w-6,h-6,0.12f,0.88f,0.36f,esp);
  rectM(x,y,w,4,CORA(255,255,255,70));}
 /* retrato/celula/times: a mesma silhueta de pessoa em
  * guarda, corpo inteiro, olhando pro centro da tela */
@@ -1687,10 +1724,12 @@ static void retratoSombraM(float x,float y,float w,float h,int skin){
  olhosSombraM(cx,y+h*0.34f,vir,w/64.0f,skin);}
 static void desenharTituloTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(1);logoM(208,380);
+ for(int k=0;k<6;k++)spriteT(k,0,FR_IDLE+(frame/9+k)%3,
+   110+k*148,545,205,k<3?1:-1,0,1,1,COR(30,20,50),0.38f,0);
  textoM("By DarknessMetal7",480,424,22,COR(216,180,254),0);
  if((frame/18)%2==0)textoContornoM("APERTE A PARA COMECAR",480,478,40,
   COR(250,204,21),COR(90,40,0));
- textoM("versao 0.4.2",480,516,17,COR(150,130,185),0);}
+ textoM("versao 0.5.0",480,516,17,COR(150,130,185),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(74,150);
  textoM("By DarknessMetal7",480,160,17,COR(216,180,254),0);
@@ -1712,7 +1751,7 @@ static void desenharMenuTopo(void){
   textoM(itens[i],322,y+29,27,sel?COR(255,255,255):COR(220,210,245),-1);
   textoM(desc[i],688,y+27,15,sel?COR(240,220,255):COR(170,155,205),1);}
  textoM("D-pad escolhe - A confirma - B sai",480,496,16,COR(190,170,225),0);
- textoM("versao 0.4.2",480,520,16,COR(150,130,185),0);}
+ textoM("versao 0.5.0",480,520,16,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -1743,12 +1782,12 @@ static void desenharSelecaoTopo(void){
   float e0=1.0f+b0*0.004f,e1=1.0f+b1*0.004f;
   if(selJogador==IDX_ASSOMBRADO)
    sombraChefaoM(138,492-b0,392,1,1,e0,0,0,skinJogador,255);
-  else spriteT(selJogador,skinJogador,POSE_IDLE,138,492-b0,392,1,0,
-   1,e0,COL_WHITE,0,0);
+  else spriteT(selJogador,skinJogador,FR_IDLE+(frame/9)%3,138,
+   492-b0,392,1,0,1,e0,COL_WHITE,0,0);
   if(cpu==IDX_ASSOMBRADO)
    sombraChefaoM(822,492-b1,392,-1,1,e1,0,0,skinCpuDraw,255);
-  else spriteT(cpu,skinCpuDraw,POSE_IDLE,822,492-b1,392,-1,0,
-   1,e1,COL_WHITE,0,0);}
+  else spriteT(cpu,skinCpuDraw,FR_IDLE+((frame/9)+1)%3,822,
+   492-b1,392,-1,0,1,e1,COL_WHITE,0,0);}
  caixaM(424,8,112,30,CORA(12,6,28,220),COR(139,92,246));
  textoM("= VOLTAR",480,29,17,COR(255,255,255),0);
  C2D_DrawEllipseSolid(SX(456),SY(56),0.5f,SX(24),SY(20),CORA(165,220,255,0));
@@ -1884,7 +1923,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?20:24,COR(255,255,255),0);
- textoM("versao 0.4.2",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.5.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -2038,15 +2077,15 @@ static void desenharComandosTopo(void){
   "Acerto de soco/chute cancela p/ outro golpe - buffer 10f",
   "Baixo+X = golpe forte (50) - CIMA+X = golpe unico:",
   "DARKNESS Teleporte (20) - BATUTA Agarrao/Ombrada punk",
-  "NUSCAS Lag serio (25) - PIU Rima - MUSHI Escudo (25)",
-  "ALEX do nada: Cabecada / Upper (cima+X)",
+  "NUSCAS Lag programador (25) - PIU Rima - MUSHI Escudo (25)",
+  "ALEX dramatico: Cabecada / Upper (cima+X)",
   "FRENTE+X / TRAS+X = golpe direcional (20 cada):",
   "DARKNESS Garra das Trevas / Passo Sombrio",
   "BATUTA Cabecada punk / Rugido gutural",
   "NUSCAS lerdo: Teclado Voador / Backup (+energia)",
   "PIU Pandeiro no beat / Trompete no beat",
-  "MUSHI falante: Punho Voltaico / Campo Magnetico",
-  "ALEX impulsivo: Soco Avancando / Guarda Recuada",
+  "MUSHI talento/programacao: Punho Voltaico",
+  "ALEX dramatico: Soco Avancando / Guarda Recuada",
   "ASSOMBRADO: X alterna a silhueta e usa o poder dela",
   };
  for(int i=0;i<18;i++)
@@ -2164,7 +2203,7 @@ static void desenharLutaTopo(void){
   if(fimRound&&vencedorRound==1-i){ /* K.O.: cai e fica no chao */
    float prog=fase==FASE_FIM_LUTA?1.0f:(100-faseTimer)/38.0f;
    if(prog<0)prog=0;if(prog>1)prog=1;
-   escY=1-0.58f*prog;escX=1+0.26f*prog;deslX=-viradoDraw*30*prog;
+   escY=1;escX=1;deslX=-viradoDraw*30*prog;
    pes=452-(l->y*2.25f)*(1-prog);
    if(prog>0.72f){float a=(prog-0.72f)/0.28f; /* poeira do impacto */
     elipseM(cx-70,438,52,16,CORA(198,178,150,(int)(110*a)));
@@ -2250,95 +2289,59 @@ static void desenharLutaTopo(void){
   if(l->agachaBlend>0&&l->y==0&&l->atkTimer==0&&l->quedaTimer==0){
    float deg=roundf(l->agachaBlend*3)/3.0f; /* agacha em degraus */
    escY*=1-0.07f*deg;escX*=1+0.05f*deg;}
-  /* ---- 0.3.18 QUADRO A QUADRO: pose/transform em degraus,
-   * sequencia e ritmo proprios; poseDraw so p/ desenhar ---- */
-  int poseDraw=pose;
-  if(!fimRound){
-   float bobF=0.55f+an->bobAmp*0.18f;
-   if(l->quedaTimer>0){ /* cair, chao, levantar: 4 quadros */
-    if(l->quedaTimer>36){poseDraw=POSE_HIT;escY=0.68f;escX=1.12f;
-     inclinacao=-viradoDraw*10;}
-    else if(l->quedaTimer>14){poseDraw=POSE_HIT;escY=0.42f;
-     escX=1.28f;inclinacao=0;}
-    else if(l->quedaTimer>7){poseDraw=POSE_AGACHAR;escY=0.62f;
-     escX=1.16f;inclinacao=viradoDraw*4;}
-    else{poseDraw=POSE_AGACHAR;escY=0.84f;escX=1.05f;
-     inclinacao=viradoDraw*6;}
-    bob=0;}
-   else if(l->hitstun>0){ /* apanhar: 4 degraus de recuo */
-    int st=l->hitstun>11?0:l->hitstun>8?1:l->hitstun>5?2:
-           l->hitstun>2?3:4; /* 0.4.0: 5 degraus */
-    static const float inclHit[5]={18,14,10,6,3};
-    static const float deslHit[5]={14,11,8,5,2};
-    poseDraw=POSE_HIT;bob=0;
-    inclinacao=-viradoDraw*inclHit[st]*an->recuoVisual;
-    deslX=-viradoDraw*deslHit[st]*an->recuoVisual;}
-   else if(l->atkTimer>0&&l->atkTotal>0){ /* golpe pelo
-     * frame data: antecipacao, ativo, recuperacao 1 e 2 */
-    int dec=l->atkTotal-l->atkTimer;
-    float amp=pose==POSE_CHUTE?19:pose==POSE_SOCO?15:11;
-    if(dec<l->atkStartup){ /* antecipacao: agacha p/ chute */
-     poseDraw=pose==POSE_ESPECIAL?POSE_ESPECIAL:
-              pose==POSE_CHUTE?POSE_AGACHAR:POSE_IDLE;
-     inclinacao=-viradoDraw*(dec*2<l->atkStartup?5:9);
-     deslX=-viradoDraw*5;escY=0.96f;escX=0.98f;bob=0;}
-    else if(dec<l->atkStartup+l->atkActive){
-     /* ativo em 2 subquadros: impacto e sustentacao */
-     int sub=(dec-l->atkStartup)*2<l->atkActive?0:1;
-     poseDraw=pose;inclinacao=viradoDraw*(sub?11:16);
-     deslX=viradoDraw*amp*(sub?0.48f:0.62f);
-     escX=sub?1.04f:1.10f;escY=sub?0.99f:0.97f;bob=0;}
-    else if(dec<l->atkStartup+l->atkActive+
-            (l->atkRecovery+1)/2){
-     poseDraw=pose;inclinacao=viradoDraw*6;
-     deslX=viradoDraw*amp*0.30f;escX=1.02f;escY=1.0f;bob=0;}
-    else{poseDraw=POSE_IDLE;inclinacao=viradoDraw*2;
-     deslX=viradoDraw*3;escX=1.0f;escY=1.0f;bob=0;}}
-   else if(l->puloTimer>0){ /* impulso: 2 quadros agachado */
-    poseDraw=POSE_AGACHAR;bob=0;
-    escY=l->puloTimer>1?0.92f:0.86f;escX=2.0f-escY;
-    inclinacao=dirMov*an->leanAndar;}
-   else if(l->pousoTimer>0){ /* pouso: compressao e volta */
-    poseDraw=POSE_AGACHAR;bob=0;
-    escY=l->pousoTimer>2?0.88f:0.95f;escX=2.0f-escY;
-    inclinacao=dirMov*4;}
-   else if(l->y>0){ /* pulo: subida/apice/queda em quadros */
-    poseDraw=POSE_PULAR;bob=0;
-    if(l->vy>6){escY=1.07f;escX=0.94f;
-     inclinacao=dirMov*an->leanCorrida*0.6f;}
-    else if(l->vy>2){escY=1.03f;escX=0.97f;
-     inclinacao=dirMov*an->leanAndar;}
-    else if(l->vy>-2){escY=0.98f;escX=1.02f;inclinacao=0;}
-    else if(l->vy>-8){escY=1.02f;escX=0.98f;
-     inclinacao=dirMov*an->leanCorrida*0.7f;}
-    else{escY=1.06f;escX=0.95f;
-     inclinacao=dirMov*an->leanCorrida;}}
-   else if(l->blockstun>0){ /* defesa: guarda em degraus */
-    poseDraw=POSE_IDLE;bob=0;
-    inclinacao=-viradoDraw*(l->blockstun>6?11:l->blockstun>4?8:l->blockstun>2?6:3);
-    deslX=-viradoDraw*6;escY=0.98f;}
-   else if(l->tauntTimer>0){
-    const Quadro*q=&Q_TAUNT[((28-l->tauntTimer)/4)%6];
-    poseDraw=q->pose;bob=q->bob*bobF;escX=q->escX;escY=q->escY;
-    inclinacao=viradoDraw*q->incl;}
-   else if(l->andando&&(l->correndo||l->dashTimer>0)){
-    const Quadro*q=&Q_CORRER[((frame/an->cicloCorrida)+i*3)%8];
-    poseDraw=q->pose;bob=q->bob*bobF;escX=q->escX;escY=q->escY;
-    inclinacao=dirMov*(an->leanCorrida+q->incl);deslX=dirMov*6;}
-   else if(l->andando){
-    const Quadro*q=&Q_ANDAR[((frame/an->cicloAndar)+i*4)%8];
-    poseDraw=q->pose;bob=q->bob*bobF;escX=q->escX;escY=q->escY;
-    inclinacao=dirMov*(an->leanAndar+q->incl);
-    deslX=dirMov==viradoDraw?3:-4;}
-   else if(l->agachado||l->agachaBlend>0.45f){
-    poseDraw=POSE_AGACHAR;bob=0;}
-   else{ /* idle/guard: 6 quadros no ritmo dele */
-    const Quadro*q=&Q_IDLE[((frame/an->tIdle)+i*3)%8];
-    poseDraw=q->pose;bob=q->bob*bobF;escX=q->escX;escY=q->escY;
-    inclinacao=viradoDraw*q->incl;}}
-  else if(vencedorRound==i){ /* vitoria pulando em degraus */
-   static const float bobVit[6]={0,3,6,8,6,3};
-   bob=bobVit[(frame/5)%6];} /* 0.4.0 vitoria 6 quadros */
+  /* ---- 0.5.0 FRAME DESENHADO por estado (30 frames/lutador);
+   * transforms minimos: o desenho carrega o movimento ---- */
+  int poseDraw=FR_IDLE+(frame/an->tIdle+i)%3;
+  if(fimRound){
+   if(vencedorRound==i)poseDraw=FR_VITORIA;
+   else{float prog=fase==FASE_FIM_LUTA?1.0f:(100-faseTimer)/38.0f;
+    poseDraw=prog<0.45f?FR_CAIR:FR_CHAO;escX=1;escY=1;
+    inclinacao=0;bob=0;}}
+  else if(l->quedaTimer>0){
+   poseDraw=l->quedaTimer>36?FR_CAIR:l->quedaTimer>14?FR_CHAO:
+            FR_LEVANTAR;
+   escX=1;escY=1;inclinacao=0;bob=0;}
+  else if(l->hitstun>0){
+   poseDraw=l->hitstun>6?FR_HIT:FR_HIT2;bob=0;
+   inclinacao=-viradoDraw*6*an->recuoVisual;
+   deslX=-viradoDraw*8*an->recuoVisual;}
+  else if(l->atkTimer>0&&l->atkTotal>0){
+   int dec=l->atkTotal-l->atkTimer;
+   int ant=pose==POSE_CHUTE?FR_CHUTE_ANT:pose==POSE_SOCO?
+           FR_SOCO_ANT:FR_ESP_ANT;
+   int ativo=pose==POSE_CHUTE?FR_CHUTE:pose==POSE_SOCO?
+             FR_SOCO:FR_ESP;
+   float amp=pose==POSE_CHUTE?19:pose==POSE_SOCO?15:11;
+   if(dec<l->atkStartup){poseDraw=ant;
+    inclinacao=-viradoDraw*4;deslX=-viradoDraw*5;bob=0;}
+   else if(dec<l->atkStartup+l->atkActive){poseDraw=ativo;
+    inclinacao=viradoDraw*6;deslX=viradoDraw*amp*0.55f;bob=0;}
+   else if(dec<l->atkStartup+l->atkActive+(l->atkRecovery+1)/2){
+    poseDraw=ativo;inclinacao=viradoDraw*3;
+    deslX=viradoDraw*amp*0.25f;bob=0;}
+   else{poseDraw=FR_IDLE+(frame/an->tIdle+i)%3;bob=0;}
+   escX=1;escY=1;}
+  else if(l->puloTimer>0){poseDraw=FR_AGACHAR;bob=0;
+   escY=0.94f;escX=1.04f;}
+  else if(l->pousoTimer>0){poseDraw=FR_AGACHAR;bob=0;
+   escY=0.93f;escX=1.05f;}
+  else if(l->y>0){poseDraw=FR_PULAR+(l->vy>2.6f?0:l->vy>-2.6f?1:2);
+   bob=0;escX=1;escY=1;
+   inclinacao=dirMov*an->leanAndar*0.5f;}
+  else if(l->blockstun>0){poseDraw=FR_BLOCK;bob=0;
+   inclinacao=-viradoDraw*5;deslX=-viradoDraw*6;escX=1;escY=1;}
+  else if(l->tauntTimer>0){poseDraw=FR_TAUNT;
+   bob=fabsf(sinf(frame/6.0f))*4.0f;escX=1;escY=1;inclinacao=0;}
+  else if(l->andando&&(l->correndo||l->dashTimer>0)){
+   poseDraw=FR_CORRER+((frame/an->cicloCorrida)+i*2)%4;
+   bob=0;escX=1;escY=1;inclinacao=dirMov*4;deslX=dirMov*4;}
+  else if(l->andando){
+   poseDraw=FR_ANDAR+((frame/an->cicloAndar)+i*2)%4;
+   bob=0;escX=1;escY=1;inclinacao=0;
+   deslX=dirMov==viradoDraw?2:-2;}
+  else if(l->agachado||l->agachaBlend>0.45f){
+   poseDraw=FR_AGACHAR;bob=0;escX=1;escY=1;inclinacao=0;}
+  else{bob=0;escX=1;escY=1;inclinacao=0;}
   /* quantiza tudo: nada desliza suave entre quadros */
   escX=roundf(escX*100)/100.0f;escY=roundf(escY*100)/100.0f;
   bob=roundf(bob);inclinacao=roundf(inclinacao/2)*2;
@@ -2386,13 +2389,6 @@ static void desenharLutaTopo(void){
            altura,viradoDraw,0,escX,escY,
            sombra?skS->borda:FICHAS[l->quem].corProj,
            g==1?0.36f:0.55f,inclinacao);}
-  /* braco de tras balancando (arco) ao andar/correr */
-  if(l->andando&&l->y==0&&l->atkTimer==0){
-   float velB=(l->correndo?0.78f:0.45f)*an->bracoVel;
-   float faseB=sinf(frame*velB+i*1.7f+3.1416f);
-   float aC=viradoDraw>0?0.5f+faseB*0.55f:2.64f-faseB*0.55f;
-   arcoM(cx+deslX,pes-altura*0.66f,altura*0.21f,aC-0.5f,aC+0.5f,
-         CORA(255,255,255,l->correndo?95:60),2.5f);}
   /* 0.4.0 REFLEXO no piso: espelhado, achatado e tingido
    * (Assombrado reflete a sombra; no golpe, a silhueta) */
   if(!fimRound||vencedorRound==i){
@@ -2429,13 +2425,6 @@ static void desenharLutaTopo(void){
            flash,escX,escY,tintCor,tintForca,inclinacao);
    if(sombra)olhosSombraM(cx+deslX,pes-bob-altura*0.86f*escY,
     viradoDraw,1,l->skinSombra);}
-  /* braco da frente balancando, oposto ao de tras */
-  if(l->andando&&l->y==0&&l->atkTimer==0){
-   float velB=(l->correndo?0.78f:0.45f)*an->bracoVel;
-   float faseB=sinf(frame*velB+i*1.7f);
-   float aC=viradoDraw>0?0.5f+faseB*0.55f:2.64f-faseB*0.55f;
-   arcoM(cx+deslX,pes-altura*0.66f,altura*0.23f,aC-0.55f,aC+0.55f,
-         corAlpha(FICHAS[l->quem].corProj,l->correndo?150:90),3.0f);}
   /* arco de movimento do golpe nos frames ativos */
   if(l->atkTimer>0&&l->atkTotal>0&&pose!=POSE_ESPECIAL){
    int dec=l->atkTotal-l->atkTimer;
@@ -2617,8 +2606,8 @@ static void desenharLutaTopo(void){
     float cx=210+lado*420+(k-1)*130;
     if(q==IDX_ASSOMBRADO)sombraChefaoM(cx,322,172,lado==0?1:-1,
      1.2f,0.5f,0,0,sk,150);
-    else spriteT(q,sk,POSE_HIT,cx,322,172,lado==0?1:-1,0,
-            1.2f,0.5f,COL_WHITE,0,0);
+    else spriteT(q,sk,FR_CHAO,cx,322,172,lado==0?1:-1,0,
+            1.0f,1.0f,COL_WHITE,0,0);
     textoM(FICHAS[q].nome,cx,348,16,COR(200,180,230),0);}}
   else if(modo==MODO_3VS3){ /* time vencedor inteiro na tela */
    const int*time=v==0?timeJog:timeCpu;
@@ -2633,14 +2622,14 @@ static void desenharLutaTopo(void){
     if(k<caidos){
      if(time[k]==IDX_ASSOMBRADO)sombraChefaoM(cx,326,160,
       v==0?1:-1,1.2f,0.5f,0,0,skins[k],140);
-     else spriteT(time[k],skins[k],POSE_HIT,cx,326,160,
-      v==0?1:-1,0,1.2f,0.5f,COR(0,0,0),0.55f,0);
+     else spriteT(time[k],skins[k],FR_CHAO,cx,326,160,
+      v==0?1:-1,0,1.0f,1.0f,COR(0,0,0),0.55f,0);
      textoM(FICHAS[time[k]].nome,cx,348,17,COR(235,60,60),0);}
     else{
      float py=326-(k==caidos?fabsf(sinf(frame/7.0f))*7.0f:0);
      if(time[k]==IDX_ASSOMBRADO)sombraChefaoM(cx,py,204,
       v==0?1:-1,1,1,0,0,skins[k],255);
-     else spriteM(time[k],skins[k],POSE_VITORIA,cx,py,204,
+     else spriteM(time[k],skins[k],FR_VITORIA,cx,py,204,
       v==0?1:-1,0);
      textoM(FICHAS[time[k]].nome,cx,348,17,COR(250,204,21),0);}}}
   else if(chefaoAtivo&&v==1){ /* o chefao venceu: sombra padrao */
@@ -2656,8 +2645,9 @@ static void desenharLutaTopo(void){
             corAlpha(SOMBRA_SKINS[lut[v].skinSombra].aura,85));
     sombraChefaoM(480,340,300.0f,lut[1-v].x>=lut[v].x?1:-1,
      1,1,0,0,lut[v].skinSombra,255);}
-   else spriteM(lut[v].quem,lut[v].skin,POSE_VITORIA,480,340,
+   else spriteM(lut[v].quem,lut[v].skin,FR_VITORIA,480,340,
     300.0f,lut[1-v].x>=lut[v].x?1:-1,0);
+   rectM(180,36,600,126,CORA(5,3,16,175));
    textoM(campeao?"CAMPEAO DO REAL FIGHTERS!":
     lut[v].assombrado?"ASSOMBRADO VENCEU":"VITORIA",
     480,84,40,COR(250,204,21),0);
@@ -2669,19 +2659,19 @@ static void desenharLutaTopo(void){
     textoM("Death metal e punk ate o fim!",480,150,22,
            COR(255,180,120),0);
    else if(!lut[v].assombrado&&lut[v].quem==3)
-    textoM("Rima, beat e pato tipo espirro!",480,150,22,
+    textoM("Preguica, rima e pato: venceu na mordomia!",480,150,22,
            COR(150,220,255),0);
    else if(!lut[v].assombrado&&lut[v].quem==0)
     textoM("Magia das trevas ate o fim!",480,150,22,
            COR(216,180,254),0);
    else if(!lut[v].assombrado&&lut[v].quem==2)
-    textoM("Serio e lerdo... mas carregou!",480,150,22,
+    textoM("Fez o que podia no momento: carregou!",480,150,22,
            COR(134,239,172),0);
    else if(!lut[v].assombrado&&lut[v].quem==4)
-    textoM("Bla-bla, birra e bom amigo: venceu!",480,150,22,
+    textoM("Talento venceu o drama: bla-bla!",480,150,22,
            COR(255,230,120),0);
    else if(!lut[v].assombrado&&lut[v].quem==5)
-    textoM("Estressou com coisa boba e venceu!",480,150,22,
+    textoM("Drama e historia: ta bom, Alex, venceu!",480,150,22,
            COR(255,170,120),0);}
   caixaM(280,362,400,62,COR(109,40,217),COR(250,204,21));
   textoM(modo==MODO_PVP?(revancheLocal&&revancheRemoto?"COMECANDO...":
@@ -2735,7 +2725,7 @@ static void desenharCreditosTopo(void){
  textoM("By DarknessMetal7",480,392,30,COR(255,255,255),0);
  textoM("Darkness (trevas) - Batuta, O Barbudo (death/punk)",480,410,20,COR(216,180,254),0);
  textoM("Nuscas Samambaia (lerdo/PC) - Piu Poi Pangua (rap/pato)",480,430,20,COR(216,180,254),0);
- textoM("Mushi Sales Mushimba (bla-bla) - Alex Freire (do nada)",480,450,20,COR(216,180,254),0);
+ textoM("Mushi Sales Mushimba (talento/drama) - Alex Freire (dramatico)",480,450,20,COR(216,180,254),0);
  textoM("Assombrado, O Chefao (jogavel e final do Arcade)",480,470,17,COR(235,120,120),0);
  caixaM(380,486,200,44,CORA(20,10,38,200),COR(139,92,246));
  textoM("VOLTAR (B)",480,516,24,COR(255,255,255),0);}
@@ -3327,7 +3317,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.4.2",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.5.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
@@ -3358,13 +3348,17 @@ static void desenharBaixo(void){
    corAlpha(sk->borda,255),27,28,corAlpha(sk->borda,255),0.61f);
   C2D_DrawCircleSolid(40,26,0.65f,5,corAlpha(sk->brilho,140));
   C2D_DrawLine(35,28,sk->olho,45,24,sk->olho,2,0.66f);}
- else if(sheets[quem]){C2D_Image img=imgLut(quem,skin,POSE_IDLE);
+ else if(sheets[quem]){C2D_Image img=imgLut(quem,FR_RETRATO);
   Tex3DS_SubTexture sub=*img.subtex;
+  float l=img.subtex->left,r=img.subtex->right;
+  sub.left=l+(r-l)*0.12f;sub.right=l+(r-l)*0.88f;
+  sub.width=(u16)(img.subtex->width*0.76f);
   sub.bottom=img.subtex->top+(img.subtex->bottom-img.subtex->top)*0.36f;
   sub.height=(u16)(img.subtex->height*0.36f);img.subtex=&sub;
-  if(quem==0&&skin==0) /* nasce p/ esquerda: espelha p/ frente */
-   C2D_DrawImageAt(img,60,10,0.6f,NULL,-50.0f/sub.width,50.0f/sub.height);
-  else C2D_DrawImageAt(img,10,10,0.6f,NULL,50.0f/sub.width,50.0f/sub.height);}
+  C2D_ImageTint tint;C2D_ImageTint*pt=NULL;
+  if(skin>0&&skin<5){C2D_PlainImageTint(&tint,SKIN_TINT[skin],0.30f);
+   pt=&tint;}
+  C2D_DrawImageAt(img,10,10,0.6f,pt,50.0f/sub.width,50.0f/sub.height);}
  texto(70,10,0.58f,COR(255,255,255),f->completo);
  char buf[96];
  if(assombLocal&&tela==TELA_LUTA)
@@ -3403,10 +3397,10 @@ static void desenharBaixo(void){
   "Tras+X  Guarda Recuada (20)"};
  const char*extra[N_LUTADORES]={"Aura roxa com 50+ de energia",
   "Tank death metal/punk, vida 130, lento",
-  "Serio e lerdo: PC sempre carregando",
-  "Produtor rap; pato do nada tipo espirro",
-  "Bom amigo falante; demora a entender",
-  "Impulsivo: estressa com coisa boba"};
+  "Programador serio: faz o que pode, carregando",
+  "Rap e mordomia; pato do nada, tipo espirro",
+  "Talento, codigo e bla-bla; desiste no drama",
+  "Dramatico: historia que todos concordam"};
  texto(10,66,0.46f,COR(250,204,21),assombLocal&&tela==TELA_LUTA?
   "GOLPES DO ESTILO ATUAL:":"MOVIMENTOS DELE:");
  if(semEstilo){ /* estilo sorteado ao entrar na luta */
@@ -3429,9 +3423,9 @@ static void desenharBaixo(void){
  const char*taunt[N_LUTADORES]={"Y  Taunt sombrio (+energia, provoca)",
   "Y  Taunt gutural (+energia, so provoca)",
   "Y  Taunt serio: carregando... (+energia)",
-  "Y  Taunt rima/pato (+energia, provoca)",
-  "Y  Taunt bla-bla e birra (+energia)",
-  "Y  Taunt estressa do nada (+energia)"};
+  "Y  Taunt rima/pato/preguica (+energia)",
+  "Y  Taunt bla-bla, birra e drama (+energia)",
+  "Y  Taunt dramatico: tchan! (+energia)"};
  texto(10,171,0.46f,COR(255,255,255),taunt[quem]);
  texto(10,186,0.42f,COR(200,180,230),extra[quem]);}
  /* tempos dele em frames: startup/ativo/recovery */

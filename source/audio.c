@@ -400,6 +400,8 @@ static void renderizarMotivos(void){
     for(int i=0;i<5;i++)
      tomMidi(&r,0.03f+i*0.12f,0.15f,67+rima[i],0.26f,
              ONDA_TRI,0.003f,12.0f);}
+   /* 0.5.0 preguica/mordomia: bocejo descendo no fim */
+   tom(&r,0.55f,0.15f,660,330,0.26f,ONDA_SENO,0.04f,8.0f,0,0.15f);
    motivos[q][2]=fecharRender(&r);
    r=abrirRender(0.45f,260+q); /* frente pandeiro no beat:
     * beat + guizos do pandeiro (instrumento no golpe) */
@@ -469,6 +471,9 @@ static void renderizarMotivos(void){
    blaRapido(&r,0.01f,4,0.058f,0.42f,550);
    pausaEntender(&r,0.36f,0.4f); /* vazio 0.24-0.36: pensando */
    birraMushi(&r,0.48f,0.38f);
+   /* 0.5.0 drama: suspiro longo descendo (preocupacao) */
+   tom(&r,0.52f,0.17f,520,240,0.30f,ONDA_SENO,0.03f,7.0f,0,0.2f);
+   ruido(&r,0.52f,0.16f,0.16f,0.25f,1,0.04f,8.0f);
    motivos[q][2]=fecharRender(&r);
    r=abrirRender(0.45f,260+q); /* frente Punho Voltaico:
     * bla-bla curto avancando + zap do punho */
@@ -503,6 +508,10 @@ static void renderizarMotivos(void){
     * repente estressa com coisa boba (so provoca, +energia) */
    tomMidi(&r,0.01f,0.15f,57,0.28f,ONDA_TRI,0.005f,10.0f);
    tomMidi(&r,0.16f,0.15f,60,0.28f,ONDA_TRI,0.005f,10.0f);
+   /* 0.5.0 drama: tchan teatral da historia dele */
+   tomMidi(&r,0.30f,0.20f,76,0.30f,ONDA_TRI,0.001f,9.0f);
+   tomMidi(&r,0.30f,0.20f,72,0.24f,ONDA_TRI,0.001f,9.0f);
+   tomMidi(&r,0.30f,0.20f,67,0.20f,ONDA_TRI,0.001f,9.0f);
    estresseAlex(&r,0.38f,0.46f); /* do nada, sem aviso */
    resmungoAlex(&r,0.58f,0.3f);
    motivos[q][2]=fecharRender(&r);
