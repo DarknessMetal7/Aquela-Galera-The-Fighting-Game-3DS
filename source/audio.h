@@ -1,4 +1,9 @@
-/* Real Fighters 3DS 0.3.14 — audio NDSP sintetizado por codigo.
+/* Real Fighters 3DS 0.4.1 — audio NDSP sintetizado por codigo.
+ * 0.4.1: Batuta death metal/punk (riff grave distorcido/
+ * palm mute, bateria punk, gutural sintetizado) e Piu rap/
+ * rimas/produtor musical bobo (beat de rap sintetizado e
+ * taunt alternando rima no beat e som de pato sintetizado),
+ * sem voz imitada; direcionais frente/tras com som proprio.
  * Sons improvisados ORIGINAIS (sem assets de terceiros e sem voz
  * imitada): temporarios ate as gravacoes reais de cada lutador.
  * Sem dspfirm.cdc no SD o jogo abre mudo e nunca crasha. */
@@ -9,6 +14,8 @@
 enum { SOM_PASSO,SOM_PULO,SOM_POUSO,SOM_QUEDA,SOM_DASH,
        SOM_SOCO,SOM_CHUTE,SOM_ACERTO,SOM_ACERTO_FORTE,SOM_DEFESA,
        SOM_ESPECIAL,SOM_UNICO,SOM_TAUNT,
+       SOM_DIRECIONAL_FRENTE,SOM_DIRECIONAL_TRAS, /* 0.4.1 */
+       SOM_PIU_PATO, /* 0.4.1 pato do nada no idle, discreto */
        /* menu/anuncio (quem = -1) */
        SOM_MENU_MOVER,SOM_MENU_CONFIRMAR,SOM_MENU_VOLTAR,
        SOM_MENU_ERRO,SOM_PRONTO,SOM_LUTEM,SOM_KO,SOM_TEMPO,

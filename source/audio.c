@@ -1,4 +1,17 @@
-/* Real Fighters 3DS 0.3.14 — audio NDSP sintetizado por codigo.
+/* Real Fighters 3DS 0.4.1 — audio NDSP sintetizado por codigo.
+ * 0.4.1 identidade (Guigo, 2026-12-17): BATUTA death metal
+ * e punk — especial/unico/taunt/direcionais com riff grave
+ * distorcido/palm mute, bateria punk e gutural sintetizado
+ * (serra grave com gate e sub, sem voz imitada). PIU rap,
+ * rimas e produtor musical bobo — especial/unico/direcionais
+ * com beat de rap sintetizado (bumbo/caixa/chimbal/baixo,
+ * instrumentos so nos golpes) e taunt alternando rima no
+ * beat e som de pato sintetizado original; o mesmo pato sai
+ * raramente do nada no idle (SOM_PIU_PATO, volume discreto,
+ * tipo espirro, sem efeito mecanico). Direcionais frente/
+ * tras ganharam motivo proprio por lutador. Sem dspfirm o
+ * caminho continua mudo e sem crash; musica em loop de
+ * hardware inalterada.
  *
  * Tudo original e improvisado: nenhum asset de terceiros, nenhuma
  * voz imitada. Sao sons temporarios ate as gravacoes reais de cada
@@ -35,11 +48,11 @@ enum { ONDA_SENO,ONDA_TRI,ONDA_QUADRADA,ONDA_SERRA,ONDA_GUITARRA };
 static const Perfil PERFIS[6]={
  /* DARKNESS grave sombrio: serra escura com sub uma oitava abaixo */
  {0.85f,0.95f,ONDA_SERRA,47,0,0.55f},
- /* BATUTA mais grave e pesado: quadrada bem baixa, volume cheio */
+ /* BATUTA death metal/punk: grave e pesado, volume cheio */
  {0.72f,1.00f,ONDA_QUADRADA,41,0,0.45f},
  /* NUSCAS medio glitch: quadrada picotada (gate rapido) */
  {1.00f,0.85f,ONDA_QUADRADA,57,28,0.0f},
- /* PIU agudo musical: triangular brilhante, motivos melodicos */
+ /* PIU rap/rimas/produtor bobo: agudo, beat e pato sintetizados */
  {1.30f,0.80f,ONDA_TRI,69,0,0.0f},
  /* MUSHI cibernetico: quadrada aguda com gate de robo */
  {1.15f,0.85f,ONDA_QUADRADA,62,45,0.15f},
@@ -52,7 +65,9 @@ static int proximoCanal=1;
 static ndspWaveBuf waveMusica,waveEfeito[CANAIS_EFEITO];
 static Som musicas[4];
 static Som efeitosGerais[13];        /* SOM_PASSO..SOM_TAUNT genericos */
-static Som motivos[6][3];            /* especial/unico/taunt por lutador */
+static Som motivos[6][5]; /* esp/unico/taunt/frente/tras por lutador */
+static Som piuPato;       /* 0.4.1 pato sintetizado do Piu */
+static int piuTauntPato=0; /* taunt do Piu alterna rima/pato */
 static Som menuSons[9]; /* +coracao 0.4.0 */              /* mover..tempo */
 
 /* ---------- sintese ---------- */
@@ -115,6 +130,59 @@ static void ruido(Render *r,float inicio,float dur,float amp,
   r->mix[((ini+i)%r->n+r->n)%r->n]+=(agudo?x-lp:lp)*amp*e;}}
 static void bumbo(Render *r,float inicio,float amp){ /* kick/coracao */
  tom(r,inicio,0.16f,125.0f,44.0f,amp,ONDA_SENO,0.002f,16.0f,0,0);}
+/* ---- 0.4.1 pecas de identidade (tudo sintetizado, original,
+ * sem voz imitada; alturas pensadas pro rate do perfil:
+ * Batuta x0.72 soa mais grave, Piu x1.30 mais agudo) ---- */
+static void caixaBateria(Render *r,float inicio,float amp){ /* snare */
+ ruido(r,inicio,0.13f,amp,0.45f,1,0.001f,24.0f);
+ tom(r,inicio,0.09f,205,150,amp*0.55f,ONDA_TRI,0.001f,30.0f,0,0);}
+static void chimbal(Render *r,float inicio,float amp){ /* hi-hat */
+ ruido(r,inicio,0.045f,amp,0.72f,1,0.001f,58.0f);}
+static void riffPalm(Render *r,float inicio,int midi,float dur,
+ float amp){ /* guitarra grave distorcida, palm mute curto */
+ float f=freqMidi((float)midi);
+ tom(r,inicio,dur,f,f,amp,ONDA_GUITARRA,0.002f,30.0f,0,0.35f);
+ tom(r,inicio,dur,f*1.5f,f*1.5f,amp*0.55f,ONDA_GUITARRA,
+     0.002f,30.0f,0,0);} /* quinta do power chord */
+static void acordeDeath(Render *r,float inicio,int midi,float dur,
+ float amp){ /* power chord sustentado, distorcido e grave */
+ float f=freqMidi((float)midi);
+ tom(r,inicio,dur,f,f*0.99f,amp,ONDA_GUITARRA,0.003f,7.0f,0,0.45f);
+ tom(r,inicio,dur,f*1.5f,f*1.5f,amp*0.6f,ONDA_GUITARRA,
+     0.003f,7.0f,0,0);
+ tom(r,inicio,dur,f*2.0f,f*2.0f,amp*0.3f,ONDA_GUITARRA,
+     0.003f,9.0f,0,0);}
+static void gutural(Render *r,float inicio,float dur,float amp){
+ /* gutural sintetizado: serra bem grave descendo, gate rapido
+  * (tremolo) e sub — textura, nao e voz imitada */
+ tom(r,inicio,dur,118,64,amp,ONDA_SERRA,0.012f,4.5f,27,0.75f);
+ tom(r,inicio,dur,59,38,amp*0.8f,ONDA_SENO,0.01f,4.5f,0,0);
+ ruido(r,inicio,dur,amp*0.35f,0.10f,0,0.02f,5.0f);}
+static void bateriaPunk(Render *r,float inicio,int passos,
+ float passo,float amp){ /* bumbo/caixa/chimbal rapidos */
+ for(int i=0;i<passos;i++){float t=inicio+i*passo;
+  chimbal(r,t,amp*(i%2?0.30f:0.18f));
+  if(i%4==0||i%4==3)bumbo(r,t,amp*0.95f);
+  if(i%4==2)caixaBateria(r,t,amp*0.8f);}}
+static void beatRap(Render *r,float inicio,int passos,float passo,
+ float amp,int raiz){ /* beat de rap: bumbo sincopado, caixa
+  * no contratempo, chimbal em semicolcheia e baixo redondo */
+ static const signed char baixo[8]={0,-99,0,-99,3,-99,5,3};
+ for(int i=0;i<passos;i++){float t=inicio+i*passo;
+  chimbal(r,t,amp*(i%2?0.34f:0.20f));
+  if(i%8==0||i%8==3||i%8==6)bumbo(r,t,amp*1.05f);
+  if(i%8==4)caixaBateria(r,t,amp*0.85f);
+  if(baixo[i%8]!=-99){float f=freqMidi((float)(raiz+baixo[i%8]));
+   tom(r,t,passo*1.9f,f,f,amp*0.85f,ONDA_SENO,0.003f,9.0f,0,0.4f);}}}
+static void patoQuack(Render *r,float inicio,float amp){
+ /* som de pato sintetizado original: dois grasnados curtos
+  * de serra nasal descendo + formante agudo e ruido surdo;
+  * nao e voz imitada, e efeito bobo tipo espirro */
+ for(int i=0;i<2;i++){float t=inicio+i*0.19f;
+  tom(r,t,0.16f,690-i*70,415-i*45,amp,ONDA_SERRA,0.006f,13.0f,0,0);
+  tom(r,t,0.13f,1240-i*120,830-i*80,amp*0.35f,ONDA_TRI,
+      0.005f,16.0f,0,0);
+  ruido(r,t,0.12f,amp*0.4f,0.32f,0,0.004f,18.0f);}}
 
 static Som fecharRender(Render *r){
  Som s;s.buf=NULL;s.n=0;
@@ -180,8 +248,12 @@ static void renderizarEfeitos(void){
  ruido(&r,0,0.05f,0.35f,0.5f,1,0.001f,40.0f);
  efeitosGerais[SOM_DEFESA]=fecharRender(&r);}
 
-/* motivos tonais por lutador: especial, unico e taunt com altura,
- * timbre e frase proprios (sem imitar voz: so instrumento). */
+/* motivos tonais por lutador: especial, unico, taunt e
+ * direcionais frente/tras, com altura, timbre e frase proprios
+ * (sem imitar voz: so instrumento/efeito sintetizado).
+ * 0.4.1: Batuta (q=1) death metal/punk e Piu (q=3) rap/rimas/
+ * produtor bobo ganham receitas proprias; os demais mantem a
+ * frase generica do perfil (direcional = variacao curta dela). */
 static void renderizarMotivos(void){
  static const signed char fraseEsp[6][4]={
   {0,6,11,-99},{0,-5,0,-99},{0,0,6,0},{0,4,7,12},{0,12,7,12},{0,-2,3,-99}};
@@ -192,6 +264,85 @@ static void renderizarMotivos(void){
   {0,-4,-9,-99},{0,-3,-7,-99},{12,6,12,-99},{7,12,16,12},
   {12,12,19,-99},{7,3,0,-99}};
  for(int q=0;q<6;q++){const Perfil *p=&PERFIS[q];Render r;
+  if(q==1){ /* BATUTA death metal/punk (rate x0.72: grave) */
+   static const signed char riff[8]={45,45,48,45,45,51,50,48};
+   r=abrirRender(0.55f,200+q); /* especial: riff palm mute +
+    * bateria punk + gutural curto sob a onda */
+   for(int i=0;i<8;i++)riffPalm(&r,i*0.062f,riff[i],0.11f,0.5f);
+   bateriaPunk(&r,0,8,0.062f,0.62f);
+   gutural(&r,0.02f,0.34f,0.34f);
+   motivos[q][0]=fecharRender(&r);
+   r=abrirRender(0.95f,220+q); /* unico agarrao/ombrada:
+    * power chords death, bumbo em galope e gutural longo */
+   acordeDeath(&r,0,43,0.42f,0.52f);
+   acordeDeath(&r,0.34f,43,0.34f,0.5f);
+   acordeDeath(&r,0.62f,46,0.32f,0.52f);
+   for(int i=0;i<8;i++)bumbo(&r,i*0.11f,i%2?0.42f:0.72f);
+   caixaBateria(&r,0.22f,0.5f);caixaBateria(&r,0.66f,0.55f);
+   gutural(&r,0.08f,0.62f,0.42f);
+   motivos[q][1]=fecharRender(&r);
+   r=abrirRender(0.70f,240+q); /* taunt: gutural + riff
+    * descendo e caixa punk (so provoca, sem voz) */
+   gutural(&r,0,0.55f,0.5f);
+   riffPalm(&r,0.05f,48,0.12f,0.42f);
+   riffPalm(&r,0.20f,45,0.12f,0.42f);
+   riffPalm(&r,0.35f,41,0.16f,0.46f);
+   caixaBateria(&r,0.20f,0.42f);caixaBateria(&r,0.50f,0.5f);
+   bumbo(&r,0,0.7f);bumbo(&r,0.50f,0.6f);
+   motivos[q][2]=fecharRender(&r);
+   r=abrirRender(0.45f,260+q); /* frente cabecada punk:
+    * riff rapido subindo + bateria punk */
+   for(int i=0;i<6;i++)riffPalm(&r,i*0.06f,43+i*2,0.1f,0.5f);
+   bateriaPunk(&r,0,6,0.06f,0.6f);
+   motivos[q][3]=fecharRender(&r);
+   r=abrirRender(0.50f,280+q); /* tras rugido gutural:
+    * gutural de guarda + riff surdo recuando */
+   gutural(&r,0,0.42f,0.52f);
+   riffPalm(&r,0.04f,45,0.12f,0.4f);
+   riffPalm(&r,0.22f,41,0.16f,0.42f);
+   bumbo(&r,0,0.65f);caixaBateria(&r,0.30f,0.4f);
+   motivos[q][4]=fecharRender(&r);
+   continue;}
+  if(q==3){ /* PIU rap/rimas/produtor bobo (rate x1.30) */
+   r=abrirRender(0.55f,200+q); /* especial: beat de rap +
+    * nota do beat (instrumento so no golpe) */
+   beatRap(&r,0,8,0.062f,0.62f,41);
+   tomMidi(&r,0.03f,0.22f,69,0.3f,ONDA_TRI,0.004f,10.0f);
+   tomMidi(&r,0.28f,0.2f,72,0.28f,ONDA_TRI,0.004f,10.0f);
+   motivos[q][0]=fecharRender(&r);
+   r=abrirRender(0.95f,220+q); /* unico rima no beat: beat
+    * cheio de produtor + frase ritmica de notas (sem voz) */
+   beatRap(&r,0,16,0.056f,0.6f,41);
+   {static const signed char rima[8]={0,3,7,3,10,7,3,0};
+    for(int i=0;i<8;i++)
+     tomMidi(&r,0.04f+i*0.11f,0.16f,67+rima[i],0.26f,
+             ONDA_TRI,0.003f,12.0f);}
+   motivos[q][1]=fecharRender(&r);
+   r=abrirRender(0.70f,240+q); /* taunt rima no beat (alterna
+    * com o pato em somTocarPos; so provoca, +energia) */
+   beatRap(&r,0,10,0.062f,0.5f,43);
+   {static const signed char rima[5]={7,10,7,12,10};
+    for(int i=0;i<5;i++)
+     tomMidi(&r,0.03f+i*0.12f,0.15f,67+rima[i],0.26f,
+             ONDA_TRI,0.003f,12.0f);}
+   motivos[q][2]=fecharRender(&r);
+   r=abrirRender(0.45f,260+q); /* frente pandeiro no beat:
+    * beat + guizos do pandeiro (instrumento no golpe) */
+   beatRap(&r,0,7,0.06f,0.55f,41);
+   for(int i=0;i<4;i++){float t=0.02f+i*0.1f;
+    ruido(&r,t,0.07f,0.4f,0.8f,1,0.001f,34.0f);
+    tomMidi(&r,t,0.09f,96,0.16f,ONDA_TRI,0.001f,30.0f);
+    tomMidi(&r,t,0.09f,103,0.12f,ONDA_TRI,0.001f,30.0f);}
+   motivos[q][3]=fecharRender(&r);
+   r=abrirRender(0.50f,280+q); /* tras trompete no beat:
+    * beat recuando + trompete descendo (no golpe) */
+   beatRap(&r,0,8,0.06f,0.5f,39);
+   {static const signed char tromp[3]={76,72,67};
+    for(int i=0;i<3;i++){float f=freqMidi((float)tromp[i]);
+     tom(&r,0.03f+i*0.13f,0.2f,f,f*0.99f,0.3f,ONDA_SERRA,
+         0.012f,8.0f,0,0);}}
+   motivos[q][4]=fecharRender(&r);
+   continue;}
   /* especial: frase curta subindo + camada de impacto */
   r=abrirRender(0.55f,200+q);
   for(int i=0;i<4;i++){if(fraseEsp[q][i]==-99)break;
@@ -213,12 +364,30 @@ static void renderizarMotivos(void){
   r=abrirRender(0.70f,240+q);
   for(int i=0;i<4;i++){if(fraseTaunt[q][i]==-99)break;
    float f=freqMidi(p->baseMidi+fraseTaunt[q][i]);
-   float desl=q==1?0.82f:q==5?0.88f:1.0f; /* Batuta/Alex descem */
+   float desl=q==5?0.88f:1.0f; /* Alex desce */
    tom(&r,i*0.14f,0.34f,f,f*desl,0.44f,p->onda,0.005f,8.0f,p->gate,p->sub);}
-  if(q==3) /* Piu: notinhas musicais extras */
-   for(int i=0;i<3;i++)tomMidi(&r,0.42f+i*0.09f,0.16f,88+i*4,
-                               0.20f,ONDA_TRI,0.003f,16.0f);
-  motivos[q][2]=fecharRender(&r);}}
+  motivos[q][2]=fecharRender(&r);
+  /* frente+X: variacao curta e avancando da frase especial */
+  r=abrirRender(0.45f,260+q);
+  for(int i=0;i<3;i++){if(fraseEsp[q][i]==-99)break;
+   float f=freqMidi(p->baseMidi+fraseEsp[q][i]);
+   tom(&r,i*0.08f,0.26f,f,f*1.03f,0.42f,p->onda,0.004f,10.0f,
+       p->gate,p->sub);}
+  ruido(&r,0,0.2f,0.34f,0.34f,1,0.03f,11.0f);
+  motivos[q][3]=fecharRender(&r);
+  /* tras+X: variacao curta recuando + rajada de dash */
+  r=abrirRender(0.45f,280+q);
+  for(int i=0;i<3;i++){if(fraseTaunt[q][i]==-99)break;
+   float f=freqMidi(p->baseMidi+fraseTaunt[q][i]);
+   tom(&r,i*0.09f,0.26f,f,f*0.94f,0.4f,p->onda,0.004f,10.0f,
+       p->gate,p->sub);}
+  ruido(&r,0,0.24f,0.36f,0.3f,1,0.05f,9.0f);
+  motivos[q][4]=fecharRender(&r);}
+ /* 0.4.1 pato do Piu: buffer proprio (taunt alternando e
+  * idle raro do nada, tipo espirro; rate 1.0 ao tocar) */
+ {Render r=abrirRender(0.55f,299);
+  patoQuack(&r,0.03f,0.62f);
+  piuPato=fecharRender(&r);}}
 
 /* ---------- menu e anuncio ---------- */
 static void renderizarMenu(void){
@@ -365,7 +534,7 @@ void audioInit(void){
  if(audioOk)return;
  memset(musicas,0,sizeof(musicas));
  memset(efeitosGerais,0,sizeof(efeitosGerais));
- memset(motivos,0,sizeof(motivos));
+ memset(motivos,0,sizeof(motivos));memset(&piuPato,0,sizeof(piuPato));
  memset(menuSons,0,sizeof(menuSons));
  if(!dspDisponivel())return;          /* mudo, sem crash */
  if(ndspInit()!=0)return;             /* mudo, sem crash */
@@ -386,8 +555,9 @@ void audioExit(void){
  ndspExit();
  for(int i=0;i<4;i++)if(musicas[i].buf)linearFree(musicas[i].buf);
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
- for(int q=0;q<6;q++)for(int i=0;i<3;i++)
+ for(int q=0;q<6;q++)for(int i=0;i<5;i++)
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
+ if(piuPato.buf)linearFree(piuPato.buf);
  for(int i=0;i<9;i++)if(menuSons[i].buf)linearFree(menuSons[i].buf);}
 
 void audioAtualizar(int musicaDesejada,int som,int musica){
@@ -417,7 +587,16 @@ void somTocarPos(int tipo,int quem,float pan){
   rate=PERFIS[quem].rate;volume=0.85f*PERFIS[quem].volume;
   if(tipo==SOM_ESPECIAL)s=&motivos[quem][0];
   else if(tipo==SOM_UNICO)s=&motivos[quem][1];
-  else if(tipo==SOM_TAUNT)s=&motivos[quem][2];
+  else if(tipo==SOM_TAUNT){
+   /* 0.4.1 Piu bobo: taunt alterna rima no beat e som de
+    * pato do nada (rate 1.0 p/ o grasnado sair como desenhado) */
+   if(quem==3&&(piuTauntPato=!piuTauntPato)){s=&piuPato;rate=1.0f;}
+   else s=&motivos[quem][2];}
+  else if(tipo==SOM_DIRECIONAL_FRENTE)s=&motivos[quem][3];
+  else if(tipo==SOM_DIRECIONAL_TRAS)s=&motivos[quem][4];
+  else if(tipo==SOM_PIU_PATO&&quem==3){
+   /* pato raro no idle, tipo espirro: volume discreto */
+   s=&piuPato;rate=1.0f;volume*=0.45f;}
   else if(tipo>=SOM_PASSO&&tipo<=SOM_DEFESA)s=&efeitosGerais[tipo];}
  else if(tipo>=SOM_PASSO&&tipo<=SOM_DEFESA)s=&efeitosGerais[tipo];
  if(!s||!s->buf||s->n==0)return;

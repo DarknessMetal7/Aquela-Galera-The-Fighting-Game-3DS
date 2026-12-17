@@ -1,4 +1,22 @@
-/* Real Fighters 3DS 0.4.0 — por DarknessMetal7.
+/* Real Fighters 3DS 0.4.1 — por DarknessMetal7.
+ * 0.4.1: identidade ensinada pelo Guigo (2026-12-17), so
+ * texto e som, sem mudar visual aprovado/sprites/skins/ordem,
+ * mecanicas, balanceamento, PvP, 3vs3 nem Assombrado:
+ * BATUTA, O BARBUDO e death metal e punk (subtitulo, tela de
+ * baixo, comandos, vitoria e creditos; sons de especial,
+ * unico, taunt e direcionais com riff grave distorcido/
+ * palm mute, bateria punk e gutural sintetizado, sem voz
+ * imitada). PIU nao e roqueiro: e rap, rimas e produtor
+ * musical, bobo, e as vezes do nada faz som de pato
+ * (instrumentos so nos golpes; especial/unico/direcionais
+ * com beat de rap sintetizado e taunt alternando rima no
+ * beat e som de pato sintetizado, sem voz imitada; taunt
+ * continua so provocando e ganhando energia, e no idle da
+ * luta o pato sai raramente do nada, tipo espirro, com
+ * cooldown longo, volume discreto e sem efeito mecanico
+ * nem interromper animacao/golpe/defesa). Direcionais
+ * ganharam som proprio (frente/tras) em audio.c. Nenhum
+ * asset novo, gfx.zip nao mudou; sem dspfirm abre mudo.
  * 0.4.0: REMAKE PROFISSIONAL estilo arcade (igual ao Mobile
  * em espirito; personagens aprovados — Darkness magrinho de
  * cabelao roxo —, mecanicas KOF, PvP UDS, 3vs3, Assombrado,
@@ -283,11 +301,11 @@ typedef struct { const char *nome,*titulo,*apelido,*completo; int hpMax;
 static const Ficha FICHAS[N_SELECAO]={
  {"DARKNESS","Magia das Trevas","Of The Moon","DARKNESS OF THE MOON",100,3.9f,14.4f,1.02f,5,8,12,6.9f,COR_CONST(170,90,255),
   {"Trevas Profundas","Colete Metal","Camisa Roxa","Correntes","Aura Intensa"}},
- {"BATUTA","Tank","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,COR_CONST(255,150,50),
+ {"BATUTA","Death Metal Punk","O Barbudo","BATUTA, O BARBUDO",130,2.7f,11.3f,1.12f,8,13,18,5.4f,COR_CONST(255,150,50),
   {"Classic","Rock","Metal","Street","Beach Bar"}},
  {"NUSCAS","Atacante Meio Tank","Samambaia","NUSCAS SAMAMBAIA",115,3.3f,13.1f,1.0f,7,11,16,6.3f,COR_CONST(74,222,128),
   {"Camiseta Verde","Regata Preta","Xadrez","Computador","Aura Samambaia"}},
- {"PIU","Comico Musical","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
+ {"PIU","Rap, Rimas e Beat","Poi Pangua","PIU POI PANGUA",90,4.5f,15.6f,0.88f,4,6,10,7.4f,COR_CONST(56,189,248),
   {"Camiseta Azul","Bone Virado","Regata Azul","Moletom Azul","Aura Azul"}},
  /* Meio tank cibernetico: braco de metal, raio, escudo/overclock.
   * Diferente do Nuscas (computador/lag): aqui e hardware no corpo. */
@@ -337,7 +355,7 @@ static const AnimPerfil ANIMS[N_LUTADORES]={
  {5.0f,0.55f,20,9,1.35f,0.62f,1.55f,0.75f,0.70f,3,5,9},
  /* NUSCAS lento computador: contido, perna lenta, glitch */
  {1.6f,0.42f,9,4,0.70f,0.85f,0.60f,0.85f,0.55f,3,6,10},
- /* PIU comico musical saltitante: quica muito, exagera */
+ /* PIU rap bobo saltitante: quica muito, exagera */
  {10.0f,1.25f,18,10,1.25f,1.28f,0.90f,1.30f,1.30f,2,3,5},
  /* MUSHI cibernetico: mecanico, preciso, faisca eletrica */
  {2.2f,0.90f,15,7,0.85f,0.80f,0.85f,0.95f,0.95f,2,4,6},
@@ -418,7 +436,7 @@ static const Mecanica MECANICAS[N_LUTADORES]={
  {11,10,8,3,3,4,0.32f}, /* DARKNESS elegante */
  {13,12,7,4,6,8,0.26f}, /* BATUTA pesado: pousa/para devagar */
  {12,11,7,4,5,7,0.28f}, /* NUSCAS lento */
- {10,9,9,2,3,3,0.38f},  /* PIU comico saltitante: hop alto */
+ {10,9,9,2,3,3,0.38f},  /* PIU rap bobo saltitante: hop alto */
  {11,10,9,3,4,4,0.30f}, /* MUSHI cibernetico preciso */
  {10,9,8,2,3,5,0.34f},  /* ALEX impulsivo */
 };
@@ -490,6 +508,11 @@ static int fase=FASE_INTRO,faseTimer=0,roundAtual=1,tempoRound=3600,pausado=0;
 static int vencedorRound=-1,cenarioAtual=1; static float shake=0;
 static int hitstop=0; /* 0.3.6: congelamento curto no acerto */
 static int passoTimer[2]={0,0}; /* 0.3.14 ritmo dos passos ao correr */
+/* 0.4.1 pato do Piu no idle: cooldown longo por lutador
+ * (frames); so som, sem efeito mecanico. No PvP cada console
+ * rola localmente (host na simulacao, convidado no snapshot),
+ * sem mudar o protocolo. */
+static int piuPatoCooldown[2]={900,1200};
 static int prontoMudo=0; /* reset do treino nao toca o anuncio */
 static u32 bufDownF[2]={0,0},bufHeldF[2]={0,0};
 static int bufTimerF[2]={0,0}; /* buffer de botao por lutador */
@@ -581,6 +604,7 @@ static void prepararRound(void){
   assombradoTimer[i]=480;assombradoTrocasHp[i]=0;}
  tempoRound=optTempo*60;fase=FASE_INTRO;faseTimer=75;vencedorRound=-1;
  if(!prontoMudo)somTocar(SOM_PRONTO,-1);prontoMudo=0;
+ piuPatoCooldown[0]=720+rand()%720;piuPatoCooldown[1]=720+rand()%720;
  comboHits=comboTimer=0;hitstop=0;bufTimerF[0]=bufTimerF[1]=0;
  bufDownF[0]=bufDownF[1]=0;}
 static void iniciarLuta(void){
@@ -644,6 +668,24 @@ static void somPassoSeCorrendo(int idx){
 static int ocupado(const Lutador*l){return l->atkTimer>0||l->hitstun>0||
  l->blockstun>0||l->tauntTimer>0||l->puloTimer>0||l->pousoTimer>0||
  l->quedaTimer>0||l->quedaPendente;}
+/* 0.4.1 PIU bobo: raramente, do nada, som de pato no idle da
+ * luta, tipo espirro dele (mesmo sem ninguem conversando).
+ * So quando livre/idle de verdade (chao, parado, sem golpe/
+ * defesa/apanhando/taunt/pulo/queda), chance baixa apos um
+ * cooldown longo, volume discreto (audio.c) e NENHUM efeito
+ * mecanico: nao muda pose, timer, energia nem animacao.
+ * passo = frames decorridos (1 na simulacao, ~2 por snapshot
+ * do convidado PvP, que rola local sem mudar o protocolo). */
+static void piuPatoIdle(int idx,int passo){
+ Lutador*l=&lut[idx];
+ if(l->quem!=3||fase!=FASE_LUTANDO||pausado)return;
+ if(piuPatoCooldown[idx]>0){piuPatoCooldown[idx]-=passo;return;}
+ if(l->hp<=0||l->y>0||l->andando||l->agachado||l->correndo||
+    l->dashTimer>0||l->pose!=POSE_IDLE||ocupado(l)||
+    l->blockstun>0||l->quedaTimer>0)return;
+ if(rand()%240!=0)return; /* chance baixa: ~1 a cada 4s de idle */
+ piuPatoCooldown[idx]=900+rand()%900; /* 15-30s ate o proximo */
+ somTocarPos(SOM_PIU_PATO,3,(l->x-200)/200.0f);}
 /* 0.3.10 cancelamento estilo KOF: soco/chute que ACERTOU
  * (defesa nao cancela) pode emendar outro golpe da janela do
  * primeiro frame ativo ate 3 frames da recovery. Buffer de 8
@@ -808,9 +850,10 @@ static void executarUnico(int idx){
   int res=receberGolpe(1-idx,4,4,2,l->atkHitstun,l->atkBlockstun);
   if(res>=2)o->lagTimer=156;
   l->atkPendente=0;}
- else if(l->quem==3){l->energia+=26;if(l->energia>100)l->energia=100;
+ else if(l->quem==3){ /* rima no beat: +energia/vida */
+  l->energia+=26;if(l->energia>100)l->energia=100;
   l->hp+=4;if(l->hp>hpMaxLut(idx))l->hp=hpMaxLut(idx);
-  l->pose=POSE_TAUNT;l->atkPendente=0;} /* danca musical */
+  l->pose=POSE_TAUNT;l->atkPendente=0;} /* rima no beat */
  else if(l->quem==4){l->escudoTimer=180;l->overclockTimer=240;
   soltarFaiscas(l->x,CHAO_Y-80,COL_GOLD);l->atkPendente=0;}}
 /* Frente+X (dir=1) e tras+X (dir=2), igual ao Mobile: 20 de energia
@@ -831,13 +874,13 @@ static void golpeDirecional(int idx,int dir){
   if(l->quem==0){ /* Garra das Trevas: 11 */
    l->pose=POSE_SOCO;l->dirTotal=l->atkTotal;l->dirMov=9;l->dirVel=l->virado*5.0f;
    l->dirDano=11;l->dirAlcance=60;l->dirEmpurrao=9;}
-  else if(l->quem==1){ /* Cabecada: 14, avanco curto, empurrao grande */
+  else if(l->quem==1){ /* Cabecada Punk: 14, avanco curto, empurrao grande */
    l->pose=POSE_ESPECIAL;l->dirTotal=l->atkTotal;l->dirMov=8;l->dirVel=l->virado*4.0f;
    l->dirDano=14;l->dirAlcance=56;l->dirEmpurrao=20;}
   else if(l->quem==2){ /* Teclado Voador: 10 + lag 72 se acertar */
    l->pose=POSE_ESPECIAL;l->dirTotal=l->atkTotal;l->dirMov=10;l->dirVel=l->virado*4.7f;
    l->dirDano=10;l->dirAlcance=58;l->dirEmpurrao=8;}
-  else if(l->quem==3){ /* Pandeiro Giratorio: 8, avanco rapido */
+  else if(l->quem==3){ /* Pandeiro no Beat: 8, avanco rapido */
    l->pose=POSE_SOCO;l->dirTotal=l->atkTotal;l->dirMov=8;l->dirVel=l->virado*6.5f;
    l->dirDano=8;l->dirAlcance=56;l->dirEmpurrao=7;}
   else if(l->quem==4){ /* MUSHI Punho Voltaico: 13 */
@@ -851,7 +894,7 @@ static void golpeDirecional(int idx,int dir){
    l->pose=POSE_ESPECIAL;l->dirTotal=l->atkTotal;l->dirMov=9;l->dirVel=-l->virado*5.3f;
    l->dirDano=0;l->dirAlcance=0;l->dirEmpurrao=0;l->invuln=14;
    soltarFaiscas(l->x,CHAO_Y-70,COL_PURPLE);}
-  else if(l->quem==1){ /* Rugido de Guarda: recuo + empurra/6 se perto */
+  else if(l->quem==1){ /* Rugido Gutural: recuo + empurra/6 se perto */
    l->pose=POSE_TAUNT;l->dirTotal=l->atkTotal;l->dirMov=7;l->dirVel=-l->virado*3.4f;
    l->dirDano=6;l->dirAlcance=66;l->dirEmpurrao=16;}
   else if(l->quem==2){ /* Backup: recuo +18 de energia */
@@ -859,7 +902,7 @@ static void golpeDirecional(int idx,int dir){
    l->dirDano=0;l->dirAlcance=0;l->dirEmpurrao=0;
    l->energia+=18;if(l->energia>100)l->energia=100;
    soltarFaiscas(l->x,CHAO_Y-70,COL_GREEN);}
-  else if(l->quem==3){ /* Trompete de Recuo: recua + empurra/5 se perto */
+  else if(l->quem==3){ /* Trompete no Beat: recua + empurra/5 se perto */
    l->pose=POSE_ESPECIAL;l->dirTotal=l->atkTotal;l->dirMov=8;l->dirVel=-l->virado*4.7f;
    l->dirDano=5;l->dirAlcance=64;l->dirEmpurrao=14;}
   else if(l->quem==4){ /* MUSHI Campo Magnetico: recuo + escudo 72 */
@@ -871,7 +914,7 @@ static void golpeDirecional(int idx,int dir){
    l->dirDano=0;l->dirAlcance=0;l->dirEmpurrao=0;
    l->escudoTimer=45;soltarFaiscas(l->x,CHAO_Y-80,COL_ORANGE);}}
  l->poseTimer=l->atkTotal;
- somTocar(dir==1?SOM_ESPECIAL:SOM_DASH,l->quem);}
+ somTocar(dir==1?SOM_DIRECIONAL_FRENTE:SOM_DIRECIONAL_TRAS,l->quem);}
 static void atualizarLutador(int idx,u32 down,u32 held){
  Lutador*l=&lut[idx],*o=&lut[1-idx];const Ficha*f=&FICHAS[l->quem];
  /* humano: P1 sempre; no PvP o host tambem aplica os inputs
@@ -1176,7 +1219,8 @@ static void atualizarLutador(int idx,u32 down,u32 held){
    l->pose=((frame/((l->correndo||l->dashTimer>0)?
      ANIMS[l->quem].cicloCorrida:ANIMS[l->quem].cicloAndar))+idx)%2?
     POSE_ANDAR:POSE_IDLE;
-  else l->pose=POSE_IDLE;}}
+  else l->pose=POSE_IDLE;}
+ piuPatoIdle(idx,1);}
 /* 0.3.16 ASSOMBRADO (jogavel, CPU ou chefao): copia outro
  * personagem a cada ~8s (480 frames) ou ao perder 1/3 da
  * vida; espera estar livre (nao troca no meio de golpe/
@@ -1629,7 +1673,7 @@ static void desenharTituloTopo(void){
  textoM("By DarknessMetal7",480,424,22,COR(216,180,254),0);
  if((frame/18)%2==0)textoContornoM("APERTE A PARA COMECAR",480,478,40,
   COR(250,204,21),COR(90,40,0));
- textoM("versao 0.4.0",480,516,17,COR(150,130,185),0);}
+ textoM("versao 0.4.1",480,516,17,COR(150,130,185),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(74,150);
  textoM("By DarknessMetal7",480,160,17,COR(216,180,254),0);
@@ -1651,7 +1695,7 @@ static void desenharMenuTopo(void){
   textoM(itens[i],322,y+29,27,sel?COR(255,255,255):COR(220,210,245),-1);
   textoM(desc[i],688,y+27,15,sel?COR(240,220,255):COR(170,155,205),1);}
  textoM("D-pad escolhe - A confirma - B sai",480,496,16,COR(190,170,225),0);
- textoM("versao 0.4.0",480,520,16,COR(150,130,185),0);}
+ textoM("versao 0.4.1",480,520,16,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -1823,7 +1867,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?20:24,COR(255,255,255),0);
- textoM("versao 0.4.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.4.1",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -1973,17 +2017,17 @@ static void desenharComandosTopo(void){
   "Frente frente + segurar = corrida - soltar derrapa",
   "Corrida+cima pulo longo - cima rapido baixo - segurar alto",
   "Tras tras = dash pra tras invulneravel curto - pouso recupera",
-  "A soco - B chute - X especial (ALEX: Dash Punch) - Y taunt",
+  "A soco - B chute - X especial - Y taunt PIU pato/espirro",
   "Acerto de soco/chute cancela p/ outro golpe - buffer 10f",
   "Baixo+X = golpe forte (50) - CIMA+X = golpe unico:",
-  "DARKNESS Teleporte (20) - BATUTA Agarrao/Ombrada",
-  "NUSCAS Lag (25) - PIU Danca - MUSHI Escudo/Overclock (25)",
+  "DARKNESS Teleporte (20) - BATUTA Agarrao/Ombrada punk",
+  "NUSCAS Lag (25) - PIU Rima no beat - MUSHI Escudo (25)",
   "ALEX Cabecada / Upper (cima+X)",
   "FRENTE+X / TRAS+X = golpe direcional (20 cada):",
   "DARKNESS Garra das Trevas / Passo Sombrio",
-  "BATUTA Cabecada / Rugido de Guarda",
+  "BATUTA Cabecada punk / Rugido gutural",
   "NUSCAS Teclado Voador / Backup (+energia)",
-  "PIU Pandeiro Giratorio / Trompete de Recuo",
+  "PIU Pandeiro no beat / Trompete no beat",
   "MUSHI Punho Voltaico / Campo Magnetico",
   "ALEX Soco Avancando / Guarda Recuada",
   "ASSOMBRADO: X alterna a silhueta e usa o poder dela",
@@ -2603,7 +2647,13 @@ static void desenharLutaTopo(void){
    textoM(FICHAS[lut[v].assombrado?IDX_ASSOMBRADO:
     lut[v].quem].completo,480,118,36,COR(255,255,255),0);
    if(campeao)textoM("VOCE DERROTOU O ASSOMBRADO!",480,150,22,
-                     COR(216,180,254),0);}
+                     COR(216,180,254),0);
+   else if(!lut[v].assombrado&&lut[v].quem==1)
+    textoM("Death metal e punk ate o fim!",480,150,22,
+           COR(255,180,120),0);
+   else if(!lut[v].assombrado&&lut[v].quem==3)
+    textoM("Rima, beat e pato tipo espirro!",480,150,22,
+           COR(150,220,255),0);}
   caixaM(280,362,400,62,COR(109,40,217),COR(250,204,21));
   textoM(modo==MODO_PVP?(revancheLocal&&revancheRemoto?"COMECANDO...":
          revancheLocal?"AGUARDANDO AMIGO...":"REVANCHE (A)"):
@@ -2654,8 +2704,8 @@ static void desenharCreditosTopo(void){
  textoM("CREDITOS",480,316,44,COR(255,255,255),0);
  textoM("Real Fighters",480,356,28,COR(250,204,21),0);
  textoM("By DarknessMetal7",480,392,30,COR(255,255,255),0);
- textoM("Darkness Of The Moon - Batuta, O Barbudo",480,414,20,COR(216,180,254),0);
- textoM("Nuscas Samambaia - Piu Poi Pangua",480,438,20,COR(216,180,254),0);
+ textoM("Darkness - Batuta, O Barbudo (death/punk)",480,414,20,COR(216,180,254),0);
+ textoM("Nuscas - Piu Poi Pangua (rap, rimas, pato)",480,438,20,COR(216,180,254),0);
  textoM("Mushi Sales Mushimba - Alex Freire",480,454,20,COR(216,180,254),0);
  textoM("Assombrado, O Chefao (jogavel e final do Arcade)",480,476,17,COR(235,120,120),0);
  caixaM(380,486,200,44,CORA(20,10,38,200),COR(139,92,246));
@@ -2849,7 +2899,8 @@ static void pvpAplicarSnapshot(const u8 *b,int len){
     somTocar(SOM_TAUNT,l->quem);
    if(yAntes[i]==0&&l->y>0)somTocar(SOM_PULO,l->quem);
    if(yAntes[i]>0&&l->y==0)
-    somTocar(l->quedaPendente?SOM_QUEDA:SOM_POUSO,l->quem);}}
+    somTocar(l->quedaPendente?SOM_QUEDA:SOM_POUSO,l->quem);}
+  piuPatoIdle(i,2); /* pato idle local, sem mudar o protocolo */}
  for(int i=0;i<2;i++){
   proj[i].ativo=get8(b,&p);proj[i].x=get16(b,&p)/2.0f;
   proj[i].y=get16(b,&p)/2.0f;proj[i].vx=get16(b,&p)/10.0f;
@@ -3247,7 +3298,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.4.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.4.1",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
@@ -3298,33 +3349,33 @@ static void desenharBaixo(void){
  texto(70,46,0.42f,COR(250,204,21),buf);
  /* golpes dele */
  const char*esp[N_LUTADORES]={"X  TREVA: orbe das trevas (30)",
-  "X  FORCA: onda de forca (30)",
+  "X  RIFF: onda death metal (30)",
   "X  ERRO: janela de erro do PC (30)",
-  "X  SOM: nota musical (30)",
+  "X  BEAT: nota do beat de rap (30)",
   "X  RAIO: raio cibernetico (30)",
   "X  DASH PUNCH: avanca socando"};
  const char*unico[N_LUTADORES]={"Cima+X  Teleporte das Trevas (20)",
-  "Cima+X  Agarrao / Ombrada",
+  "Cima+X  Agarrao / Ombrada punk",
   "Cima+X  Lag: oponente lento (25)",
-  "Cima+X  Danca musical: +energia/vida",
+  "Cima+X  Rima no beat: +energia/vida",
   "Cima+X  Escudo/Overclock (25)",
   "Cima+X  Cabecada / Upper"};
  const char*frente[N_LUTADORES]={"Frente+X  Garra das Trevas (20)",
-  "Frente+X  Cabecada empurrao (20)",
+  "Frente+X  Cabecada punk (20)",
   "Frente+X  Teclado Voador +lag (20)",
-  "Frente+X  Pandeiro Giratorio (20)",
+  "Frente+X  Pandeiro no beat (20)",
   "Frente+X  Punho Voltaico (20)",
   "Frente+X  Soco Avancando (20)"};
  const char*tras[N_LUTADORES]={"Tras+X  Passo Sombrio invuln. (20)",
-  "Tras+X  Rugido de Guarda (20)",
+  "Tras+X  Rugido gutural (20)",
   "Tras+X  Backup +18 energia (20)",
-  "Tras+X  Trompete de Recuo (20)",
+  "Tras+X  Trompete no beat (20)",
   "Tras+X  Campo Magnetico escudo (20)",
   "Tras+X  Guarda Recuada (20)"};
  const char*extra[N_LUTADORES]={"Aura roxa com 50+ de energia",
-  "Tank: vida 130, golpes fortes, lento",
+  "Tank death metal/punk, vida 130, lento",
   "Serio de computador; lerdo (Samambaia)",
-  "Comico musical: instrumento so no golpe",
+  "Produtor rap; pato do nada tipo espirro",
   "Meio tank cibernetico: braco de metal",
   "Impulsivo: soco rapido/forte, chute fraco"};
  texto(10,66,0.46f,COR(250,204,21),assombLocal&&tela==TELA_LUTA?
@@ -3346,7 +3397,13 @@ static void desenharBaixo(void){
  texto(10,126,0.46f,COR(216,180,254),frente[quem]);
  texto(10,141,0.46f,COR(216,180,254),tras[quem]);
  texto(10,156,0.46f,COR(255,255,255),"Baixo+X  Golpe forte (50)");
- texto(10,171,0.46f,COR(255,255,255),"Y  Taunt (so provoca, +energia)");
+ const char*taunt[N_LUTADORES]={"Y  Taunt (so provoca, +energia)",
+  "Y  Taunt gutural (+energia, so provoca)",
+  "Y  Taunt (so provoca, +energia)",
+  "Y  Taunt rima/pato (+energia, provoca)",
+  "Y  Taunt (so provoca, +energia)",
+  "Y  Taunt (so provoca, +energia)"};
+ texto(10,171,0.46f,COR(255,255,255),taunt[quem]);
  texto(10,186,0.42f,COR(200,180,230),extra[quem]);}
  /* tempos dele em frames: startup/ativo/recovery */
  if(semEstilo)snprintf(buf,sizeof(buf),
