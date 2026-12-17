@@ -27,7 +27,7 @@ jobs:
           ls "$DEVKITPRO/libctru/lib/libcitro2d.a" "$DEVKITPRO/libctru/lib/libcitro3d.a" 2>/dev/null || echo "citro2d/citro3d nao encontrados em \$DEVKITPRO/libctru/lib - o make vai mostrar o erro"
 
       - name: Build 3DSX e SMDH
-        run: make
+        run: unzip -o gfx.zip || python3 -m zipfile -e gfx.zip .; ls gfx; make
 
       - name: Cache bannertool e makerom
         uses: actions/cache@v4
