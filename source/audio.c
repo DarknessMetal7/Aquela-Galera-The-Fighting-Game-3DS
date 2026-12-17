@@ -53,7 +53,7 @@ static ndspWaveBuf waveMusica,waveEfeito[CANAIS_EFEITO];
 static Som musicas[4];
 static Som efeitosGerais[13];        /* SOM_PASSO..SOM_TAUNT genericos */
 static Som motivos[6][3];            /* especial/unico/taunt por lutador */
-static Som menuSons[8];              /* mover..tempo */
+static Som menuSons[9]; /* +coracao 0.4.0 */              /* mover..tempo */
 
 /* ---------- sintese ---------- */
 static float tabelaSeno[1024];
@@ -255,7 +255,11 @@ static void renderizarMenu(void){
  r=abrirRender(0.70f,308); /* tempo esgotado: tres apitos descendo */
  for(int i=0;i<3;i++)tomMidi(&r,i*0.20f,0.16f,76-i*5,
                              0.40f,ONDA_QUADRADA,0.003f,12.0f);
- menuSons[7]=fecharRender(&r);}
+ menuSons[7]=fecharRender(&r);
+ r=abrirRender(0.55f,309); /* 0.4.0 coracao: tum-tum grave */
+ bumbo(&r,0,0.95f);bumbo(&r,0.20f,0.65f);
+ tom(&r,0,0.40f,58,40,0.35f,ONDA_SENO,0.004f,8.0f,0,0);
+ menuSons[8]=fecharRender(&r);}
 
 /* ---------- musicas em loop (wrap sem corte) ---------- */
 static void renderizarMusicas(void){
@@ -273,6 +277,10 @@ static void renderizarMusicas(void){
    for(i=0;i<8;i++){tomMidi(&r,t0+i*0.3f,0.34f,
       acorde[b][padrao[i]]+12,0.15f,ONDA_TRI,0.005f,7.0f);
     if(i%2)ruido(&r,t0+i*0.3f,0.04f,0.035f,0.6f,1,0.001f,50.0f);}}}
+ /* 0.4.0 camada: brilho agudo esparso + baixo andando */
+ {static const int mel[8]={74,-1,72,-1,69,-1,72,74};
+  for(i=0;i<8;i++)if(mel[i]>0)tomMidi(&r,i*1.2f,0.5f,mel[i],
+   0.07f,ONDA_SENO,0.01f,6.0f);}
  musicas[MUSICA_MENU]=fecharRender(&r);
  /* USINA DO METAL: riff palm-muted distorcido, 140 bpm, E-G-A */
  r=abrirRender(4.0f*60.0f/140.0f*4.0f,402); /* 4 compassos */
@@ -289,6 +297,15 @@ static void renderizarMusicas(void){
     if(i==4||i==12)ruido(&r,t,0.14f,0.42f,0.45f,1,0.001f,22.0f);
     if(i%2==0)tomMidi(&r,t,passo*1.8f,raizes[b]-12,0.16f,
                       ONDA_SERRA,0.003f,9.0f);}}}
+ /* 0.4.0 camada: solo curto de guitarra no 4o compasso +
+  * bumbo dobrado (galope) nos compassos 2 e 4 */
+ {static const int solo[8]={64,67,69,67,64,62,64,-1};
+  float passo2=60.0f/140.0f/4.0f;
+  for(i=0;i<8;i++)if(solo[i]>0)
+   tomMidi(&r,3*16*passo2+i*2*passo2,passo2*1.9f,solo[i],
+           0.16f,ONDA_GUITARRA,0.003f,8.0f);
+  for(b=1;b<4;b+=2)for(i=0;i<16;i+=2)
+   bumbo(&r,b*16*passo2+i*passo2,0.38f);}
  musicas[MUSICA_USINA]=fecharRender(&r);
  /* CORREDOR DO TERROR: drone menor tenso, coracao e pingos, 12 s */
  r=abrirRender(12.0f,403);
@@ -301,6 +318,12 @@ static void renderizarMusicas(void){
  tomMidi(&r,2.1f,2.2f,74,0.09f,ONDA_TRI,0.01f,2.2f);
  tomMidi(&r,7.4f,2.2f,75,0.09f,ONDA_TRI,0.01f,2.2f);
  tomMidi(&r,10.2f,1.6f,69,0.07f,ONDA_TRI,0.01f,2.6f);
+ /* 0.4.0 camada: piano esparso menor + pulso sub */
+ tomMidi(&r,4.4f,1.8f,62,0.08f,ONDA_TRI,0.002f,3.0f);
+ tomMidi(&r,5.6f,1.8f,61,0.07f,ONDA_TRI,0.002f,3.0f);
+ tomMidi(&r,8.8f,2.0f,57,0.08f,ONDA_TRI,0.002f,2.6f);
+ for(i=0;i<8;i++)tom(&r,i*1.5f+0.75f,0.5f,41,36,0.22f,
+                     ONDA_SENO,0.01f,6.0f,0,0);
  musicas[MUSICA_TERROR]=fecharRender(&r);
  /* TREINO: arpejo synth quadrado C-Am-F-G, 120 bpm, 4 compassos */
  r=abrirRender(8.0f,404);
@@ -315,6 +338,12 @@ static void renderizarMusicas(void){
     if(i%4==2)ruido(&r,t,0.04f,0.06f,0.65f,1,0.001f,55.0f);
     if(i%2==0)tomMidi(&r,t,0.24f,raiz[b]-12,0.20f,
                       ONDA_SENO,0.005f,6.0f);}}}
+ /* 0.4.0 camada: palmas no contratempo + baixo oitavado */
+ {static const int raizT[4]={48,45,41,43};
+  for(b=0;b<4;b++)for(i=0;i<4;i++){
+   ruido(&r,b*2.0f+i*0.5f+0.25f,0.09f,0.16f,0.55f,1,0.001f,26.0f);
+   tomMidi(&r,b*2.0f+i*0.5f+0.25f,0.20f,raizT[b],0.12f,
+           ONDA_SENO,0.003f,10.0f);}}
  musicas[MUSICA_TREINO]=fecharRender(&r);}
 
 /* ---------- NDSP ---------- */
@@ -359,7 +388,7 @@ void audioExit(void){
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
  for(int q=0;q<6;q++)for(int i=0;i<3;i++)
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
- for(int i=0;i<8;i++)if(menuSons[i].buf)linearFree(menuSons[i].buf);}
+ for(int i=0;i<9;i++)if(menuSons[i].buf)linearFree(menuSons[i].buf);}
 
 void audioAtualizar(int musicaDesejada,int som,int musica){
  if(somLigado&&!som&&audioOk) /* desligou o Som: corta o que toca */
@@ -378,10 +407,11 @@ void audioAtualizar(int musicaDesejada,int som,int musica){
  waveMusica.looping=true; /* loop de hardware, sem thread */
  ndspChnWaveBufAdd(CANAL_MUSICA,&waveMusica);}
 
-void somTocar(int tipo,int quem){
+void somTocarPos(int tipo,int quem,float pan){
  if(!audioOk||!somLigado)return;
  Som *s=NULL;float rate=1.0f,volume=0.85f;
- if(tipo>=SOM_MENU_MOVER&&tipo<=SOM_TEMPO)
+ if(tipo==SOM_CORACAO)s=&menuSons[8];
+ else if(tipo>=SOM_MENU_MOVER&&tipo<=SOM_TEMPO)
   s=&menuSons[tipo-SOM_MENU_MOVER];
  else if(quem>=0&&quem<6){
   rate=PERFIS[quem].rate;volume=0.85f*PERFIS[quem].volume;
@@ -394,10 +424,14 @@ void somTocar(int tipo,int quem){
  int ch=proximoCanal;
  proximoCanal=1+(proximoCanal%CANAIS_EFEITO);
  ndspChnWaveBufClear(ch); /* rotacao: corta o mais antigo se cheio */
- float mix[12]={volume,volume,0,0,0,0,0,0,0,0,0,0};
+ if(pan<-1)pan=-1;if(pan>1)pan=1; /* 0.4.0 pan estereo */
+ float volL=volume*(pan>0?1.0f-pan*0.72f:1.0f);
+ float volR=volume*(pan<0?1.0f+pan*0.72f:1.0f);
+ float mix[12]={volL,volR,0,0,0,0,0,0,0,0,0,0};
  ndspChnSetRate(ch,TAXA*rate);
  ndspChnSetMix(ch,mix);
  ndspWaveBuf *w=&waveEfeito[ch-1];
  memset(w,0,sizeof(*w));
  w->data_vaddr=s->buf;w->nsamples=s->n;w->looping=false;
  ndspChnWaveBufAdd(ch,w);}
+void somTocar(int tipo,int quem){somTocarPos(tipo,quem,0);}

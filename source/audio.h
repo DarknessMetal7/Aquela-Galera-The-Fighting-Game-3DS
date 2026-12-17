@@ -11,7 +11,8 @@ enum { SOM_PASSO,SOM_PULO,SOM_POUSO,SOM_QUEDA,SOM_DASH,
        SOM_ESPECIAL,SOM_UNICO,SOM_TAUNT,
        /* menu/anuncio (quem = -1) */
        SOM_MENU_MOVER,SOM_MENU_CONFIRMAR,SOM_MENU_VOLTAR,
-       SOM_MENU_ERRO,SOM_PRONTO,SOM_LUTEM,SOM_KO,SOM_TEMPO };
+       SOM_MENU_ERRO,SOM_PRONTO,SOM_LUTEM,SOM_KO,SOM_TEMPO,
+       SOM_CORACAO }; /* 0.4.0 vida baixa */
 
 /* musicas: 0 tema de menu, 1 Usina do Metal, 2 Corredor do
  * Terror, 3 Treino (mesma numeracao de cenarioAtual) */
@@ -23,5 +24,8 @@ void audioExit(void);
  * respeita as opcoes Som/Musica na hora (liga/desliga). */
 void audioAtualizar(int musicaDesejada,int somLigado,int musicaLigada);
 void somTocar(int tipo,int quem);
+/* 0.4.0 pan estereo: -1 esquerda, 0 centro, +1 direita
+ * (posicao do lutador na tela de cima) */
+void somTocarPos(int tipo,int quem,float pan);
 
 #endif
