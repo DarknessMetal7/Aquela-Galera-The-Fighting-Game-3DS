@@ -1,4 +1,32 @@
-/* Aquela Galera The Fighting Game 3DS 0.9.0 — DarknessMetal7.
+/* Aquela Galera The Fighting Game 3DS 0.11.0 — DarknessMetal7.
+ * 0.11.0: FORMATOS 1 VS 1 / 2 VS 2 / 3 VS 3 (igual ao Mobile,
+ * so controle/tela de baixo diferem). Menu sem itens
+ * redundantes: ARCADE abre 1 VS 1 SOLO, 2 VS 2 DUPLA e
+ * 3 VS 3 TEAM; VS abre o formato e depois VS CPU, com
+ * D-pad esquerda/direita mudando pra VS JOGADOR. No 3DS o
+ * VS JOGADOR e WIRELESS LOCAL sem internet (UDS, consoles
+ * perto) ou WI-FI COM INTERNET (online pelo IP do host,
+ * porta 7777); Bluetooth/Wi-Fi Direct nao existe no 3DS
+ * (so no celular, avisado na tela sem poluir). Arcade nos
+ * 3 formatos: escolhe N lutadores em ordem/skins, escada
+ * de times CPU de N com eliminacao sequencial (vencedor
+ * fica com a vida +15% e a energia), 3 etapas + etapa
+ * final cujo ultimo e o Assombrado chefao (vida x1.6,
+ * dano +25%, CPU dificil; no 1 VS 1 a escada e a de
+ * sempre), pontos e ending do lider do time. VS CPU N:
+ * seu time contra time da CPU (X sorteia outro). VS
+ * JOGADOR N: PvP UDS/online host autoritativo estendido
+ * pra times/skins N, selecao com PRONTO dos dois,
+ * eliminacao sincronizada no snapshot e revanche com os
+ * dois no A (protocolo v3: HELLO leva o formato do host,
+ * SELECAO/COMECAR/SNAPSHOT levam times e indices; versao
+ * antiga nao conecta). 3 contra 3 generalizado pra
+ * tamanho variavel (tamTime). Sem asset novo: gfx.zip
+ * nao muda. Sem upload nesta etapa.
+ * 0.10.0: intro da praca a noite/show de metal (Alex soco
+ * no Mushi, camera sobe ao luar, APERTE START), titulo ao
+ * luar e plateia da Usina com sprites do jogo, logo
+ * opcao 1, igual ao Mobile.
  * 0.9.0: NOME NOVO (Guigo): Aquela Galera The Fighting Game
  * no logo (gfx/logo.png redesenhado por codigo, gotica metal
  * + chamas nossas), titulo/menu/splash/creditos, banner do
@@ -406,8 +434,10 @@ enum { FR_IDLE=0,FR_ANDAR=3,FR_CORRER=7,FR_PULAR=11,
  FR_AGACHAR=23,FR_CAIR=24,FR_CHAO=25,FR_LEVANTAR=26,
  FR_TAUNT=27,FR_VITORIA=28,FR_RETRATO=29 };
 enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS,TELA_PVP,
-       TELA_SPLASH,TELA_PONTOS,TELA_ENDING,TELA_INTRO }; /* fluxo arcade */
-enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO,MODO_PVP,MODO_3VS3 };
+       TELA_SPLASH,TELA_PONTOS,TELA_ENDING,TELA_INTRO,TELA_FORMATO };
+/* 0.11.0: o formato (tamTime 1..3) vale pra Arcade/VS CPU/
+ * VS Jogador; nao ha mais modo 3 contra 3 separado. */
+enum { MODO_ARCADE,MODO_VERSUS,MODO_TREINO,MODO_PVP };
 enum { FASE_INTRO,FASE_LUTANDO,FASE_FIM_ROUND,FASE_FIM_LUTA,FASE_VS }; /* 0.6.0 VS */
 /* fundos: 0 logo, 1 bar(Usina), 2 terror, 3 treino.
  * 0.3.12: Usina em proporcao KOF igual ao Mobile (bar 88%,
@@ -715,13 +745,25 @@ static int tela=TELA_SPLASH,modo=MODO_ARCADE,menuSel=0,frame=0; /* 0.6.0 splash 
 static int selJogador=0,selCpu=1,skinJogador=0,skinCpu=0,roleta=0;
 static int arcadeIdx=0,arcadeOrdem[6],arcadeTotal=5;
  /* oponentes da escada + chefao final; com Assombrado sao 6+1 */
-/* 0.3.15 3 contra 3: times em ordem, etapa da escolha (0..2),
- * indice do lutador atual de cada time (= quantos ja cairam),
- * vida/energia guardadas do vencedor p/ a proxima luta */
+/* 0.11.0 times de tamanho variavel (tamTime 1..3): na
+ * selecao timeJog = seu time e timeCpu = time do oponente
+ * (CPU ou amigo); na luta timeJog = lado esquerdo e
+ * timeCpu = lado direito (no PvP, host e convidado).
+ * selTimeEtapa = quantos voce ja confirmou; timeIdx* =
+ * lutador atual de cada lado (= quantos ja cairam);
+ * vida/energia guardadas do vencedor p/ a proxima luta. */
+static int tamTime=1; /* 1 = 1 VS 1, 2 = 2 VS 2, 3 = 3 VS 3 */
+static int formatoSel=0,formatoEtapa=0,formatoArcade=1;
+static int vsContraJogador=0; /* VS: 0 = VS CPU, 1 = VS JOGADOR */
 static int timeJog[3]={0,1,2},timeCpu[3]={3,4,5};
 static int skinTimeJog[3]={0,0,0},skinTimeCpu[3]={0,0,0};
 static int selTimeEtapa=0,timeIdxJog=0,timeIdxCpu=0,vencedorTime=-1;
 static int timeHp[2]={-1,-1},timeEnergia[2]={30,30};
+static int ehTime(void){return tamTime>1;}
+static const char*formatoNome(void){
+ return tamTime==1?"1 VS 1":tamTime==2?"2 VS 2":"3 VS 3";}
+static const char*formatoApelido(void){
+ return tamTime==1?"SOLO":tamTime==2?"DUPLA":"TEAM";}
 /* 0.3.16 Assombrado (jogavel ou chefao): quem/skin = estilo
  * copiado; vida maxima fixa da luta (jogavel = ficha do estilo
  * inicial; chefao do Arcade = x1.6), troca de estilo por tempo
@@ -775,7 +817,8 @@ static void registrarPontos(void){ /* 1x por corrida do Arcade */
  for(int i=0;i<N_PONTOS;i++)if(pontosArcade>placarPontos[i]){
   for(int j=N_PONTOS-1;j>i;j--){placarQuem[j]=placarQuem[j-1];
    placarPontos[j]=placarPontos[j-1];}
-  placarQuem[i]=selJogador;placarPontos[i]=pontosArcade;
+  placarQuem[i]=ehTime()?timeJog[0]:selJogador;
+  placarPontos[i]=pontosArcade;
   pontosNovoIdx=i;salvarPontos();return;}}
 static void somarPontos(int n){
  if(modo==MODO_ARCADE&&!attractAtivo)pontosArcade+=n;}
@@ -815,6 +858,7 @@ static int pvpAtivo=0,pvpHost=0,pvpOnline=0,pvpConectado=0;
 static int pvpEtapa=0,pvpSel=0; /* 0 transporte 1 sala 2 ip 3 espera 4 erro */
 static char pvpStatus[96]="",pvpDetalhe[160]="",pvpIpHost[32]="";
 static int selRemoto=1,skinRemoto=0,prontoLocal=0,prontoRemoto=0;
+static int selRemotoEtapa=0; /* picks confirmados do amigo */
 static int pvpQuem[2]={0,1},pvpSkin[2]={0,0};
 static u32 remotoDown=0,remotoHeld=0;
 static int revancheLocal=0,revancheRemoto=0,pvpPedidoPausa=0;
@@ -1003,7 +1047,7 @@ static void prepararRound(void){
   l->atkForte=l->atkPendente=l->skidTimer=l->juggle=0;l->atkPush=0;
   l->reacaoTipo=l->movDir=0;l->puloVy=l->recuoVel=l->agachaBlend=0;
   l->dirAlcance=l->dirEmpurrao=l->dirVel=0;}
- if(modo==MODO_3VS3)for(int i=0;i<2;i++)
+ if(ehTime())for(int i=0;i<2;i++)
   if(timeHp[i]>=0)lut[i].hp=timeHp[i]; /* vencedor fica com a vida */
  for(int i=0;i<2;i++)if(lut[i].assombrado){
   assombradoTimer[i]=480;assombradoTrocasHp[i]=0;}
@@ -1015,48 +1059,83 @@ static void prepararRound(void){
  piuPatoCooldown[0]=720+rand()%720;piuPatoCooldown[1]=720+rand()%720;
  comboHits=comboTimer=0;hitstop=0;bufTimerF[0]=bufTimerF[1]=0;
  bufDownF[0]=bufDownF[1]=0;}
+/* etapa final do Arcade (chefao no fim): 1 VS 1 e a luta
+ * depois da escada; em time, a etapa depois das 3 comuns,
+ * com o Assombrado como ultimo do time da CPU. */
+static int arcadeEtapaFinal(void){
+ return modo==MODO_ARCADE&&arcadeIdx>=arcadeTotal;}
+static int ehChefaoAtual(void){ /* o lut[1] de agora e o chefao */
+ if(!arcadeEtapaFinal())return 0;
+ return ehTime()?timeIdxCpu>=tamTime-1:1;}
+/* define o lutador do lado a partir do time; se for o
+ * chefao final, aplica vida x1.6 (dano/IA leem chefaoAtivo) */
+static void definirDoTime(int lado){
+ int idx=lado==0?timeIdxJog:timeIdxCpu;
+ if(idx<0)idx=0;if(idx>=tamTime)idx=tamTime-1;
+ definirLutador(lado,lado==0?timeJog[idx]:timeCpu[idx],
+  lado==0?skinTimeJog[idx]:skinTimeCpu[idx]);
+ if(lado==1&&ehChefaoAtual()){
+  chefaoAtivo=1;
+  assombradoHpMax[1]=FICHAS[lut[1].quem].hpMax*8/5;}}
 static void iniciarLuta(void){
  chefaoAtivo=0;
- if(modo==MODO_PVP){ /* host esquerda (P1), convidado direita (P2) */
+ if(ehTime()){definirDoTime(0);definirDoTime(1);}
+ else if(modo==MODO_PVP){ /* host esquerda (P1), convidado direita (P2) */
   definirLutador(0,pvpQuem[0],pvpSkin[0]);
   definirLutador(1,pvpQuem[1],pvpSkin[1]);}
- else if(modo==MODO_3VS3){
-  definirLutador(0,timeJog[timeIdxJog],skinTimeJog[timeIdxJog]);
-  definirLutador(1,timeCpu[timeIdxCpu],skinTimeCpu[timeIdxCpu]);}
  else{
   definirLutador(0,selJogador,skinJogador);
-  if(modo==MODO_ARCADE&&arcadeIdx>=arcadeTotal){
+  if(arcadeEtapaFinal()){
    /* chefao final: Assombrado forte (espelho se voce for ele) */
    chefaoAtivo=1;definirLutador(1,IDX_ASSOMBRADO,0);
    assombradoHpMax[1]=FICHAS[lut[1].quem].hpMax*8/5; /* vida x1.6 */}
   else definirLutador(1,modo==MODO_ARCADE?
    arcadeOrdem[arcadeIdx]:selCpu,skinCpu);}
  lut[0].vitorias=lut[1].vitorias=0;
- if(modo==MODO_3VS3){lut[0].energia=timeEnergia[0];
+ if(ehTime()){lut[0].energia=timeEnergia[0];
   lut[1].energia=timeEnergia[1];}
  else lut[0].energia=lut[1].energia=30;
- roundAtual=modo==MODO_3VS3?timeIdxJog+timeIdxCpu+1:1;pausado=0;
+ roundAtual=ehTime()?timeIdxJog+timeIdxCpu+1:1;pausado=0;
  cenarioAtual=optCenario==0?1+rand()%3:optCenario;
  prepararRound();tela=TELA_LUTA;}
-/* escada: os outros estilos + chefao final. Jogando de
- * Assombrado sao os 6 estilos e depois o espelho forte;
- * com outro lutador sao 5 estilos + chefao (ele nao entra
- * como oponente comum da escada). */
-static void prepararArcade(void){int k=0;
- for(int i=0;i<N_LUTADORES;i++)if(i!=selJogador)arcadeOrdem[k++]=i;
- arcadeTotal=k;arcadeIdx=0;}
-/* 0.3.15: time da CPU aleatorio, sem repetir lutador */
-static void sortearTimeCpu(void){
- for(int i=0;i<3;i++){int q,repete;
-  do{q=rand()%N_SELECAO;repete=0; /* CPU pode ter Assombrado */
+/* time da CPU aleatorio de tamTime, sem repetir lutador;
+ * semAssombrado reserva a sombra pro chefao do Arcade */
+static void sortearTimeCpuEx(int semAssombrado){
+ for(int i=0;i<tamTime;i++){int q,repete;
+  do{q=rand()%(semAssombrado?N_LUTADORES:N_SELECAO);repete=0;
    for(int j=0;j<i;j++)if(timeCpu[j]==q)repete=1;}while(repete);
   timeCpu[i]=q;skinTimeCpu[i]=rand()%5;}}
+static void sortearTimeCpu(void){sortearTimeCpuEx(0);}
+/* time da etapa atual do Arcade em dupla/team: etapas
+ * comuns so com os 6 estilos (espelho do seu time pode);
+ * etapa final fecha com o Assombrado chefao. */
+static void prepararEtapaArcade(void){
+ if(!ehTime())return;
+ if(arcadeIdx<arcadeTotal){sortearTimeCpuEx(1);return;}
+ for(int i=0;i<tamTime-1;i++){int q,repete;
+  do{q=rand()%N_LUTADORES;repete=0;
+   for(int j=0;j<i;j++)if(timeCpu[j]==q)repete=1;}while(repete);
+  timeCpu[i]=q;skinTimeCpu[i]=rand()%5;}
+ timeCpu[tamTime-1]=IDX_ASSOMBRADO;skinTimeCpu[tamTime-1]=0;}
+/* escada 1 VS 1: os outros estilos + chefao final (de
+ * Assombrado sao os 6 estilos + espelho forte). Em dupla/
+ * team: 3 etapas de times CPU + etapa final do chefao;
+ * a 1a etapa ja e sorteada pra aparecer na selecao. */
+static void prepararArcade(void){
+ if(ehTime()){arcadeTotal=3;arcadeIdx=0;prepararEtapaArcade();return;}
+ int k=0;
+ for(int i=0;i<N_LUTADORES;i++)if(i!=selJogador)arcadeOrdem[k++]=i;
+ arcadeTotal=k;arcadeIdx=0;}
 static int jaNoTimeJog(int quem){
  for(int i=0;i<selTimeEtapa;i++)if(timeJog[i]==quem)return 1;return 0;}
-static void prepararSelecao3vs3(void){
- selTimeEtapa=0;sortearTimeCpu();
+/* selecao de time (Arcade/VS CPU): zera seus picks; no VS
+ * CPU sorteia o time da CPU, no Arcade a etapa ja veio do
+ * prepararArcade. No PvP quem zera e o pvpEntrarSelecao. */
+static void prepararSelecaoTime(void){
+ selTimeEtapa=0;
+ if(modo==MODO_VERSUS)sortearTimeCpu();
  if(jaNoTimeJog(selJogador))selJogador=(selJogador+1)%N_SELECAO;}
-static void iniciarTime3vs3(void){ /* partida nova / revanche */
+static void iniciarPartidaTime(void){ /* nova / revanche / etapa */
  timeIdxJog=timeIdxCpu=0;vencedorTime=-1;
  timeHp[0]=timeHp[1]=-1;timeEnergia[0]=timeEnergia[1]=30;
  iniciarLuta();}
@@ -1065,7 +1144,7 @@ static void iniciarTime3vs3(void){ /* partida nova / revanche */
  * (guardada e restaurada) nem no placar. */
 static void iniciarAttract(void){
  attractSelSalvo=selJogador;attractSkinSalvo=skinJogador;
- attractCpuSalvo=selCpu;modo=MODO_VERSUS;
+ attractCpuSalvo=selCpu;modo=MODO_VERSUS;tamTime=1;
  selJogador=rand()%N_LUTADORES;
  do{selCpu=rand()%N_LUTADORES;}while(selCpu==selJogador);
  skinJogador=rand()%5;skinCpu=rand()%5;
@@ -1708,7 +1787,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
    else if(pausaSel==0)pausado=0;
    else if(pausaSel==1)mostrandoComandos=1;
    else if(pausaSel==2){pausado=0;
-    if(modo==MODO_3VS3)iniciarTime3vs3();else iniciarLuta();}
+    if(ehTime())iniciarPartidaTime();else iniciarLuta();}
    else if(pausaSel==3){optVeioDaPausa=1;optSel=5;tela=TELA_OPCOES;}
    else{pausado=0;tela=TELA_MENU;}}
   return;}
@@ -1720,13 +1799,13 @@ static void atualizarLutaInterna(u32 down,u32 held){
  if(fase==FASE_INTRO){if(--faseTimer<=0){fase=FASE_LUTANDO;
    somTocar(SOM_LUTEM,-1);}return;}
  if(fase==FASE_FIM_ROUND){if(--faseTimer<=0){
-   if(modo==MODO_3VS3){int v=vencedorRound;
+   if(ehTime()){int v=vencedorRound;
     /* perdedor sai (empate: os dois saem), vencedor fica */
     if(v==0||v==2)timeIdxCpu++;
     if(v==1||v==2)timeIdxJog++;
-    if(timeIdxJog>=3||timeIdxCpu>=3){
-     vencedorTime=(timeIdxJog>=3&&timeIdxCpu>=3)?2:
-      (timeIdxCpu>=3?0:1);
+    if(timeIdxJog>=tamTime||timeIdxCpu>=tamTime){
+     vencedorTime=(timeIdxJog>=tamTime&&timeIdxCpu>=tamTime)?2:
+      (timeIdxCpu>=tamTime?0:1);
      fase=FASE_FIM_LUTA;somTocar(SOM_PRONTO,-1);}
     else{
      /* vencedor: vida restante +15% do maximo, energia fica;
@@ -1737,12 +1816,12 @@ static void atualizarLutaInterna(u32 down,u32 held){
        if(timeHp[i]>mx)timeHp[i]=mx;
        timeEnergia[i]=lut[i].energia;}
       else{timeHp[i]=-1;timeEnergia[i]=30;}}
-     /* vencedor fica como esta (Assombrado mantem o estilo);
-      * so quem entra e definido de novo (estilo novo se sombra) */
-     if(v!=0)definirLutador(0,timeJog[timeIdxJog],
-      skinTimeJog[timeIdxJog]);
-     if(v!=1)definirLutador(1,timeCpu[timeIdxCpu],
-      skinTimeCpu[timeIdxCpu]);
+     /* vencedor fica como esta (Assombrado mantem o estilo,
+      * chefao mantem os buffs); so quem entra e definido de
+      * novo (estilo novo se sombra; buff se for o chefao) */
+     if(v!=1)chefaoAtivo=0;
+     if(v!=0)definirDoTime(0);
+     if(v!=1)definirDoTime(1);
      roundAtual=timeIdxJog+timeIdxCpu+1;
      prepararRound(); /* aplica timeHp; intro LUTA n */
      lut[0].energia=timeEnergia[0];
@@ -1756,17 +1835,24 @@ static void atualizarLutaInterna(u32 down,u32 held){
    if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);pvpSairDaLuta();}
    return;}
   if(down&KEY_A){somTocar(SOM_MENU_CONFIRMAR,-1);
-    if(modo==MODO_3VS3)iniciarTime3vs3(); /* revanche: times de novo */
-    else if(modo==MODO_ARCADE&&lut[0].vitorias>=2&&
-     arcadeIdx<arcadeTotal){
-     arcadeIdx++;vsPendente=1;iniciarLuta();} /* ultimo -> chefao */
-    else if(modo==MODO_ARCADE&&lut[0].vitorias>=2){
-     /* 0.6.0 campeao: ending dele, depois o placar */
-     endingQuem=selJogador;endingSkin=skinJogador;endingTimer=0;
-     registrarPontos();tela=TELA_ENDING;}
+    int venceuArcade=modo==MODO_ARCADE&&
+     (ehTime()?vencedorTime==0:lut[0].vitorias>=2);
+    if(venceuArcade&&arcadeIdx<arcadeTotal){
+     arcadeIdx++;vsPendente=1;
+     if(ehTime()){prepararEtapaArcade();iniciarPartidaTime();}
+     else iniciarLuta();} /* proxima etapa / chefao */
+    else if(venceuArcade){
+     /* campeao: ending do lider, depois o placar */
+     endingQuem=ehTime()?timeJog[0]:selJogador;
+     endingSkin=ehTime()?skinTimeJog[0]:skinJogador;
+     endingTimer=0;registrarPontos();tela=TELA_ENDING;}
+    else if(ehTime())iniciarPartidaTime();
+     /* revanche / tentar a etapa de novo, mesmos times */
     else iniciarLuta();}
   if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);
-   if(modo==MODO_ARCADE&&lut[0].vitorias<2&&pontosArcade>0){
+   int perdeuArcade=modo==MODO_ARCADE&&
+    (ehTime()?vencedorTime!=0:lut[0].vitorias<2);
+   if(perdeuArcade&&pontosArcade>0){
     registrarPontos();pontosAuto=0;tela=TELA_PONTOS;} /* game over */
    else tela=TELA_MENU;}return;}
  if(impactoFlash>0)impactoFlash-=15;
@@ -1809,7 +1895,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
  if(lut[0].hp<=0&&lut[1].hp<=0)fim=2;else if(lut[1].hp<=0)fim=0;
  else if(lut[0].hp<=0)fim=1;
  else if(modo!=MODO_TREINO&&tempoRound==0){
-  if(modo==MODO_3VS3||lut[0].assombrado||lut[1].assombrado){
+  if(ehTime()||lut[0].assombrado||lut[1].assombrado){
    float f0=(float)lut[0].hp/hpMaxLut(0);
    float f1=(float)lut[1].hp/hpMaxLut(1);
    fim=f0==f1?2:(f0>f1?0:1);}
@@ -1818,7 +1904,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
   if(fim==0){int bonus=1000+lut[0].hp*10+(tempoRound/60)*5;
    if(lut[0].hp>=hpMaxLut(0))bonus+=2000; /* perfect */
    somarPontos(bonus);} /* 0.6.0 bonus de round */
-  if(fim<2&&modo!=MODO_3VS3)lut[fim].vitorias++;
+  if(fim<2&&!ehTime())lut[fim].vitorias++;
   fase=FASE_FIM_ROUND;faseTimer=100;
   somTocar(lut[0].hp<=0||lut[1].hp<=0?SOM_KO:SOM_TEMPO,-1);}
  else if(fim>=0){prontoMudo=1;prepararRound();fase=FASE_LUTANDO;}}
@@ -2162,39 +2248,164 @@ static void retratoSombraM(float x,float y,float w,float h,int skin){
  triM(cx+vir*w*0.10f,y+h*0.14f,cx+vir*w*0.20f,y+h*0.34f,
       cx+vir*w*0.06f,y+h*0.54f,COR(34,20,58));
  olhosSombraM(cx,y+h*0.34f,vir,w/64.0f,skin);}
+
+/* Praca a noite com show de metal (0.10.0, igual Mobile):
+ * ceu, estrelas, lua cheia, palco SHOW DE METAL com truss,
+ * refletores e caixas, arvores, postes, chao de praca.
+ * camY>0 = camera subindo: praca desce, ceu/lua tomam a tela. */
+static void pracaNoiteM(float camY){
+ float oy=camY;
+ for(int i=0;i<18;i++){float f=i/18.0f;
+  rectM(0,i*30,960,31,COR(6+(int)(14*f),8+(int)(10*f),34-(int)(16*f)));}
+ for(int i=0;i<90;i++){float sx=fmodf(i*173.3f,960);
+  float sy=fmodf(i*97.7f,330)-oy*0.25f;if(sy<-4)continue;
+  int tw=120+(int)(90*sinf(frame/25.0f+i));if(tw<30)tw=30;if(tw>230)tw=230;
+  circuloM(sx,sy,i%7==0?2.2f:1.3f,CORA(230,235,255,tw));}
+ circuloM(748,118,92,CORA(220,230,255,46));
+ circuloM(748,118,64,CORA(230,238,255,70));
+ circuloM(748,118,46,COR(238,242,250));
+ circuloM(732,108,9,COR(205,214,230));
+ circuloM(762,134,7,COR(205,214,230));
+ circuloM(770,98,5,COR(205,214,230));
+ float palcoY=150+oy;
+ if(palcoY<620){
+  caixaM(258,palcoY,444,62,CORA(16,8,34,235),COR(239,68,68));
+  textoM("SHOW DE METAL",480,palcoY+44,40,COR(250,204,21),0);
+  for(int i=0;i<=10;i++)linhaM(220+i*52,palcoY-16,246+i*52,palcoY+2,
+   COR(90,95,115));
+  linhaM(220,palcoY-16,740,palcoY-16,COR(90,95,115));
+  for(int i=0;i<5;i++){float fx=290+i*95;
+   float varre=sinf(frame/46.0f+i*1.7f)*90;
+   triM(fx-12,palcoY-12,fx+12,palcoY-12,fx+varre+80,468+oy,
+    CORA(255,220,160,12));
+   triM(fx-12,palcoY-12,fx+varre+80,468+oy,fx+varre-80,468+oy,
+    CORA(255,220,160,12));
+   circuloM(fx,palcoY-14,8,COR(255,235,190));}
+  for(int lado=0;lado<2;lado++){float bx=lado?742:150;
+   for(int j=0;j<3;j++){float by=palcoY+66+j*62;
+    caixaM(bx,by,68,56,COR(18,18,26),COR(70,70,90));
+    circuloM(bx+34,by+28,17,COR(52,52,68));
+    circuloM(bx+34,by+28,9,COR(28,28,38));}}
+  rectM(258,palcoY+62,444,88,CORA(5,3,12,120));}
+ for(int lado=0;lado<2;lado++){float tx=lado?898:62;
+  rectM(tx-7,300+oy,14,168,COR(16,26,20));
+  circuloM(tx,262+oy,58,COR(16,26,20));
+  circuloM(tx-40,292+oy,40,COR(16,26,20));
+  circuloM(tx+40,292+oy,40,COR(16,26,20));
+  float px=lado?832:128;
+  rectM(px-3,252+oy,6,216,COR(40,42,54));
+  circuloM(px,244+oy,34,CORA(255,220,150,60));
+  circuloM(px,244+oy,10,COR(255,226,160));}
+ rectM(0,468+oy,960,72,COR(30,32,46));
+ for(int gx=-7;gx<=7;gx++)linhaM(480+gx*64,468+oy,480+gx*160,540+oy,
+  CORA(170,185,220,70));
+ linhaM(0,482+oy,960,482+oy,CORA(170,185,220,70));
+ linhaM(0,502+oy,960,502+oy,CORA(170,185,220,70));
+ linhaM(0,526+oy,960,526+oy,CORA(170,185,220,70));
+ elipseM(300,460+oy,360,52,CORA(220,232,255,36));}
+static void balaoM(float x,float y,const char*fala){
+ caixaM(x-62,y-26,124,34,CORA(245,245,250,232),COR(30,27,45));
+ triM(x-8,y+8,x+10,y+8,x,y+24,CORA(245,245,250,232));
+ textoM(fala,x,y-2,17,COR(30,27,45),0);}
 static void desenharTituloTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(1);logoM(208,380);
- for(int k=0;k<6;k++)spriteT(k,0,frameIdleClip(k,k*11),
-   110+k*148,545,205,k<3?1:-1,0,1,1,COR(30,20,50),0.38f,0);
- textoM("By DarknessMetal7",480,424,22,COR(216,180,254),0);
- if((frame/18)%2==0)textoContornoM("APERTE A PARA COMECAR",480,468,40,
-  COR(250,204,21),COR(90,40,0));
- textoM("SELECT pontuacoes - parado entra a demonstracao",480,494,15,
-  COR(170,155,205),0);
- textoM("versao 0.9.0",480,520,17,COR(150,130,185),0);}
+ C2D_SceneBegin(topTarget);pracaNoiteM(360);chamasM(0.7f);
+ logoM(196,392);
+ textoM("By DarknessMetal7",480,414,21,COR(216,180,254),0);
+ rectM(0,430,960,110,CORA(4,2,12,90));
+ for(int i=0;i<6;i++){float ax=118+i*145;
+  spriteT(i,0,frameIdleClip(i,i*11),ax,566,118,ax<480?1:-1,0,1,1,
+   COL_WHITE,0,0);}
+ if((frame/26)%2==0){
+  triM(252,438,730,438,708,486,CORA(76,18,120,225));
+  triM(252,438,708,486,230,486,CORA(76,18,120,225));
+  linhaM(252,438,730,438,COR(250,204,21));
+  linhaM(230,486,708,486,COR(250,204,21));
+  textoContornoM("APERTE START",480,474,38,COR(250,204,21),COR(90,40,0));}
+ textoM("SELECT pontuacoes - parado entra a demonstracao",480,520,16,
+  COR(190,175,220),0);
+ textoM("versao 0.11.0",480,494,15,COR(170,155,205),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(74,150);
  textoM("By DarknessMetal7",480,160,17,COR(216,180,254),0);
- const char*itens[8]={"ARCADE","3 CONTRA 3","VERSUS","2 JOGADORES",
-  "TREINO","PONTUACOES","OPCOES","CREDITOS"};
- const char*desc[8]={"venca todos + chefao","times estilo KOF",
-  "escolha o oponente","contra um amigo","aprenda os golpes",
-  "recordes","tempo, som e cenario",
-  "quem fez o jogo"};
- for(int i=0;i<8;i++){float y=166+i*40;int sel=i==menuSel;
+ /* 0.11.0: sem 3 CONTRA 3 / 2 JOGADORES redundantes; o
+  * formato mora dentro do ARCADE e do VS */
+ const char*itens[6]={"ARCADE","VS","TREINO",
+  "PONTUACOES","OPCOES","CREDITOS"};
+ const char*desc[6]={"solo, dupla, team",
+  "CPU ou jogador","aprenda golpes",
+  "recordes","tempo, som, cenario","quem fez"};
+ for(int i=0;i<6;i++){float y=178+i*48;int sel=i==menuSel;
   /* placa inclinada arcade, selecionada acesa */
-  triM(262,y,722,y,700,y+33,sel?CORA(88,36,150,235):CORA(18,10,38,215));
-  triM(722,y,700,y+33,240,y+33,sel?CORA(88,36,150,235):CORA(18,10,38,215));
+  triM(262,y,722,y,700,y+38,sel?CORA(88,36,150,235):CORA(18,10,38,215));
+  triM(722,y,700,y+38,240,y+38,sel?CORA(88,36,150,235):CORA(18,10,38,215));
   triM(262,y,722,y,700,y+5,CORA(255,255,255,sel?70:28));
   linhaM(262,y,722,y,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(240,y+33,700,y+33,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(262,y,240,y+33,sel?COR(250,204,21):COR(120,84,190));
-  linhaM(722,y,700,y+33,sel?COR(250,204,21):COR(120,84,190));
-  if(sel)textoM(">",292,y+27,26,COR(250,204,21),0);
-  textoM(itens[i],322,y+27,26,sel?COR(255,255,255):COR(220,210,245),-1);
-  textoM(desc[i],688,y+25,16,sel?COR(240,220,255):COR(170,155,205),1);}
+  linhaM(240,y+38,700,y+38,sel?COR(250,204,21):COR(120,84,190));
+  linhaM(262,y,240,y+38,sel?COR(250,204,21):COR(120,84,190));
+  linhaM(722,y,700,y+38,sel?COR(250,204,21):COR(120,84,190));
+  if(sel){int pulso=120+(int)(80*sinf(frame/9.0f));
+   rectM(262,y-3,460,3,CORA(250,204,21,pulso));
+   textoM(">",292+((frame/10)%2)*4,y+31,28,COR(250,204,21),0);}
+  textoM(itens[i],322,y+31,28,sel?COR(255,255,255):COR(220,210,245),-1);
+  textoM(desc[i],688,y+29,16,sel?COR(240,220,255):COR(170,155,205),1);}
  textoM("D-pad escolhe - A confirma - B sai",480,496,16,COR(190,170,225),0);
- textoM("versao 0.9.0",480,520,16,COR(150,130,185),0);}
+ textoM("versao 0.11.0",480,520,16,COR(150,130,185),0);}
+/* placa inclinada grande das telas de formato/VS */
+static void placaFormato(float y,const char*nome,const char*desc,int sel){
+ triM(212,y,772,y,744,y+64,sel?CORA(88,36,150,240):CORA(18,10,38,218));
+ triM(772,y,744,y+64,184,y+64,sel?CORA(88,36,150,240):CORA(18,10,38,218));
+ triM(212,y,772,y,744,y+6,CORA(255,255,255,sel?70:28));
+ linhaM(212,y,772,y,sel?COR(250,204,21):COR(120,84,190));
+ linhaM(184,y+64,744,y+64,sel?COR(250,204,21):COR(120,84,190));
+ linhaM(212,y,184,y+64,sel?COR(250,204,21):COR(120,84,190));
+ linhaM(772,y,744,y+64,sel?COR(250,204,21):COR(120,84,190));
+ if(sel){int pulso=120+(int)(80*sinf(frame/9.0f));
+  rectM(212,y-3,560,3,CORA(250,204,21,pulso));
+  textoM(">",238+((frame/10)%2)*4,y+44,30,COR(250,204,21),0);}
+ textoM(nome,272,y+44,32,sel?COR(255,255,255):COR(220,210,245),-1);
+ textoM(desc,724,y+42,17,sel?COR(240,220,255):COR(170,155,205),1);}
+/* 0.11.0 ARCADE/VS: etapa 0 escolhe 1 VS 1 / 2 VS 2 /
+ * 3 VS 3; no VS, etapa 1 e VS CPU e o D-pad esquerda/
+ * direita muda pra VS JOGADOR (A confirma, B volta). */
+static void desenharFormatoTopo(void){
+ C2D_SceneBegin(topTarget);gradeM();chamasM(0.72f);logoM(66,132);
+ textoM("By DarknessMetal7",480,140,16,COR(216,180,254),0);
+ char buf[96];
+ if(formatoEtapa==0){
+  textoContornoM(formatoArcade?"ARCADE":"VS",480,196,44,
+   COR(250,204,21),COR(90,40,0));
+  const char*nomes[3]={"1 VS 1  SOLO","2 VS 2  DUPLA","3 VS 3  TEAM"};
+  const char*descA[3]={"escada + chefao","time de 2 + chefao",
+   "time de 3 + chefao"};
+  const char*descV[3]={"um contra um","dupla contra dupla",
+   "time contra time"};
+  for(int i=0;i<3;i++)
+   placaFormato(216+i*80,nomes[i],
+    formatoArcade?descA[i]:descV[i],i==formatoSel);
+  textoM(formatoArcade?
+   "Vencedor fica com a vida +15% entre lutas":
+   "Eliminacao: vencedor fica, proximo entra",
+   480,478,17,COR(200,180,230),0);
+  textoM("D-pad escolhe - A confirma - B volta",480,506,16,
+   COR(190,170,225),0);}
+ else{ /* VS: contra quem */
+  snprintf(buf,sizeof(buf),"%d VS %d",formatoSel+1,formatoSel+1);
+  textoContornoM(buf,480,196,44,COR(250,204,21),COR(90,40,0));
+  placaFormato(232,vsContraJogador?"<  VS JOGADOR  >":"<  VS CPU  >",
+   "",1); /* descricao vai embaixo, sem encostar no nome */
+  textoM(vsContraJogador?
+   "Wireless local sem internet ou Wi-Fi com internet":
+   formatoSel==0?"Escolha voce e o oponente da CPU":
+   "Escolha seu time; X sorteia outro time da CPU",
+   480,348,19,COR(255,255,255),0);
+  if(vsContraJogador)
+   textoM("Bluetooth/Wi-Fi Direct: so no celular",480,382,16,
+    COR(170,155,205),0);
+  caixaM(330,408,300,56,COR(109,40,217),COR(250,204,21));
+  textoM("CONFIRMAR (A)",480,444,26,COR(255,255,255),0);
+  textoM("Esquerda/direita muda - B volta",480,502,16,
+   COR(190,170,225),0);}
+ textoM("versao 0.11.0",480,530,14,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);
  for(int yy=0;yy<540;yy+=6){float t=yy/540.0f;
@@ -2208,11 +2419,12 @@ static void desenharSelecaoTopo(void){
   elipseM(hx-12,66,24,24,CORA(205,242,255,170));}
  rectM(0,452,960,88,CORA(10,5,26,130));
  rectM(0,452,960,3,CORA(168,85,247,200));
- int cpu=modo==MODO_3VS3?timeCpu[0]:
+ int cpu=modo==MODO_PVP?selRemoto:
+  ehTime()?timeCpu[0]:
   modo==MODO_ARCADE?(arcadeIdx<arcadeTotal?arcadeOrdem[arcadeIdx]:selCpu):
-  modo==MODO_PVP?selRemoto:selCpu;
- int skinCpuDraw=modo==MODO_3VS3?skinTimeCpu[0]:
-  modo==MODO_PVP?skinRemoto:skinCpu;
+  selCpu;
+ int skinCpuDraw=modo==MODO_PVP?skinRemoto:
+  ehTime()?skinTimeCpu[0]:skinCpu;
  elipseM(16,80,244,430,CORA(168,85,247,52));
  elipseM(700,80,244,430,CORA(239,68,68,44));
  elipseM(48,482,180,20,CORA(0,0,0,175));
@@ -2236,11 +2448,15 @@ static void desenharSelecaoTopo(void){
  C2D_DrawEllipseSolid(SX(456),SY(56),0.5f,SX(24),SY(20),CORA(165,220,255,0));
  linhaM(456,66,480,56,COR(165,220,255));linhaM(480,56,504,66,COR(165,220,255));
  linhaM(456,66,480,76,COR(165,220,255));linhaM(480,76,504,66,COR(165,220,255));
- textoM(modo==MODO_ARCADE?"ARCADE":modo==MODO_3VS3?"3 CONTRA 3":
-        modo==MODO_VERSUS?"MODO VERSUS":
-        modo==MODO_PVP?(pvpOnline?"2 JOGADORES ONLINE":"2 JOGADORES LOCAL"):
-        "MODO TREINO",480,102,15,COR(216,180,254),0);
  char buf[96];
+ if(modo==MODO_TREINO)snprintf(buf,sizeof(buf),"MODO TREINO");
+ else if(modo==MODO_ARCADE)
+  snprintf(buf,sizeof(buf),"ARCADE %s %s",formatoNome(),formatoApelido());
+ else if(modo==MODO_VERSUS)
+  snprintf(buf,sizeof(buf),"VS CPU %s",formatoNome());
+ else snprintf(buf,sizeof(buf),"VS JOGADOR %s %s",
+  pvpOnline?"ONLINE":"LOCAL",formatoNome());
+ textoM(buf,480,102,15,COR(216,180,254),0);
  textoM("COSTUME",14,24,15,COR(250,204,21),-1);
  textoM(FICHAS[selJogador].skins[skinJogador],14,72,15,COR(216,180,254),-1);
  rectM(14,30,236,22,COR(250,204,21));
@@ -2287,11 +2503,16 @@ static void desenharSelecaoTopo(void){
      rectM(x+18,y0,20,16,COR(220,38,38));
      snprintf(buf,sizeof(buf),"%dP",modo==MODO_PVP?(pvpHost?2:1):2);
      textoM(buf,x+28,y0+13,11,COR(255,255,255),0);}
-    if(modo==MODO_3VS3)for(int k=0;k<selTimeEtapa;k++)
+    if(ehTime())for(int k=0;k<selTimeEtapa;k++)
      if(timeJog[k]==idx){rectM(x,y0,38,64,CORA(0,0,0,95));
       rectM(x,y0+48,16,16,COR(250,204,21));
       snprintf(buf,sizeof(buf),"%d",k+1);
-      textoM(buf,x+8,y0+61,12,COR(30,16,8),0);}}
+      textoM(buf,x+8,y0+61,12,COR(30,16,8),0);}
+    if(ehTime()){int nOpo=modo==MODO_PVP?selRemotoEtapa:tamTime;
+     for(int k=0;k<nOpo;k++)if(timeCpu[k]==idx){
+      rectM(x+22,y0+48,16,16,COR(220,38,38));
+      snprintf(buf,sizeof(buf),"%d",k+1);
+      textoM(buf,x+30,y0+61,12,COR(255,255,255),0);}}}
    else{rectM(x,y0,38,64,CORA(10,8,30,205));
     caixaM(x,y0,38,64,CORA(0,0,0,0),CORA(180,190,255,140));
     caixaM(x+4,y0+4,30,56,CORA(0,0,0,0),CORA(139,92,246,90));
@@ -2308,27 +2529,48 @@ static void desenharSelecaoTopo(void){
    triM(cx-larg,344,cx+trem*0.4f,344-h,cx+larg,344,coresChama[camada]);}}
  textoContornoM("?",480,299,72,COR(0,0,0),COR(220,38,38));
  textoM(roleta>0?"ROLETA...":"ALEATORIO",480,338,12,COR(255,255,255),0);
- if(modo==MODO_3VS3){
+ if(ehTime()){
   caixaM(245,348,116,64,CORA(12,6,28,235),COR(250,204,21));
   textoM("SEU TIME",303,364,12,COR(250,204,21),0);
-  for(int k=0;k<3;k++){
+  for(int k=0;k<tamTime;k++){
+   if(k==selTimeEtapa)rectM(248,366+k*14,110,14,
+    CORA(250,204,21,52));
    if(k<selTimeEtapa)snprintf(buf,sizeof(buf),"%d %s",k+1,
     FICHAS[timeJog[k]].nome);
    else snprintf(buf,sizeof(buf),"%d ?",k+1);
    textoM(buf,303,380+k*14,12,k==selTimeEtapa?
     COR(255,255,255):COR(200,180,230),0);}
   caixaM(599,348,116,64,CORA(12,6,28,235),COR(248,113,113));
-  textoM("TIME CPU",657,364,12,COR(248,113,113),0);
-  for(int k=0;k<3;k++){snprintf(buf,sizeof(buf),"%d %s",k+1,
+  textoM(modo==MODO_PVP?"TIME AMIGO":"TIME CPU",657,364,12,
+   COR(248,113,113),0);
+  int nOpo=modo==MODO_PVP?selRemotoEtapa:tamTime;
+  for(int k=0;k<tamTime;k++){
+   if(k<nOpo)snprintf(buf,sizeof(buf),"%d %s",k+1,
     FICHAS[timeCpu[k]].nome);
+   else snprintf(buf,sizeof(buf),"%d ?",k+1);
    textoM(buf,657,380+k*14,12,COR(200,180,230),0);}
-  textoM("X OUTRO TIME",657,424,11,COR(216,180,254),0);}
+  if(modo==MODO_VERSUS)textoM("X OUTRO TIME",657,424,11,
+   COR(216,180,254),0);
+  else if(modo==MODO_ARCADE){
+   snprintf(buf,sizeof(buf),"ETAPA 1/%d + CHEFAO",arcadeTotal+1);
+   textoM(buf,657,424,11,COR(216,180,254),0);}}
  else if(modo!=MODO_ARCADE&&modo!=MODO_PVP){caixaM(281,348,72,64,CORA(12,6,28,235),COR(139,92,246));
   textoM("OPONENTE",317,368,12,COR(248,113,113),0);
   textoM(FICHAS[cpu].nome,317,388,14,COR(255,255,255),0);
   textoM("X TROCAR",317,405,11,COR(216,180,254),0);}
  textoContornoM("VS",480,442,36,COR(250,204,21),COR(109,40,217));
  if(roleta>0)textoM("ROLETA GIRANDO...",480,460,15,COR(200,180,230),0);
+ else if(ehTime()&&modo==MODO_PVP)
+  textoM(prontoLocal&&prontoRemoto?"Os dois prontos!":
+         prontoLocal?"Esperando o amigo ficar PRONTO...":
+         prontoRemoto?"Amigo PRONTO! Complete seu time":
+         "Monte seu time em ordem - B desfaz",480,460,15,
+         COR(200,180,230),0);
+ else if(ehTime()){
+  snprintf(buf,sizeof(buf),
+   "Lutador %d/%d - L/R skin - B desfaz",
+   selTimeEtapa<tamTime?selTimeEtapa+1:tamTime,tamTime);
+  textoM(buf,480,460,15,COR(200,180,230),0);}
  else if(modo==MODO_ARCADE){
   if(arcadeTotal>=6) /* de Assombrado: 6 estilos + espelho */
    snprintf(buf,sizeof(buf),
@@ -2342,10 +2584,6 @@ static void desenharSelecaoTopo(void){
    FICHAS[arcadeOrdem[2]].nome,FICHAS[arcadeOrdem[3]].nome,
    FICHAS[arcadeOrdem[4]].nome);
   textoM(buf,480,460,11,COR(200,180,230),0);}
- else if(modo==MODO_3VS3){
-  snprintf(buf,sizeof(buf),
-   "Escolha o lutador %d/3 - L/R skin - B desfaz",selTimeEtapa+1);
-  textoM(buf,480,460,15,COR(200,180,230),0);}
  else if(modo==MODO_PVP)
   textoM(prontoLocal&&prontoRemoto?"Os dois prontos!":
          prontoLocal?"Esperando o amigo ficar PRONTO...":
@@ -2360,13 +2598,22 @@ static void desenharSelecaoTopo(void){
   textoM("PRONTO",822,392,24,COR(74,222,128),0);
  caixaM(350,468,260,52,modo==MODO_PVP&&prontoLocal?
         COR(22,101,52):COR(109,40,217),COR(250,204,21));
- if(modo==MODO_3VS3){snprintf(buf,sizeof(buf),
-   selTimeEtapa<2?"CONFIRMAR %d/3 (A)":"LUTAR! >",selTimeEtapa+1);
+ if(ehTime()&&modo==MODO_PVP){
+  if(selTimeEtapa<tamTime)snprintf(buf,sizeof(buf),
+   "CONFIRMAR %d/%d (A)",selTimeEtapa+1,tamTime);
+  else snprintf(buf,sizeof(buf),"%s",
+   prontoLocal&&prontoRemoto?"COMECANDO...":
+   prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)");
+  textoM(buf,480,503,selTimeEtapa<tamTime?24:22,
+   COR(255,255,255),0);}
+ else if(ehTime()){snprintf(buf,sizeof(buf),
+   selTimeEtapa<tamTime-1?"CONFIRMAR %d/%d (A)":"LUTAR! >",
+   selTimeEtapa+1,tamTime);
   textoM(buf,480,503,26,COR(255,255,255),0);}
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?22:26,COR(255,255,255),0);
- textoM("versao 0.9.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.11.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -2431,32 +2678,13 @@ static void desenharCenarioM(int idx,float shakeX){
    triM(bx-16,0,bx+varre+90,452,bx+varre-90,452,
         CORA(255,220,160,alfa*2/3));
    circuloM(bx,10,11,CORA(255,235,190,hitstop>0?230:150));}
-  /* arquibancada de fundo (parallax lento, atras do palco) */
-  for(int fila=0;fila<2;fila++)
-   for(int i=0;i<22;i++){float px=30+i*43+par*2.4f*(fila?0.5f:0.3f)
-     +(fila?20:0);
-    float pulo=fabsf(sinf(frame/(15.0f-fila*3)+i*1.31f+fila))*
-     (4+fila*2)*excit;
-    float py=352+fila*24-pulo; /* balcao atras */
-    circuloM(px,py,fila?10:8,CORA(16,10,30,fila?150:110));
-    rectM(px-(fila?11:9),py+7,(fila?22:18),16,
-          CORA(16,10,30,fila?150:110));
-    if(i%4==fila)linhaM(px+8,py+8,px+16,py-14-pulo,
-     CORA(16,10,30,fila?150:110));}
-  for(int i=0;i<30;i++){float sd=i*137.5f;
-   float y=452-fmodf(frame*(0.35f+(i%5)*0.12f)+sd,430);
-   float x=fmodf(sd*7.3f,960)+sinf(frame/22.0f+i)*16;
-   circuloM(x,y,1.8f+(i%3),i%4==0?CORA(250,204,21,150):
-            CORA(249,115,22,130));}
-  /* plateia da frente (parallax rapido, silhueta no rodape) */
-  for(int i=0;i<16;i++){float px=210+i*36+par*7.0f;
-   float pulo=fabsf(sinf(frame/13.0f+i*1.35f))*7*excit;
-   circuloM(px,532-pulo,13,CORA(6,3,12,195));
-   rectM(px-14,540-pulo,28,8,CORA(6,3,12,195));
-   if(i%3==0)linhaM(px+10,536-pulo,px+20,508-pulo*1.6f,
-    CORA(6,3,12,195));
-   if(i%5==2)linhaM(px-10,536-pulo,px-20,512-pulo*1.4f,
-    CORA(6,3,12,195));}}
+  /* plateia no MESMO estilo dos lutadores (0.10.0): sprites
+   * do jogo menores/escuros atras, pulando no ritmo */
+  for(int i=0;i<13;i++){float px=58+i*72+par*7.0f;
+   float pulo=fabsf(sinf(frame/(17.0f-(i%4)*2)+i*1.37f))*9*excit;
+   spriteT(i%6,1+(i%5),i%5==1?FR_TAUNT:frameIdleClip(i%6,i*11),
+    px,574-pulo,118,px<480?1:-1,0,1,1,COR(24,18,44),0.55f,0);}
+  rectM(0,392,960,148,CORA(6,4,16,105));}
  else if(idx==2){ /* Corredor do Terror: flicker+poeira+nevoa */
   int fl=(frame%97<3||frame%61<2)?70:0;
   if(fl)rectM(0,0,960,540,CORA(0,0,0,fl));
@@ -2611,29 +2839,39 @@ static void desenharHitboxes(void){
  caixaM(255,476,450,28,CORA(10,5,24,200),COR(139,92,246));
  textoM("verde corpo - amarelo empurrao - vermelho ataque",
         480,496,16,COR(255,255,255),0);}
-/* 0.3.15 HUD 3 contra 3: os dois times em mini retratos sob os
- * nomes; atual com borda dourada, quem ja caiu escuro e riscado */
+/* HUD de time (2 VS 2 / 3 VS 3): os dois times em mini
+ * retratos sob os nomes; atual com borda dourada/vermelha,
+ * quem ja caiu escuro e riscado */
 static void desenharTimesHud(void){
- if(modo!=MODO_3VS3)return;
- textoM("3 CONTRA 3",480,96,17,COR(250,204,21),0);
+ if(!ehTime())return;
+ char buf[64];
+ if(modo==MODO_ARCADE)snprintf(buf,sizeof(buf),
+  "ARCADE %s - ETAPA %d/%d",formatoNome(),
+  arcadeIdx+1,arcadeTotal+1);
+ else snprintf(buf,sizeof(buf),"%s %s",
+  modo==MODO_PVP?"VS JOGADOR":"VS CPU",formatoNome());
+ textoM(buf,480,96,17,COR(250,204,21),0);
+ float largChip=(324.0f-(tamTime-1)*4)/tamTime;
  for(int lado=0;lado<2;lado++){
   const int*time=lado==0?timeJog:timeCpu;
   const int*skins=lado==0?skinTimeJog:skinTimeCpu;
   int idxAtual=lado==0?timeIdxJog:timeIdxCpu;
-  for(int k=0;k<3;k++){
-   float x=lado==0?28+k*108:608+k*108;
-   caixaM(x,130,104,42,CORA(12,6,28,205),
+  for(int k=0;k<tamTime;k++){
+   float x=(lado==0?28:608)+k*(largChip+4);
+   caixaM(x,130,largChip,42,CORA(12,6,28,205),
     k==idxAtual?(lado==0?COR(250,204,21):COR(248,113,113)):
     COR(90,70,130));
+   if(k==idxAtual){int pulso=90+(int)(70*sinf(frame/8.0f));
+    caixaM(x-2,128,largChip+4,46,CORA(0,0,0,0),
+     corAlpha(lado==0?COR(250,204,21):COR(248,113,113),pulso));}
    if(time[k]==IDX_ASSOMBRADO)retratoSombraM(x+3,133,34,36,skins[k]);
    else retratoM(time[k],skins[k],x+3,133,34,36,lado);
    textoM(FICHAS[time[k]].nome,x+40,156,
     strlen(FICHAS[time[k]].nome)>8?11:13,
     k<idxAtual?COR(170,160,180):COR(255,255,255),-1);
-   if(k<idxAtual){rectM(x,130,104,42,CORA(0,0,0,150));
-    linhaM(x+39,151,x+101,151,COR(235,60,60));
+   if(k<idxAtual){rectM(x,130,largChip,42,CORA(0,0,0,150));
+    linhaM(x+39,151,x+largChip-3,151,COR(235,60,60));
     textoM("X",x+20,160,26,COR(235,60,60),0);}}}}
-
 /* 0.6.0 TELA VS cheia (960x540 virtual = 400x240 sem faixa):
  * os dois frente a frente, cenario e pontos do Arcade. */
 static void desenharVsTopo(void){
@@ -2659,16 +2897,29 @@ static void desenharVsTopo(void){
    textoM(nomeVs,cx,486,strlen(nomeVs)>18?23:27,
     COR(255,255,255),0);}
   textoM(l->assombrado?"O CHEFAO":FICHAS[l->quem].titulo,
-   cx,506,16,COR(216,180,254),0);}
+   cx,506,16,COR(216,180,254),0);
+  if(ehTime()){const int*time=i==0?timeJog:timeCpu;
+   if(tamTime==2)snprintf(buf,sizeof(buf),"%s + %s",
+    FICHAS[time[0]].nome,FICHAS[time[1]].nome);
+   else snprintf(buf,sizeof(buf),"%s + %s + %s",
+    FICHAS[time[0]].nome,FICHAS[time[1]].nome,
+    FICHAS[time[2]].nome);
+   rectM(cx-190,420,380,26,CORA(5,3,16,190));
+   textoM(buf,cx,438,16,i==0?COR(250,204,21):COR(248,113,113),0);}}
  textoContornoM("VS",480,292,110,COR(250,204,21),COR(90,40,0));
- if(chefaoAtivo)textoM("CHEFAO FINAL",480,84,40,COR(235,60,60),0);
+ if(arcadeEtapaFinal()&&ehTime())
+  textoM("ETAPA FINAL - CHEFAO NO FIM",480,84,34,COR(235,60,60),0);
+ else if(chefaoAtivo)textoM("CHEFAO FINAL",480,84,40,COR(235,60,60),0);
  else if(modo==MODO_ARCADE){snprintf(buf,sizeof(buf),
-   "ARCADE - LUTA %d/%d",arcadeIdx+1,arcadeTotal+1);
+   "ARCADE %s - ETAPA %d/%d",formatoNome(),
+   arcadeIdx+1,arcadeTotal+1);
   textoM(buf,480,70,30,COR(250,204,21),0);}
- else if(modo==MODO_3VS3)textoM("3 CONTRA 3",480,70,34,
-  COR(250,204,21),0);
+ else if(ehTime()){snprintf(buf,sizeof(buf),"VS CPU %s",
+   formatoNome());
+  textoM(buf,480,70,34,COR(250,204,21),0);}
  else textoM(attractAtivo?"DEMONSTRACAO":
-  modo==MODO_TREINO?"TREINO":"VERSUS",480,70,34,COR(250,204,21),0);
+  modo==MODO_TREINO?"TREINO":"VS CPU 1 VS 1",480,70,34,
+  COR(250,204,21),0);
  textoM(cenarioAtual==1?"USINA DO METAL":cenarioAtual==2?
   "CORREDOR DO TERROR":"PRATICA",480,104,20,COR(216,180,254),0);
  if(modo==MODO_ARCADE&&!attractAtivo){
@@ -3033,18 +3284,19 @@ static void desenharLutaTopo(void){
  textoM(lut[1].assombrado?"ASSOMBRADO":FICHAS[lut[1].quem].nome,
         864,98,27,COR(255,255,255),1);
  if(chefaoAtivo)textoM("CHEFAO FINAL",96,122,17,COR(255,110,110),-1);
- else if(modo==MODO_ARCADE){snprintf(buf,sizeof(buf),"ARCADE %d/%d",
+ else if(modo==MODO_ARCADE&&!ehTime()){
+  snprintf(buf,sizeof(buf),"ARCADE %d/%d",
    arcadeIdx+1,arcadeTotal+1);
   textoM(buf,96,122,17,COR(250,204,21),-1);}
  if(modo==MODO_ARCADE&&!attractAtivo){ /* 0.6.0 pontos no HUD */
   snprintf(buf,sizeof(buf),"PONTOS %06d",pontosArcade);
   textoM(buf,864,122,17,COR(250,204,21),1);}
  if(comboHits>=2&&comboTimer>0){snprintf(buf,sizeof(buf),"%d HITS!",comboHits);
-  float cyCombo=modo==MODO_3VS3?202:158; /* nao cobre os times */
+  float cyCombo=ehTime()?202:158; /* nao cobre os times */
   if(comboDono==0)textoContornoM(buf,150,cyCombo,36,COR(250,204,21),
    COR(90,40,0));
   else textoContornoM(buf,810,cyCombo,36,COR(250,204,21),COR(90,40,0));}
- if(modo!=MODO_3VS3){ /* subtitulo dele (0.6.0: desce no Arcade
+ if(!ehTime()){ /* subtitulo dele (0.6.0: desce no Arcade
    p/ nao cobrir ARCADE x/y nem PONTOS) */
   float sySub=122;
   if(lut[0].assombrado)
@@ -3052,7 +3304,7 @@ static void desenharLutaTopo(void){
   if(lut[1].assombrado)
    textoM("O CHEFAO",864,sySub,16,COR(255,110,110),1);}
  desenharTimesHud();
- if(modo!=MODO_3VS3)for(int i=0;i<2;i++){
+ if(!ehTime())for(int i=0;i<2;i++){
   float cx1=398+i*28,cx2=562-i*28;
   triM(cx1,76,cx1+11,88,cx1,100,
    i<lut[0].vitorias?COR(250,204,21):CORA(20,16,36,90));
@@ -3080,44 +3332,58 @@ static void desenharLutaTopo(void){
   if(faseTimer>30){
    if(chefaoAtivo){textoM("CHEFAO FINAL",480,222,54,COR(235,60,60),0);
     textoM("ASSOMBRADO",480,282,64,COR(255,255,255),0);}
-   else{snprintf(buf,sizeof(buf),modo==MODO_3VS3?"LUTA %d":"ROUND %d",
+   else{snprintf(buf,sizeof(buf),ehTime()?"LUTA %d":"ROUND %d",
      roundAtual);
-    textoM(buf,480,250,84,COR(250,204,21),0);}}
+    textoM(buf,480,250,84,COR(250,204,21),0);
+    if(ehTime()){snprintf(buf,sizeof(buf),"%s  x  %s",
+      lut[0].assombrado?"ASSOMBRADO":FICHAS[lut[0].quem].nome,
+      lut[1].assombrado?"ASSOMBRADO":FICHAS[lut[1].quem].nome);
+     textoM(buf,480,292,24,COR(255,255,255),0);}}}
   else textoContornoM("LUTEM!",480,250,84,COR(250,204,21),COR(90,40,0));}
  else if(fase==FASE_FIM_ROUND){
   textoContornoM(tempoRound==0?"TEMPO ESGOTADO":"K.O.!",480,250,54,
    COR(250,204,21),COR(90,40,0));
-  if(modo==MODO_3VS3)
+  if(ehTime())
    textoM(vencedorRound==2?"OS DOIS CAEM - PROXIMOS ENTRAM":
           "VENCEDOR FICA - PROXIMO ENTRA",480,292,22,
           COR(255,255,255),0);}
  else if(fase==FASE_FIM_LUTA){
-  int v=modo==MODO_3VS3?(vencedorTime==1?1:0):
+  int v=ehTime()?(vencedorTime==1?1:0):
         (lut[0].vitorias>=2?0:1);
-  int campeao=modo==MODO_ARCADE&&v==0&&arcadeIdx>=arcadeTotal;
+  int campeao=modo==MODO_ARCADE&&arcadeIdx>=arcadeTotal&&
+   (ehTime()?vencedorTime==0:lut[0].vitorias>=2);
+  int ladoLocal=modo==MODO_PVP?(pvpHost?0:1):0;
   rectM(0,0,960,540,CORA(0,0,0,165));
-  if(modo==MODO_3VS3&&vencedorTime==2){ /* empate: os 6 caidos */
+  if(ehTime()&&vencedorTime==2){ /* empate: todos caidos */
    textoM("EMPATE",480,84,44,COR(250,204,21),0);
    textoM("OS DOIS TIMES CAIRAM",480,118,28,COR(255,255,255),0);
-   for(int lado=0;lado<2;lado++)for(int k=0;k<3;k++){
+   for(int lado=0;lado<2;lado++)for(int k=0;k<tamTime;k++){
     int q=lado==0?timeJog[k]:timeCpu[k];
     int sk=lado==0?skinTimeJog[k]:skinTimeCpu[k];
-    float cx=210+lado*420+(k-1)*130;
+    float cx=(lado==0?240:720)+(k-(tamTime-1)/2.0f)*130;
     if(q==IDX_ASSOMBRADO)sombraChefaoM(cx,322,172,lado==0?1:-1,
      1.2f,0.5f,0,0,sk,150);
     else spriteT(q,sk,FR_CHAO,cx,322,172,lado==0?1:-1,0,
             1.0f,1.0f,COL_WHITE,0,0);
     textoM(FICHAS[q].nome,cx,348,16,COR(200,180,230),0);}}
-  else if(modo==MODO_3VS3){ /* time vencedor inteiro na tela */
+  else if(ehTime()){ /* time vencedor inteiro na tela */
    const int*time=v==0?timeJog:timeCpu;
    const int*skins=v==0?skinTimeJog:skinTimeCpu;
    int caidos=v==0?timeIdxJog:timeIdxCpu;
-   textoM(v==0?"SEU TIME VENCEU!":"TIME CPU VENCEU",480,84,44,
-          COR(250,204,21),0);
-   snprintf(buf,sizeof(buf),"%s + %s + %s",FICHAS[time[0]].nome,
-    FICHAS[time[1]].nome,FICHAS[time[2]].nome);
+   textoM(campeao?"CAMPEOES!":
+    v==ladoLocal?"SEU TIME VENCEU!":
+    modo==MODO_PVP?"TIME DO AMIGO VENCEU":"TIME CPU VENCEU",
+    480,84,44,COR(250,204,21),0);
+   if(tamTime==2)snprintf(buf,sizeof(buf),"%s + %s",
+    FICHAS[time[0]].nome,FICHAS[time[1]].nome);
+   else snprintf(buf,sizeof(buf),"%s + %s + %s",
+    FICHAS[time[0]].nome,FICHAS[time[1]].nome,
+    FICHAS[time[2]].nome);
    textoM(buf,480,118,30,COR(255,255,255),0);
-   for(int k=0;k<3;k++){float cx=240+k*240;
+   if(campeao)textoM("VOCE DERROTOU O ASSOMBRADO!",480,146,19,
+    COR(216,180,254),0);
+   for(int k=0;k<tamTime;k++){
+    float cx=480+(k-(tamTime-1)/2.0f)*240;
     if(k<caidos){
      if(time[k]==IDX_ASSOMBRADO)sombraChefaoM(cx,438,218,
       v==0?1:-1,1.2f,0.5f,0,0,skins[k],140);
@@ -3125,7 +3391,8 @@ static void desenharLutaTopo(void){
       v==0?1:-1,0,1.0f,1.0f,COR(0,0,0),0.55f,0);
      textoM(FICHAS[time[k]].nome,cx,464,19,COR(235,60,60),0);}
     else{
-     float py=438-(k==caidos?fabsf(sinf(frame/7.0f))*7.0f:0);
+     float py=438-fabsf(sinf(frame/7.0f+k*1.3f))*
+      (k==caidos?7.0f:3.5f);
      if(time[k]==IDX_ASSOMBRADO)sombraChefaoM(cx,py,218,
       v==0?1:-1,1,1,0,0,skins[k],255);
      else spriteM(time[k],skins[k],FR_VITORIA,cx,py,218,
@@ -3173,21 +3440,28 @@ static void desenharLutaTopo(void){
            COR(255,170,120),0);}
   if(modo==MODO_ARCADE){snprintf(buf,sizeof(buf),
     "PONTOS: %06d",pontosArcade);
-   textoM(buf,655,330,22,COR(250,204,21),0);}
-  float bx=modo==MODO_3VS3?280:430,by=modo==MODO_3VS3?478:356;
-  caixaM(bx,by,modo==MODO_3VS3?400:450,modo==MODO_3VS3?50:64,
+   if(ehTime())textoM(buf,480,campeao?174:150,22,
+    COR(250,204,21),0);
+   else textoM(buf,655,330,22,COR(250,204,21),0);}
+  float bx=ehTime()?280:430,by=ehTime()?478:356;
+  caixaM(bx,by,ehTime()?400:450,ehTime()?50:64,
    COR(109,40,217),COR(250,204,21));
+  int venceuArcadeDraw=modo==MODO_ARCADE&&
+   (ehTime()?vencedorTime==0:lut[0].vitorias>=2);
   textoM(modo==MODO_PVP?(revancheLocal&&revancheRemoto?"COMECANDO...":
          revancheLocal?"AGUARDANDO AMIGO...":"REVANCHE (A)"):
-         modo==MODO_ARCADE&&v==0&&arcadeIdx<arcadeTotal?
-         (arcadeIdx==arcadeTotal-1?"CHEFAO FINAL >":
-          "PROXIMO OPONENTE >"):
-         "REVANCHE (A)",bx+(modo==MODO_3VS3?200:225),
-         by+(modo==MODO_3VS3?36:42),
+         campeao?"VER O FINAL (A)":
+         venceuArcadeDraw&&arcadeIdx<arcadeTotal?
+         (arcadeIdx==arcadeTotal-1?
+          (ehTime()?"ETAPA FINAL >":"CHEFAO FINAL >"):
+          (ehTime()?"PROXIMA ETAPA >":"PROXIMO OPONENTE >")):
+         modo==MODO_ARCADE?"TENTAR DE NOVO (A)":"REVANCHE (A)",
+         bx+(ehTime()?200:225),by+(ehTime()?36:42),
          modo==MODO_PVP&&revancheLocal?26:32,COR(255,255,255),0);
   if(modo==MODO_PVP&&revancheRemoto&&!revancheLocal)
-   textoM("O amigo quer revanche!",655,330,20,COR(74,222,128),0);
-  if(modo==MODO_3VS3){caixaM(716,478,212,50,
+   textoM("O amigo quer revanche!",ehTime()?480:655,
+    ehTime()?150:330,20,COR(74,222,128),0);
+  if(ehTime()){caixaM(716,478,212,50,
     CORA(20,10,38,220),COR(139,92,246));
    textoM("MENU (B)",822,513,28,COR(255,255,255),0);}
   else{caixaM(500,432,310,54,CORA(20,10,38,220),COR(139,92,246));
@@ -3246,46 +3520,61 @@ static void desenharCreditosTopo(void){
  caixaM(380,486,200,44,CORA(20,10,38,200),COR(139,92,246));
  textoM("VOLTAR (B)",480,516,24,COR(255,255,255),0);}
 
-/* INTRO animada igual Mobile: os 6 amigos entram um a um
- * dos dois lados, Assombrado espreita (so os olhos), frases
- * de trailer e o logo cai no meio com chamas. A pula. */
+/* INTRO (0.10.0, cena do Guigo, igual Mobile): noite numa
+ * praca com show de metal; Alex da um soco no Mushi, os
+ * outros olham preocupados, camera sobe ate o ceu ao luar
+ * com o nome do jogo e APERTE START. Botao pula. */
 static void desenharIntroTopo(void){
- C2D_SceneBegin(topTarget);gradeM();chamasM(0.8f);
+ C2D_SceneBegin(topTarget);
  float t=introTimer/60.0f;
- /* olhos do Assombrado no escuro atras */
- float alfaOlhos=(t-2.6f)/1.2f;if(alfaOlhos>1)alfaOlhos=1;
- if(alfaOlhos>0){float some=1-(t-5.4f)*0.55f;
-  if(some<0.45f)some=0.45f;alfaOlhos*=some;
-  elipseM(408,26,144,170,CORA(8,4,16,(int)(alfaOlhos*190)));
-  circuloM(452,96,16,CORA(255,60,60,(int)(alfaOlhos*90)));
-  circuloM(508,96,16,CORA(255,60,60,(int)(alfaOlhos*90)));
-  circuloM(452,96,7,CORA(255,60,60,(int)(alfaOlhos*255)));
-  circuloM(508,96,7,CORA(255,60,60,(int)(alfaOlhos*255)));}
- static const float posicoes[6]={105,252,398,562,708,855};
- for(int i=0;i<6;i++){float alvo=posicoes[i];
-  int daEsq=alvo<480;float inicio=daEsq?-95:1055;
-  float prog=(t-0.25f-i*0.38f)/1.55f;
-  if(prog<=0)continue;if(prog>1)prog=1;
-  float suave=1-(1-prog)*(1-prog)*(1-prog);
-  float x=inicio+(alvo-inicio)*suave;
-  elipseM(x-58,462,116,16,CORA(0,0,0,130));
-  int pose=prog<1?FR_ANDAR+(frame/7)%4:
-   (t>5.2f&&i%2==0)?FR_TAUNT:frameIdleClip(i,i*11);
-  spriteT(i,0,pose,x,472,224,daEsq?1:-1,0,1,1,COL_WHITE,0,0);
-  if(prog>=1&&t<6.5f){textoM(FICHAS[i].nome,alvo,498,18,
-    COR(255,255,255),0); /* 0.7.0: faltava o align (nao compilava) */
-   textoM(FICHAS[i].apelido,alvo,518,13,COR(216,180,254),0);}}
- if(t<2.3f)textoContornoM("SEIS AMIGOS.",480,84,44,
-  COR(255,255,255),COR(60,30,90));
- else if(t<4.3f)textoContornoM("UMA ARENA.",480,84,44,
-  COR(255,255,255),COR(60,30,90));
- float progLogo=(t-4.3f)/0.85f;
- if(progLogo>0){if(progLogo>1)progLogo=1;
-  float suave=1-(1-progLogo)*(1-progLogo)*(1-progLogo);
-  logoM(138-(1-suave)*90,252*(0.55f+0.45f*suave));}
- if(t>6.1f&&(frame/26)%2==0)
-  textoM("APERTE A PARA COMECAR",480,516,30,COR(250,204,21),0);
- textoM("A pula a abertura",480,24,14,CORA(200,180,230,170),0);}
+ float u=(t-3.9f)/3.2f;if(u<0)u=0;if(u>1)u=1;
+ float camY=(1-(1-u)*(1-u)*(1-u))*360;
+ pracaNoiteM(camY);
+ float chao=468+camY;
+ if(camY<330){
+  static const int amigos[4]={0,1,2,3};
+  static const float ax4[4]={118,232,730,848};
+  static const char*falas[4]={"Alex, calma!","Eita!",
+   "Carregando...","Qua?!"};
+  for(int k=0;k<4;k++){float ax=ax4[k];
+   elipseM(ax-52,chao-5,104,14,CORA(0,0,0,130));
+   spriteT(amigos[k],0,t>2.55f?FR_BLOCK:frameIdleClip(amigos[k],k*11),
+    ax,chao+4,196,ax<480?1:-1,0,1,1,COL_WHITE,0,0);
+   if(t>2.7f&&t<5.6f)balaoM(ax,chao-238,falas[k]);}
+  float av=(t-1.1f)/1.1f;if(av<0)av=0;if(av>1)av=1;
+  av=1-(1-av)*(1-av)*(1-av);
+  float alexX=356+av*62;
+  float rec=(t-2.55f)/0.45f;if(rec<0)rec=0;if(rec>1)rec=1;
+  rec=(1-(1-rec)*(1-rec)*(1-rec))*46;
+  float mushiX=566+rec;
+  int poseAlex=t<1.1f?frameIdleClip(5,0):
+   t<2.2f?FR_ANDAR+(frame/7)%4:
+   t<2.5f?FR_SOCO_ANT:t<2.95f?FR_SOCO:frameIdleClip(5,0);
+  int poseMushi=t>=2.55f?(t<2.85f?FR_HIT:FR_HIT2):frameIdleClip(4,0);
+  elipseM(alexX-62,chao-6,124,17,CORA(0,0,0,145));
+  elipseM(mushiX-62,chao-6,124,17,CORA(0,0,0,145));
+  spriteT(5,0,poseAlex,alexX,chao+4,242,1,0,1,1,COL_WHITE,0,0);
+  spriteT(4,0,poseMushi,mushiX,chao+4,242,-1,0,1,1,COL_WHITE,0,0);
+  if(t>2.5f&&t<3.15f){float k=1-(t-2.5f)/0.65f;
+   float ix=mushiX-58,iy=chao-218;
+   for(int i=0;i<8;i++){float ang=i*0.7854f+0.4f;
+    linhaM(ix+cosf(ang)*14,iy+sinf(ang)*14,
+     ix+cosf(ang)*(14+44*k),iy+sinf(ang)*(14+44*k),
+     CORA(255,236,150,(int)(k*255)));}
+   circuloM(ix,iy,13*k+4,CORA(255,236,150,(int)(k*255)));
+   textoContornoM("POW!",ix-6,iy-52,34,COR(250,204,21),COR(90,40,0));}
+  if(t<3.9f){textoContornoM("ALEX x MUSHI",480,62,30,
+    COR(255,255,255),COR(60,30,90));
+   textoM("na praca, no show de metal",480,90,17,
+    COR(216,180,254),0);}}
+ float pl=(t-5.6f)/1.5f;
+ if(pl>0){if(pl>1)pl=1;float suave=1-(1-pl)*(1-pl)*(1-pl);
+  chamasM(0.55f*suave);
+  logoM(238-(1-suave)*120,400*(0.6f+0.4f*suave));
+  textoM("By DarknessMetal7",480,452,22,COR(216,180,254),0);}
+ if(t>7.4f&&(frame/26)%2==0)
+  textoContornoM("APERTE START",480,502,38,COR(250,204,21),COR(90,40,0));
+ textoM("botao pula a abertura",480,24,14,CORA(200,180,230,170),0);}
 /* 0.6.0 SPLASH de abertura: logo crescendo sobre a fileira
  * dos lutadores, tela cheia; qualquer botao pula pro titulo. */
 static void desenharSplashTopo(void){
@@ -3298,7 +3587,7 @@ static void desenharSplashTopo(void){
  rectM(280,420,400,72,CORA(5,3,16,190));
  if(q>0.35f)textoM("By DarknessMetal7",480,448,30,
   COR(216,180,254),0);
- if(q>0.6f)textoM("versao 0.9.0",480,482,18,COR(150,130,185),0);
+ if(q>0.6f)textoM("versao 0.11.0",480,482,18,COR(150,130,185),0);
  rectM(0,0,960,540,CORA(0,0,0,(int)(200*(1-q)))); /* fade-in */}
 /* 0.6.0 PONTUACOES: placar arcade de 8 (salvo no SD). */
 static void desenharPontosTopo(void){
@@ -3364,19 +3653,24 @@ static void desenharEndingTopo(void){
  if(endingTimer>280&&(frame/20)%2==0)
   textoM("APERTE A - PONTUACOES",480,532,17,COR(216,180,254),0);}
 
-/* ---------- 0.3.13: PvP 2 jogadores (LOCAL sem internet via
- * UDS + ONLINE via sockets SOC, mesma UX do Mobile) ----------
- * Host (quem cria a sala) e o PLAYER 1, a esquerda, e simula os
- * dois lutadores (autoritativo). Convidado e o PLAYER 2, a
- * direita: manda os inputs e recebe snapshots ~30x/s pra
- * desenhar, sem rodar CPU/fisica. Pacotes pequenos com cabecalho
- * 'R','F',versao,tipo,seq; snapshot compacto (~140 bytes, bem
- * abaixo do UDS_DATAFRAME_MAXSIZE de 0x5C6). Sem servidor central:
- * online e direto no IP do host, porta 7777. */
+/* ---------- VS JOGADOR (UDS local + online SOC) ----------
+ * Host (quem cria a sala) e o PLAYER 1, a esquerda, e simula
+ * a luta (autoritativo) nos formatos 1 VS 1, 2 VS 2 e
+ * 3 VS 3. Convidado e o PLAYER 2, a direita: manda inputs e
+ * recebe snapshots ~30x/s pra desenhar, sem rodar CPU/fisica.
+ * Wireless local = UDS sem internet, consoles perto; Wi-Fi
+ * com internet = sockets SOC direto no IP do host, porta
+ * 7777, sem servidor central. Bluetooth/Wi-Fi Direct nao
+ * existe no 3DS (so no celular). Protocolo v3: HELLO leva o
+ * formato do host (convidado adota o da sala), SELECAO leva
+ * cursor/skin/pronto + time confirmado, COMECAR leva os
+ * dois times/skins e o SNAPSHOT leva formato, indices da
+ * eliminacao, vencedor do time e os dois times; snapshot
+ * ~141 bytes, bem abaixo do UDS_DATAFRAME_MAXSIZE (0x5C6). */
 #define PVP_WLANCOMM_ID 0x524C4654u /* "RLFT", so salas do jogo */
 #define PVP_CANAL 1
 #define PVP_PORTA 7777
-#define PVP_PROTO 2 /* 0.3.16: Assombrado no snapshot/selecao */
+#define PVP_PROTO 3 /* 0.11.0: times/skins N no PvP */
 static const char *PVP_SENHA="realfighters-pvp-7777";
 enum { PKT_HELLO=1,PKT_SELECAO,PKT_COMECAR,PKT_INPUT,PKT_SNAPSHOT,
        PKT_PAUSA,PKT_REVANCHE,PKT_ACK,PKT_TCHAU,PKT_PING };
@@ -3431,13 +3725,28 @@ static int pvpEnviar(int tipo,const u8 *payload,int plen){
  pvpUltimoEnvio=frame;
  return pvpEnviarRaw(buf,6+plen);}
 static void pvpEnviarSimples(int tipo){pvpEnviar(tipo,NULL,0);}
+static void pvpEnviarHello(void){
+ u8 h[3]={PVP_PROTO,(u8)pvpHost,(u8)tamTime};
+ pvpEnviar(PKT_HELLO,h,3);}
 static void pvpEnviarSelecao(void){
- u8 p[3]={(u8)selJogador,(u8)skinJogador,(u8)prontoLocal};
- pvpEnviar(PKT_SELECAO,p,3);}
+ /* formato, picks confirmados, cursor, skin, pronto e o
+  * time local (slots alem da etapa vao com o cursor) */
+ u8 p[11];p[0]=(u8)tamTime;p[1]=(u8)selTimeEtapa;
+ p[2]=(u8)selJogador;p[3]=(u8)skinJogador;p[4]=(u8)prontoLocal;
+ for(int k=0;k<3;k++){
+  p[5+k*2]=(u8)(k<selTimeEtapa?timeJog[k]:selJogador);
+  p[6+k*2]=(u8)(k<selTimeEtapa?skinTimeJog[k]:skinJogador);}
+ pvpEnviar(PKT_SELECAO,p,11);}
 static void pvpEnviarComecar(void){
- u8 p[6]={(u8)pvpQuem[0],(u8)pvpSkin[0],(u8)pvpQuem[1],
-  (u8)pvpSkin[1],(u8)cenarioAtual,(u8)optTempo};
- pvpEnviar(PKT_COMECAR,p,6);pvpComecarTimer=frame;}
+ /* formato, cenario, tempo, time do host, time do convidado */
+ u8 p[15];p[0]=(u8)tamTime;p[1]=(u8)cenarioAtual;
+ p[2]=(u8)optTempo;
+ for(int k=0;k<3;k++){
+  p[3+k*2]=(u8)(ehTime()?timeJog[k]:pvpQuem[0]);
+  p[4+k*2]=(u8)(ehTime()?skinTimeJog[k]:pvpSkin[0]);
+  p[9+k*2]=(u8)(ehTime()?timeCpu[k]:pvpQuem[1]);
+  p[10+k*2]=(u8)(ehTime()?skinTimeCpu[k]:pvpSkin[1]);}
+ pvpEnviar(PKT_COMECAR,p,15);pvpComecarTimer=frame;}
 void pvpReenviarComecar(void){pvpEnviarComecar();}
 void pvpSairDaLuta(void){ /* B/SAIR: avisa e volta ao menu */
  if(pvpConectado)pvpEnviarSimples(PKT_TCHAU);
@@ -3446,17 +3755,21 @@ void pvpSairDaLuta(void){ /* B/SAIR: avisa e volta ao menu */
  tela=TELA_MENU;}
 static void pvpEntrarSelecao(void){
  modo=MODO_PVP;prontoLocal=prontoRemoto=0;
+ selTimeEtapa=0;selRemotoEtapa=0;
  selRemoto=(selJogador+1)%N_SELECAO;skinRemoto=0;
  revancheLocal=revancheRemoto=0;roleta=0;
  pvpUltimoPacote=frame;tela=TELA_SELECAO;
  pvpEnviarSelecao();}
 void pvpIniciarPartidaHost(int revanche){
- if(!revanche){
+ if(!revanche&&!ehTime()){
   pvpQuem[0]=selJogador;pvpSkin[0]=skinJogador;
   pvpQuem[1]=selRemoto;pvpSkin[1]=skinRemoto;}
+ /* em time, timeJog ja e o time do host e timeCpu o do
+  * convidado (selecao); na revanche os times ficam */
  revancheLocal=revancheRemoto=0;pausado=0;
  int cen=optCenario==0?1+rand()%3:optCenario; /* host decide */
- iniciarLuta();cenarioAtual=cen;
+ if(ehTime())iniciarPartidaTime();else iniciarLuta();
+ cenarioAtual=cen;
  pvpEnviarComecar();pvpComecarPendente=1;}
 /* serializacao compacta do snapshot (inteiros escalados) */
 static u8 snapBuf[256];static int snapPos=0;
@@ -3492,9 +3805,15 @@ void pvpEnviarSnapshot(void){
  for(int i=0;i<2;i++){
   put8(proj[i].ativo);putEsc(proj[i].x,2);putEsc(proj[i].y,2);
   putEsc(proj[i].vx,10);put8(proj[i].dono);}
+ /* 0.11.0 eliminacao sincronizada: formato, indices,
+  * vencedor do time e os dois times/skins */
+ put8(tamTime);put8(timeIdxJog);put8(timeIdxCpu);
+ put8(vencedorTime+1);
+ for(int k=0;k<3;k++){put8(timeJog[k]);put8(skinTimeJog[k]);}
+ for(int k=0;k<3;k++){put8(timeCpu[k]);put8(skinTimeCpu[k]);}
  pvpEnviar(PKT_SNAPSHOT,snapBuf,snapPos);}
 static void pvpAplicarSnapshot(const u8 *b,int len){
- int p=0;if(len<125)return; /* tamanho exato do snapshot */
+ int p=0;if(len<141)return; /* tamanho exato do snapshot v3 */
  int hpAntes[2]={lut[0].hp,lut[1].hp};
  int faseAntes=fase,atkAntes[2]={lut[0].atkTimer,lut[1].atkTimer};
  int tauntAntes[2]={lut[0].tauntTimer,lut[1].tauntTimer};
@@ -3558,7 +3877,15 @@ static void pvpAplicarSnapshot(const u8 *b,int len){
  for(int i=0;i<2;i++){
   proj[i].ativo=get8(b,&p);proj[i].x=get16(b,&p)/2.0f;
   proj[i].y=get16(b,&p)/2.0f;proj[i].vx=get16(b,&p)/10.0f;
-  proj[i].dono=get8(b,&p)&1;}}
+  proj[i].dono=get8(b,&p)&1;}
+ tamTime=get8(b,&p);if(tamTime<1||tamTime>3)tamTime=1;
+ timeIdxJog=get8(b,&p);timeIdxCpu=get8(b,&p);
+ if(timeIdxJog>3)timeIdxJog=3;if(timeIdxCpu>3)timeIdxCpu=3;
+ vencedorTime=get8(b,&p)-1;
+ for(int k=0;k<3;k++){timeJog[k]=get8(b,&p)%N_SELECAO;
+  skinTimeJog[k]=get8(b,&p)%5;}
+ for(int k=0;k<3;k++){timeCpu[k]=get8(b,&p)%N_SELECAO;
+  skinTimeCpu[k]=get8(b,&p)%5;}}
 static u32 bitsParaTeclas(int bits){
  u32 k=0;
  if(bits&1)k|=KEY_LEFT;if(bits&2)k|=KEY_RIGHT;
@@ -3581,23 +3908,43 @@ static void pvpTratarPacote(const u8 *buf,int len){
  int tipo=buf[3];const u8 *p=buf+6;int plen=len-6;
  pvpUltimoPacote=frame;
  switch(tipo){
- case PKT_HELLO:
-  if(!pvpConectado){pvpConectado=1;
-   u8 h[2]={PVP_PROTO,(u8)pvpHost};pvpEnviar(PKT_HELLO,h,2);
+ case PKT_HELLO:{
+  int eraConectado=pvpConectado;
+  int tamRemoto=plen>=3?p[2]:tamTime;
+  if(tamRemoto<1||tamRemoto>3)tamRemoto=tamTime;
+  /* formato da sala e o do host: convidado adota e zera a
+   * selecao; host responde de novo se o convidado divergir */
+  if(!pvpHost&&plen>=2&&p[1]==1&&tamRemoto!=tamTime){
+   tamTime=tamRemoto;selTimeEtapa=0;selRemotoEtapa=0;
+   prontoLocal=prontoRemoto=0;roleta=0;
+   if(tela==TELA_SELECAO)pvpEnviarSelecao();}
+  if(!eraConectado){
+   pvpConectado=1;pvpEnviarHello();
    if(tela==TELA_PVP)pvpEntrarSelecao();}
-  break;
+  else if(pvpHost&&tamRemoto!=tamTime)pvpEnviarHello();
+  break;}
  case PKT_SELECAO:
-  if(plen>=3){selRemoto=p[0]%N_SELECAO;skinRemoto=p[1]%5;
-   prontoRemoto=p[2]?1:0;}
+  if(plen>=11&&p[0]==tamTime){ /* ignora formato velho */
+   selRemotoEtapa=p[1];if(selRemotoEtapa>tamTime)
+    selRemotoEtapa=tamTime;
+   selRemoto=p[2]%N_SELECAO;skinRemoto=p[3]%5;
+   prontoRemoto=p[4]?1:0;
+   for(int k=0;k<3;k++){timeCpu[k]=p[5+k*2]%N_SELECAO;
+    skinTimeCpu[k]=p[6+k*2]%5;}}
   break;
  case PKT_COMECAR:
-  if(!pvpHost&&plen>=6){
-   pvpQuem[0]=p[0]%N_SELECAO;pvpSkin[0]=p[1]%5;
-   pvpQuem[1]=p[2]%N_SELECAO;pvpSkin[1]=p[3]%5;
-   int cen=p[4];if(cen<1||cen>3)cen=1;
-   if(p[5]>=30&&p[5]<=99)optTempo=p[5];
+  if(!pvpHost&&plen>=15){
+   tamTime=p[0];if(tamTime<1||tamTime>3)tamTime=1;
+   int cen=p[1];if(cen<1||cen>3)cen=1;
+   if(p[2]>=30&&p[2]<=99)optTempo=p[2];
+   for(int k=0;k<3;k++){
+    timeJog[k]=p[3+k*2]%N_SELECAO;skinTimeJog[k]=p[4+k*2]%5;
+    timeCpu[k]=p[9+k*2]%N_SELECAO;skinTimeCpu[k]=p[10+k*2]%5;}
+   pvpQuem[0]=timeJog[0];pvpSkin[0]=skinTimeJog[0];
+   pvpQuem[1]=timeCpu[0];pvpSkin[1]=skinTimeCpu[0];
    revancheLocal=revancheRemoto=0;pausado=0;
-   iniciarLuta();cenarioAtual=cen;
+   if(ehTime())iniciarPartidaTime();else iniciarLuta();
+   cenarioAtual=cen;
    pvpEnviarSimples(PKT_ACK);}
   break;
  case PKT_ACK:pvpComecarPendente=0;break;
@@ -3761,12 +4108,13 @@ static void pvpScanLocal(void){
  free(buf);}
 /* ---------- telas PvP (atualizacao) ---------- */
 static void atualizarPvp(u32 down,u32 held){
- if(pvpEtapa==0){ /* LOCAL / ONLINE / VOLTAR */
+ if(pvpEtapa==0){ /* WIRELESS LOCAL / WI-FI / VOLTAR */
   if(down&KEY_UP){pvpSel=(pvpSel+2)%3;somTocar(SOM_MENU_MOVER,-1);}
   if(down&KEY_DOWN){pvpSel=(pvpSel+1)%3;somTocar(SOM_MENU_MOVER,-1);}
-  if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);tela=TELA_MENU;return;}
+  if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);
+   formatoEtapa=1;tela=TELA_FORMATO;return;}
   if(down&KEY_A){somTocar(SOM_MENU_CONFIRMAR,-1);
-   if(pvpSel==2){tela=TELA_MENU;return;}
+   if(pvpSel==2){formatoEtapa=1;tela=TELA_FORMATO;return;}
    pvpOnline=pvpSel; pvpSel=0;pvpEtapa=1;}
   return;}
  if(pvpEtapa==1){ /* CRIAR / ENTRAR / VOLTAR */
@@ -3800,12 +4148,10 @@ static void atualizarPvp(u32 down,u32 held){
   udsConnectionStatus st;memset(&st,0,sizeof(st));
   if(R_SUCCEEDED(udsGetConnectionStatus(&st))&&st.total_nodes>=2){
    snprintf(pvpStatus,sizeof(pvpStatus),"Amigo chegou! Cumprimentando...");
-   if((frame%30)==0){u8 h[2]={PVP_PROTO,1};
-    pvpEnviar(PKT_HELLO,h,2);}}}
+   if((frame%30)==0)pvpEnviarHello();}}
  if(!pvpOnline&&!pvpHost){
   if(!udsNaRede)pvpScanLocal();
-  else if((frame%30)==0){u8 h[2]={PVP_PROTO,0};
-   pvpEnviar(PKT_HELLO,h,2);}}
+  else if((frame%30)==0)pvpEnviarHello();}
  if(pvpOnline&&pvpHost&&sockPar<0&&sockEscuta>=0){
   struct sockaddr_in cli;socklen_t clen=sizeof(cli);
   int s=accept(sockEscuta,(struct sockaddr*)&cli,&clen);
@@ -3825,8 +4171,7 @@ static void atualizarPvp(u32 down,u32 held){
   else if(frame-pvpEsperaInicio>600){
    pvpErro("Nao deu pra conectar",
     "Demorou demais. Confira o IP e a porta 7777.");return;}}
- if(pvpOnline&&sockPar>=0&&(frame%30)==0){
-  u8 h[2]={PVP_PROTO,(u8)pvpHost};pvpEnviar(PKT_HELLO,h,2);}
+ if(pvpOnline&&sockPar>=0&&(frame%30)==0)pvpEnviarHello();
  pvpReceberPacotes();
  /* amigo conectou no transporte mas nao respondeu o HELLO */
  int transporteOk=pvpOnline?(sockPar>=0&&sockConectando!=1):udsNaRede;
@@ -3837,19 +4182,41 @@ static void atualizarSelecaoPvp(u32 down){
  pvpReceberPacotes();
  if(tela!=TELA_SELECAO)return; /* caiu/erro */
  if(!pvpVigiar())return;
- if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);pvpSairDaLuta();return;}
  int mudou=0;
- if(roleta>0){roleta--;if(frame%3==0){selJogador=rand()%N_SELECAO;mudou=1;}
+ if(down&KEY_B){
+  if(prontoLocal){prontoLocal=0;mudou=1;
+   somTocar(SOM_MENU_VOLTAR,-1);}
+  else if(ehTime()&&selTimeEtapa>0){selTimeEtapa--;
+   selJogador=timeJog[selTimeEtapa];
+   skinJogador=skinTimeJog[selTimeEtapa];mudou=1;
+   somTocar(SOM_MENU_VOLTAR,-1);} /* desfaz o ultimo pick */
+  else{somTocar(SOM_MENU_VOLTAR,-1);pvpSairDaLuta();return;}}
+ if(roleta>0){roleta--;
+  if(frame%3==0){do{selJogador=rand()%N_SELECAO;}
+   while(ehTime()&&jaNoTimeJog(selJogador));mudou=1;}
   if(frame%9==0)somTocar(SOM_MENU_MOVER,-1);}
- else if(!prontoLocal){
-  if(down&KEY_RIGHT){selJogador=(selJogador+1)%N_SELECAO;mudou=1;}
-  if(down&KEY_LEFT){selJogador=(selJogador+N_SELECAO-1)%N_SELECAO;mudou=1;}
+ else if(!prontoLocal&&(!ehTime()||selTimeEtapa<tamTime)){
+  if(down&KEY_RIGHT){do{selJogador=(selJogador+1)%N_SELECAO;}
+   while(ehTime()&&jaNoTimeJog(selJogador));mudou=1;}
+  if(down&KEY_LEFT){do{
+    selJogador=(selJogador+N_SELECAO-1)%N_SELECAO;}
+   while(ehTime()&&jaNoTimeJog(selJogador));mudou=1;}
   if(down&KEY_UP)roleta=60;
   if(down&KEY_L){skinJogador=(skinJogador+4)%5;mudou=1;}
   if(down&KEY_R){skinJogador=(skinJogador+1)%5;mudou=1;}}
  if(mudou&&!(down&KEY_A))somTocar(SOM_MENU_MOVER,-1);
- if(down&KEY_A&&roleta==0){prontoLocal=!prontoLocal;mudou=1;
-  somTocar(prontoLocal?SOM_MENU_CONFIRMAR:SOM_MENU_VOLTAR,-1);}
+ if(down&KEY_A&&roleta==0){
+  if(ehTime()&&!prontoLocal&&selTimeEtapa<tamTime){
+   if(jaNoTimeJog(selJogador))somTocar(SOM_MENU_ERRO,-1);
+   else{timeJog[selTimeEtapa]=selJogador;
+    skinTimeJog[selTimeEtapa]=skinJogador;selTimeEtapa++;
+    mudou=1;somTocar(SOM_MENU_CONFIRMAR,-1);
+    if(selTimeEtapa>=tamTime)prontoLocal=1; /* time fechado */
+    else{skinJogador=0;
+     do{selJogador=(selJogador+1)%N_SELECAO;}
+     while(jaNoTimeJog(selJogador));}}}
+  else{prontoLocal=!prontoLocal;mudou=1;
+   somTocar(prontoLocal?SOM_MENU_CONFIRMAR:SOM_MENU_VOLTAR,-1);}}
  if(mudou||(frame%30)==0)pvpEnviarSelecao();
  if(pvpHost&&prontoLocal&&prontoRemoto)
   pvpIniciarPartidaHost(0);}
@@ -3904,17 +4271,22 @@ static void itemPvp(float y,const char *nome,const char *desc,int sel){
  if(desc)textoM(desc,284,y+52,14,COR(200,180,230),-1);}
 static void desenharPvpTopo(void){
  C2D_SceneBegin(topTarget);gradeM();chamasM(0.6f);logoM(76,140);
- textoM("2 JOGADORES",480,176,42,COR(250,204,21),0);
+ char buf[128];
+ snprintf(buf,sizeof(buf),"VS JOGADOR %s",formatoNome());
+ textoM(buf,480,176,40,COR(250,204,21),0);
  if(pvpEtapa==0){
-  itemPvp(206,"LOCAL SEM INTERNET","2 consoles perto, sem roteador",pvpSel==0);
-  itemPvp(282,"ONLINE","Wi-Fi, pelo IP do amigo",pvpSel==1);
-  itemPvp(358,"VOLTAR",NULL,pvpSel==2);
-  textoM("Cada um no seu 3DS, mesmo lutador pode",480,462,18,
-         COR(200,180,230),0);}
+  itemPvp(200,"WIRELESS LOCAL","sem internet, 2 consoles perto",pvpSel==0);
+  itemPvp(274,"WI-FI COM INTERNET","pelo IP do amigo, porta 7777",pvpSel==1);
+  itemPvp(348,"VOLTAR",NULL,pvpSel==2);
+  textoM("Cada um no seu 3DS, mesmo lutador pode",480,448,17,
+         COR(200,180,230),0);
+  textoM("Bluetooth/Wi-Fi Direct: so no celular",480,476,15,
+         COR(170,155,205),0);}
  else if(pvpEtapa==1){
-  textoM(pvpOnline?"ONLINE (Wi-Fi)":"LOCAL SEM INTERNET",480,204,20,
-         COR(216,180,254),0);
-  itemPvp(222,"CRIAR SALA",pvpOnline?"voce e o PLAYER 1":"voce e o PLAYER 1",pvpSel==0);
+  snprintf(buf,sizeof(buf),"%s - %s",formatoNome(),
+   pvpOnline?"WI-FI COM INTERNET":"WIRELESS LOCAL");
+  textoM(buf,480,204,20,COR(216,180,254),0);
+  itemPvp(222,"CRIAR SALA","voce e o PLAYER 1 (formato da sala)",pvpSel==0);
   itemPvp(298,"ENTRAR NA SALA",pvpOnline?"digitar o IP do amigo":"procurar a sala dele",pvpSel==1);
   itemPvp(374,"VOLTAR",NULL,pvpSel==2);
   textoM(pvpOnline?"Mesma rede Wi-Fi ou porta 7777 liberada":
@@ -3922,11 +4294,11 @@ static void desenharPvpTopo(void){
          COR(200,180,230),0);}
  else if(pvpEtapa==2){
   textoM("IP DO AMIGO",480,216,30,COR(255,255,255),0);
-  for(int i=0;i<4;i++){float x=268+i*112;char buf[8];
+  for(int i=0;i<4;i++){float x=268+i*112;char b2[8];
    caixaM(x,238,96,72,CORA(20,10,38,230),
           i==ipSel?COR(250,204,21):COR(139,92,246));
-   snprintf(buf,sizeof(buf),"%d",ipOct[i]);
-   textoM(buf,x+48,288,40,i==ipSel?COR(250,204,21):COR(255,255,255),0);
+   snprintf(b2,sizeof(b2),"%d",ipOct[i]);
+   textoM(b2,x+48,288,40,i==ipSel?COR(250,204,21):COR(255,255,255),0);
    if(i<3)textoM(".",x+104,288,40,COR(255,255,255),0);}
   textoM("Esquerda/direita escolhe - cima/baixo muda",480,356,19,
          COR(200,180,230),0);
@@ -3934,7 +4306,7 @@ static void desenharPvpTopo(void){
   textoM("CONECTAR (A)",480,422,26,COR(255,255,255),0);
   textoM("B volta",480,478,18,COR(200,180,230),0);}
  else if(pvpEtapa==3){
-  int pulso=(frame/18)%3;char buf[128];
+  int pulso=(frame/18)%3;
   snprintf(buf,sizeof(buf),"%s%s",pvpStatus,
            pulso==0?"":pulso==1?".":"..");
   textoM(buf,480,252,32,COR(255,255,255),0);
@@ -3952,7 +4324,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   caixaM(350,368,260,56,CORA(20,10,38,220),COR(139,92,246));
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.9.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.11.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
@@ -4096,18 +4468,33 @@ static void desenharBaixo(void){
    "ASSOMBRADO copia: %s (troca em ~%ds)",FICHAS[quem].nome,
    assombradoTimer[idxLocal]>0?assombradoTimer[idxLocal]/60+1:0);
   textoCentro(160,230,0.42f,COR(235,120,120),buf2);}
- else if(modo==MODO_3VS3&&(tela==TELA_LUTA||tela==TELA_SELECAO)){
-  char buf2[64];
-  if(tela==TELA_LUTA)snprintf(buf2,sizeof(buf2),
-   "3 CONTRA 3 - seu lutador %d/3",
-   timeIdxJog<3?timeIdxJog+1:3);
+ else if(tela==TELA_FORMATO)
+  textoCentro(160,230,0.42f,COR(250,204,21),
+   formatoEtapa==0?"Escolha o formato da luta":
+   "Esquerda/direita: VS CPU ou VS JOGADOR");
+ else if(tela==TELA_PVP){
+  char buf2[64];snprintf(buf2,sizeof(buf2),
+   "VS JOGADOR %s - comandos do seu lutador",formatoNome());
+  textoCentro(160,230,0.42f,COR(150,130,185),buf2);}
+ else if(ehTime()&&(tela==TELA_LUTA||tela==TELA_SELECAO)){
+  char buf2[80];
+  if(tela==TELA_LUTA){int idxTime=idxLocal==0?timeIdxJog:timeIdxCpu;
+   snprintf(buf2,sizeof(buf2),"%s %s - seu lutador %d/%d",
+    modo==MODO_ARCADE?"ARCADE":modo==MODO_PVP?"VS JOGADOR":"VS CPU",
+    formatoNome(),idxTime<tamTime?idxTime+1:tamTime,tamTime);}
   else snprintf(buf2,sizeof(buf2),
-   "3 CONTRA 3 - escolha %d/3 (L/R skin)",selTimeEtapa+1);
+   "%s - escolha %d/%d (L/R skin)",formatoNome(),
+   selTimeEtapa<tamTime?selTimeEtapa+1:tamTime,tamTime);
   textoCentro(160,230,0.42f,COR(150,130,185),buf2);}
  else if(modo==MODO_PVP&&(tela==TELA_LUTA||tela==TELA_SELECAO)){
   char buf2[64];snprintf(buf2,sizeof(buf2),
-   "2 JOGADORES %s - voce e o PLAYER %d",
+   "VS JOGADOR %s - voce e o PLAYER %d",
    pvpOnline?"ONLINE":"LOCAL",pvpHost?1:2);
+  textoCentro(160,230,0.42f,COR(150,130,185),buf2);}
+ else if(modo==MODO_ARCADE&&tela==TELA_LUTA){
+  char buf2[64];snprintf(buf2,sizeof(buf2),
+   "ARCADE %s - etapa %d/%d",formatoNome(),
+   arcadeIdx+1,arcadeTotal+1);
   textoCentro(160,230,0.42f,COR(150,130,185),buf2);}
  else textoCentro(160,230,0.42f,COR(150,130,185),"By DarknessMetal7");}
 
@@ -4143,11 +4530,22 @@ int main(void){
   if(cp.dx>limX)analog|=KEY_RIGHT;if(cp.dx<-limX)analog|=KEY_LEFT;
   if(cp.dy>limY)analog|=KEY_UP;if(cp.dy<-limY)analog|=KEY_DOWN;
   down|=analog&~analogPrev;held|=analog;analogPrev=analog;
+  /* segurar o D-pad repete nos menus/selecao (responsivo,
+   * sem afetar a luta nem a digitacao do IP) */
+  {static u32 repDir=0;static int repTimer=0;
+   u32 dirHeld=held&(KEY_UP|KEY_DOWN|KEY_LEFT|KEY_RIGHT);
+   int telaMenu=tela==TELA_MENU||tela==TELA_FORMATO||
+    tela==TELA_SELECAO||tela==TELA_OPCOES;
+   if(telaMenu&&dirHeld&&!(dirHeld&(dirHeld-1))){
+    if(dirHeld==repDir){repTimer++;
+     if(repTimer>22&&(repTimer-22)%5==0)down|=dirHeld;}
+    else{repDir=dirHeld;repTimer=0;}}
+   else{repDir=0;repTimer=0;}}
   if(tela==TELA_SPLASH){ /* abertura (botao pula) */
    if(down||--splashTimer<=0){tela=TELA_INTRO;introTimer=0;
     if(down)somTocar(SOM_MENU_CONFIRMAR,-1);}}
   else if(tela==TELA_INTRO){ /* 6 amigos entram, logo cai */
-   if(down||++introTimer>390){tela=TELA_TITULO;tituloIdle=0;
+   if(down||++introTimer>636){tela=TELA_TITULO;tituloIdle=0;
     if(down)somTocar(SOM_MENU_CONFIRMAR,-1);}}
   else if(tela==TELA_PONTOS){ /* placar: auto volta ao titulo */
    if(pontosAuto==1){if(down&(KEY_A|KEY_START)){
@@ -4166,57 +4564,84 @@ int main(void){
    else if(down)tituloIdle=0;
    else if(++tituloIdle>720)iniciarAttract();} /* ~12s parado */
   else if(tela==TELA_MENU){
-   if(down&KEY_UP){menuSel=(menuSel+7)%8;somTocar(SOM_MENU_MOVER,-1);}
-   if(down&KEY_DOWN){menuSel=(menuSel+1)%8;somTocar(SOM_MENU_MOVER,-1);}
+   if(down&KEY_UP){menuSel=(menuSel+5)%6;somTocar(SOM_MENU_MOVER,-1);}
+   if(down&KEY_DOWN){menuSel=(menuSel+1)%6;somTocar(SOM_MENU_MOVER,-1);}
    if(down&KEY_A){somTocar(SOM_MENU_CONFIRMAR,-1);
-    if(menuSel==3){pvpEtapa=0;pvpSel=0;tela=TELA_PVP;}
-    else if(menuSel==5){pontosAuto=0;pontosNovoIdx=-1;
+    if(menuSel==0||menuSel==1){ /* ARCADE / VS: formato */
+     formatoArcade=menuSel==0;formatoEtapa=0;
+     formatoSel=tamTime-1;tela=TELA_FORMATO;}
+    else if(menuSel==2){modo=MODO_TREINO;tamTime=1;
+     if(selCpu==selJogador)selCpu=(selJogador+1)%N_SELECAO;
+     tela=TELA_SELECAO;}
+    else if(menuSel==3){pontosAuto=0;pontosNovoIdx=-1;
      tela=TELA_PONTOS;}
-    else if(menuSel<5){modo=menuSel==0?MODO_ARCADE:
-      menuSel==1?MODO_3VS3:menuSel==2?MODO_VERSUS:MODO_TREINO;
-      if(modo==MODO_ARCADE){prepararArcade();
-       pontosArcade=0;pontosRegistrado=0;pontosNovoIdx=-1;}
-      if(modo==MODO_3VS3)prepararSelecao3vs3();
+    else{optVeioDaPausa=0;
+     tela=menuSel==4?TELA_OPCOES:TELA_CREDITOS;}}
+   if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);sair=1;}}
+  else if(tela==TELA_FORMATO){
+   if(formatoEtapa==0){ /* 1 VS 1 / 2 VS 2 / 3 VS 3 */
+    if(down&KEY_UP){formatoSel=(formatoSel+2)%3;
+     somTocar(SOM_MENU_MOVER,-1);}
+    if(down&KEY_DOWN){formatoSel=(formatoSel+1)%3;
+     somTocar(SOM_MENU_MOVER,-1);}
+    if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);tela=TELA_MENU;}
+    else if(down&KEY_A){somTocar(SOM_MENU_CONFIRMAR,-1);
+     tamTime=formatoSel+1;
+     if(formatoArcade){modo=MODO_ARCADE;prepararArcade();
+      pontosArcade=0;pontosRegistrado=0;pontosNovoIdx=-1;
+      if(ehTime())prepararSelecaoTime();
       if(selCpu==selJogador)selCpu=(selJogador+1)%N_SELECAO;
       tela=TELA_SELECAO;}
-     else{optVeioDaPausa=0;tela=menuSel==6?TELA_OPCOES:TELA_CREDITOS;}}
-   if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);sair=1;}}
+     else formatoEtapa=1;}} /* VS: contra quem */
+   else{ /* VS CPU <-> VS JOGADOR no D-pad esquerda/direita */
+    if(down&(KEY_LEFT|KEY_RIGHT)){vsContraJogador=!vsContraJogador;
+     somTocar(SOM_MENU_MOVER,-1);}
+    if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);formatoEtapa=0;}
+    else if(down&KEY_A){somTocar(SOM_MENU_CONFIRMAR,-1);
+     if(vsContraJogador){modo=MODO_PVP;pvpEtapa=0;pvpSel=0;
+      tela=TELA_PVP;}
+     else{modo=MODO_VERSUS;
+      if(ehTime())prepararSelecaoTime();
+      if(selCpu==selJogador)selCpu=(selJogador+1)%N_SELECAO;
+      tela=TELA_SELECAO;}}}}
   else if(tela==TELA_PVP)atualizarPvp(down,held);
   else if(tela==TELA_SELECAO&&modo==MODO_PVP)
    atualizarSelecaoPvp(down);
   else if(tela==TELA_SELECAO){
    if(roleta>0){roleta--;if(frame%9==0)somTocar(SOM_MENU_MOVER,-1);
     if(frame%3==0){do{selJogador=rand()%N_SELECAO;}
-     while(modo==MODO_3VS3&&jaNoTimeJog(selJogador));
-     if(modo==MODO_ARCADE)prepararArcade();}
-    if(roleta==0){prepararArcade();
+     while(ehTime()&&jaNoTimeJog(selJogador));
+     if(modo==MODO_ARCADE&&!ehTime())prepararArcade();}
+    if(roleta==0){if(modo==MODO_ARCADE&&!ehTime())prepararArcade();
      if(selCpu==selJogador)selCpu=(selJogador+1)%N_SELECAO;}}
    else{
     if(down&KEY_RIGHT){do{selJogador=(selJogador+1)%N_SELECAO;}
-     while(modo==MODO_3VS3&&jaNoTimeJog(selJogador));
-     if(modo==MODO_ARCADE)prepararArcade();
+     while(ehTime()&&jaNoTimeJog(selJogador));
+     if(modo==MODO_ARCADE&&!ehTime())prepararArcade();
      somTocar(SOM_MENU_MOVER,-1);}
-    if(down&KEY_LEFT){do{selJogador=(selJogador+N_SELECAO-1)%N_SELECAO;}
-     while(modo==MODO_3VS3&&jaNoTimeJog(selJogador));
-     if(modo==MODO_ARCADE)prepararArcade();
+    if(down&KEY_LEFT){do{
+      selJogador=(selJogador+N_SELECAO-1)%N_SELECAO;}
+     while(ehTime()&&jaNoTimeJog(selJogador));
+     if(modo==MODO_ARCADE&&!ehTime())prepararArcade();
      somTocar(SOM_MENU_MOVER,-1);}
-    if(down&KEY_UP){roleta=60;somTocar(SOM_MENU_MOVER,-1);} /* ? central: aleatorio */
+    if(down&KEY_UP){roleta=60;somTocar(SOM_MENU_MOVER,-1);}
     if(down&KEY_L){skinJogador=(skinJogador+4)%5;somTocar(SOM_MENU_MOVER,-1);}
     if(down&KEY_R){skinJogador=(skinJogador+1)%5;somTocar(SOM_MENU_MOVER,-1);}
-    if(down&KEY_X&&modo==MODO_ARCADE)somTocar(SOM_MENU_ERRO,-1);
-    if(down&KEY_X&&modo==MODO_3VS3){sortearTimeCpu();
-     somTocar(SOM_MENU_MOVER,-1);} /* outro time da CPU */
-    else if(down&KEY_X&&(modo!=MODO_ARCADE)){
-     do{selCpu=(selCpu+1)%N_SELECAO;}while(selCpu==selJogador);
-     skinCpu=rand()%5;somTocar(SOM_MENU_MOVER,-1);}
+    if(down&KEY_X){
+     if(modo==MODO_ARCADE)somTocar(SOM_MENU_ERRO,-1);
+     else if(ehTime()){sortearTimeCpu(); /* outro time da CPU */
+      somTocar(SOM_MENU_MOVER,-1);}
+     else{do{selCpu=(selCpu+1)%N_SELECAO;}while(selCpu==selJogador);
+      skinCpu=rand()%5;somTocar(SOM_MENU_MOVER,-1);}}
     if(down&KEY_A){
-     if(modo==MODO_3VS3){
+     if(ehTime()){
       if(jaNoTimeJog(selJogador))somTocar(SOM_MENU_ERRO,-1);
       else{somTocar(SOM_MENU_CONFIRMAR,-1);
        timeJog[selTimeEtapa]=selJogador;
        skinTimeJog[selTimeEtapa]=skinJogador;
        selTimeEtapa++;
-       if(selTimeEtapa>=3){vsPendente=1;iniciarTime3vs3();}
+       if(selTimeEtapa>=tamTime){vsPendente=1;
+        iniciarPartidaTime();}
        else{skinJogador=0; /* skin da proxima escolha */
         do{selJogador=(selJogador+1)%N_SELECAO;}
         while(jaNoTimeJog(selJogador));}}}
@@ -4224,9 +4649,13 @@ int main(void){
       if(modo==MODO_ARCADE)prepararArcade();
       vsPendente=1;iniciarLuta();}}
     if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);
-     if(modo==MODO_3VS3&&selTimeEtapa>0){selTimeEtapa--;
+     if(ehTime()&&selTimeEtapa>0){selTimeEtapa--;
       selJogador=timeJog[selTimeEtapa];
       skinJogador=skinTimeJog[selTimeEtapa];} /* desfaz a ultima */
+     else if(modo==MODO_ARCADE){formatoArcade=1;formatoEtapa=0;
+      formatoSel=tamTime-1;tela=TELA_FORMATO;}
+     else if(modo==MODO_VERSUS){formatoArcade=0;formatoEtapa=1;
+      formatoSel=tamTime-1;tela=TELA_FORMATO;}
      else tela=TELA_MENU;}}}
   else if(tela==TELA_OPCOES){
    if(down&KEY_UP){optSel=(optSel+5)%6;somTocar(SOM_MENU_MOVER,-1);}
@@ -4254,6 +4683,7 @@ int main(void){
   else if(tela==TELA_ENDING)desenharEndingTopo();
   else if(tela==TELA_TITULO)desenharTituloTopo();
   else if(tela==TELA_MENU)desenharMenuTopo();
+  else if(tela==TELA_FORMATO)desenharFormatoTopo();
   else if(tela==TELA_SELECAO)desenharSelecaoTopo();
   else if(tela==TELA_OPCOES)desenharOpcoesTopo();
   else if(tela==TELA_CREDITOS)desenharCreditosTopo();
