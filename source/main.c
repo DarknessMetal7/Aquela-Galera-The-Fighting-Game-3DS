@@ -1,4 +1,4 @@
-/* Aquela Galera The Fighting Game 3DS 0.15.0 — DarknessMetal7.
+/* Aquela Galera The Fighting Game 3DS 0.16.0 (TABELA UNICA 60Hz = Mobile 0.22.0). 0.15.0 — DarknessMetal7.
  * 0.15.0: CHEGAR NO JOGAVEL/LEGIVEL primeiro (Guigo: ainda
  * nao esta igual ao video; video so depois de conferir
  * jogando). So visual, sem asset novo (gfx.zip nao muda),
@@ -755,22 +755,22 @@ typedef struct { int startup,active,recovery,hitstun,blockstun;
  float pushback; } FrameData;
 static const FrameData FRAMES[N_LUTADORES][6]={
  /* DARKNESS elegante: tempos limpos, ativo generoso */
- {{3,3,3,11,7,6},{5,4,5,14,9,11},{7,1,9,13,9,9},
+ {{4,3,8,14,9,6},{7,4,13,17,11,11},{10,3,16,16,11,9},
   {6,1,10,0,0,0},{4,5,7,13,8,9},{3,1,12,0,0,0}},
  /* BATUTA pesado: comeca tarde, prende e empurra muito */
- {{4,3,4,14,9,10},{7,4,7,17,11,16},{9,1,10,16,11,13},
+ {{6,4,12,17,11,10},{10,4,18,20,13,16},{13,3,20,19,13,13},
   {7,4,8,16,10,18},{6,5,7,16,10,20},{5,4,8,13,9,16}},
  /* NUSCAS lento (computador): startup longo, stun bom */
- {{4,3,4,12,8,7},{6,4,6,15,10,12},{8,1,10,14,10,10},
+ {{6,3,11,15,10,7},{9,4,16,18,12,12},{12,3,18,17,12,10},
   {8,1,10,12,8,4},{5,5,7,13,8,8},{4,1,11,0,0,0}},
  /* PIU comico: tudo rapido e curto, pouco stun/pushback */
- {{2,3,3,9,6,4},{4,3,5,11,7,8},{6,1,8,11,7,8},
+ {{3,3,7,12,8,4},{6,3,11,14,9,8},{9,3,14,14,9,8},
   {5,1,11,0,0,0},{3,4,6,11,7,7},{4,4,8,11,7,14}},
  /* MUSHI cibernetico: preciso, blockstun firme */
- {{3,3,3,11,8,7},{5,4,5,14,10,12},{7,1,8,14,10,11},
+ {{5,3,9,14,10,7},{8,4,14,17,12,12},{11,3,17,17,12,11},
   {6,1,10,0,0,0},{4,5,7,14,9,11},{5,4,8,0,0,14}},
  /* ALEX impulsivo: soco/dash rapidissimos, chute comum */
- {{2,3,2,10,6,5},{5,3,5,12,8,9},{5,6,6,15,10,12},
+ {{3,3,8,13,8,5},{7,3,13,15,10,9},{9,6,15,18,12,12},
   {5,5,7,15,10,16},{3,5,6,13,8,9},{3,1,11,0,0,0}},
 };
 /* 0.3.10 movimentacao por personagem: dash frente (arranque
@@ -996,7 +996,7 @@ static void soltarImpacto(float x,float y,float dir,int tipo,u32 cor){
  /* 0.15.0 estrela de impacto no ponto de contato (tipo 4) */
  Faisca*estrela=novaParticula(x,y,4,cor);
  if(estrela){estrela->vida=estrela->vidaMax=7;
-  estrela->tam=tipo==2?17:tipo==1?14:12;estrela->vx=dir;}}
+  estrela->tam=tipo==2?12:tipo==1?10:8; /* menor, menos cartoon */estrela->vx=dir;}}
 /* risco de velocidade atras do corpo (corrida/dash/queda) */
 static void soltarRisco(float x,float y,float dir,u32 cor){
  Faisca*p=novaParticula(x,y,3,cor);if(!p)return;
@@ -1374,7 +1374,7 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
   l->vx*=0.35f;
   l->pose=POSE_HIT;l->poseTimer=l->hitstun;
   /* 0.9.0 impacto: hitstop/shake/flash por tipo E dano */
-  hitstop=tipo==0?(dano>=8?3:2):tipo==1?4:tipo==2?5:6;
+  hitstop=tipo==0?3:tipo==1?5:tipo==2?6:8; /* 0.16.0 unico: defesa2(acima) soco3 chute5 esp6 unico/forte8 */
   shake=(tipo==0?2.0f:tipo==1?3.0f:4.5f)+(dano>=13?1.5f:0);
   impactoFlash=tipo>=2?95:dano>=13?70:45;
   soltarImpacto(ix,iy,dir,tipo,tipo==2?FICHAS[o->quem].corProj:COL_GOLD);
@@ -1529,7 +1529,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
   * executa assim que liberar (ou na janela de cancelamento) */
  if(humano&&fase==FASE_LUTANDO){
   if(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP)){
-   bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=10; /* 0.4.0 leniencia */}
+   bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=8; /* 0.16.0 buffer unico 8f = Mobile */}
   else if(bufTimerF[idx]>0)bufTimerF[idx]--;}
  if(fase==FASE_LUTANDO&&(!ocupado(l)||(podeCancelar(l)&&
     (!humano||bufTimerF[idx]>0||(down&(KEY_A|KEY_B|KEY_X)))))){
@@ -2459,7 +2459,7 @@ static void desenharTituloTopo(void){
    COR(90,40,0));}
  textoM("SELECT pontuacoes - parado entra a demonstracao",480,488,16,
   COR(205,190,230),0);
- textoM("versao 0.14.0",480,514,15,COR(170,155,205),0);}
+ textoM("versao 0.16.0",480,514,15,COR(170,155,205),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
  /* 0.13.0 menu igual ao Mobile: logo Opcao 1 larga no topo a
@@ -2484,7 +2484,7 @@ static void desenharMenuTopo(void){
    sel?COR(255,255,255):COR(226,216,248),-1);
   textoM(desc[i],488,y+28,14,
    sel?COR(255,238,238):COR(172,158,206),1);}
- textoM("versao 0.14.0 - D-pad escolhe, A confirma",52,532,14,
+ textoM("versao 0.16.0 - D-pad escolhe, A confirma",52,532,14,
   COR(200,180,230),-1);}
 /* placa inclinada grande das telas de formato/VS */
 static void placaFormato(float y,const char*nome,const char*desc,int sel){
@@ -2538,7 +2538,7 @@ static void desenharFormatoTopo(void){
   textoM("CONFIRMAR (A)",480,444,26,COR(255,255,255),0);
   textoM("Esquerda/direita muda - B volta",480,502,16,
    COR(190,170,225),0);}
- textoM("versao 0.14.0",480,530,14,COR(150,130,185),0);}
+ textoM("versao 0.16.0",480,530,14,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
  rectM(240,0,480,452,CORA(6,3,16,96)); /* centro legivel */
@@ -2743,7 +2743,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?22:26,COR(255,255,255),0);
- textoM("versao 0.14.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.16.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -3754,7 +3754,7 @@ static void desenharSplashTopo(void){
  placaMenuM(300,420,360,72,0);
  if(q>0.35f)textoM("By DarknessMetal7",480,448,30,
   COR(216,180,254),0);
- if(q>0.6f)textoM("versao 0.14.0",480,482,18,COR(150,130,185),0);
+ if(q>0.6f)textoM("versao 0.16.0",480,482,18,COR(150,130,185),0);
  rectM(0,0,960,540,CORA(0,0,0,(int)(200*(1-q)))); /* fade-in */}
 /* 0.6.0 PONTUACOES: placar arcade de 8 (salvo no SD). */
 static void desenharPontosTopo(void){
@@ -4485,7 +4485,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   placaMenuM(350,368,260,56,0);
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.14.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.16.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
