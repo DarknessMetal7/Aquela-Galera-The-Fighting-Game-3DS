@@ -1,4 +1,16 @@
-/* Aquela Galera The Fighting Game 3DS 0.13.0 — DarknessMetal7.
+/* Aquela Galera The Fighting Game 3DS 0.14.0 — DarknessMetal7.
+ * 0.14.0: ANIMACAO FRAME A FRAME DESENHADA igual ao Mobile
+ * 0.20.0: 16 quadros novos desenhados por lutador (idle2/3,
+ * andar2/3, correr2/3, pular2, soco2/chute2 antecipacao,
+ * especial2 carregando, hit2, bloquear2, agachar2, cair2,
+ * taunt2, vitoria2; folhas mobile/tools/folhas-v20 das poses
+ * fieis aprovadas) num 2o atlas por lutador (<quem>2.t3s,
+ * frames f30-f45; o 1o atlas ja ocupava ~70% de 1024x1024).
+ * Clips sequenciam desenho de verdade e a intro da praca
+ * anima quadro a quadro igual ao Mobile (Alex ciclo de
+ * andar/antecipacao/soco, Mushi apanha em 2 quadros, amigos
+ * preocupados cada um no seu jeito). Darkness magrinho sem
+ * musculo, sem raposa. Logica/modos/PvP iguais aos da 0.13.0.
  * 0.13.0: FONTE E CORES DO NOME unificadas com a logo Opcao 1
  * aprovada em TODAS as telas (AQUELA branco brush inclinado,
  * GALERA roxo vibrante grande, THE FIGHTING GAME branco na
@@ -424,6 +436,12 @@
 #include "mushi_t3x.h"
 #include "alex_t3x.h"
 #include "fundos_t3x.h"
+#include "darkness2_t3x.h"
+#include "batuta2_t3x.h"
+#include "nuscas2_t3x.h"
+#include "piu2_t3x.h"
+#include "mushi2_t3x.h"
+#include "alex2_t3x.h"
 #include "audio.h"
 
 #define TOP_W 400
@@ -460,7 +478,12 @@ enum { FR_IDLE=0,FR_ANDAR=3,FR_CORRER=7,FR_PULAR=11,
  FR_SOCO_ANT=14,FR_SOCO=15,FR_CHUTE_ANT=16,FR_CHUTE=17,
  FR_ESP_ANT=18,FR_ESP=19,FR_HIT=20,FR_HIT2=21,FR_BLOCK=22,
  FR_AGACHAR=23,FR_CAIR=24,FR_CHAO=25,FR_LEVANTAR=26,
- FR_TAUNT=27,FR_VITORIA=28,FR_RETRATO=29 };
+ FR_TAUNT=27,FR_VITORIA=28,FR_RETRATO=29,
+ /* 0.14.0 quadros desenhados novos (2o atlas f30-f45) */
+ FR_IDLE2=30,FR_IDLE3=31,FR_ANDAR2=32,FR_ANDAR3=33,
+ FR_CORRER2=34,FR_CORRER3=35,FR_PULAR2=36,FR_SOCO2=37,
+ FR_CHUTE2=38,FR_ESP2=39,FR_HIT3=40,FR_BLOCK2=41,
+ FR_AGACHAR2=42,FR_CAIR2=43,FR_TAUNT2=44,FR_VITORIA2=45 };
 enum { TELA_TITULO,TELA_MENU,TELA_SELECAO,TELA_LUTA,TELA_OPCOES,TELA_CREDITOS,TELA_PVP,
        TELA_SPLASH,TELA_PONTOS,TELA_ENDING,TELA_INTRO,TELA_FORMATO };
 /* 0.11.0: o formato (tamTime 1..3) vale pra Arcade/VS CPU/
@@ -601,70 +624,70 @@ typedef struct { unsigned char frame,ticks; short dx,dy;
 #define SEM_HIT 0,0,0,0
 static const ClipQuadro CLIP_IDLE_Q[6]={
  CQ(FR_IDLE,7,0,0,100,100,0,0,-14,14,2,138,0,0,0,0),
- CQ(FR_IDLE+1,5,1,-3,99,101,3,0,-14,14,2,140,0,0,0,0),
- CQ(FR_IDLE+2,9,2,-5,98,102,5,0,-13,15,2,142,0,0,0,0),
- CQ(FR_IDLE+1,5,1,-3,99,101,2,0,-14,14,2,140,0,0,0,0),
+ CQ(FR_IDLE2,5,1,-3,99,101,3,0,-14,14,2,140,0,0,0,0),
+ CQ(FR_IDLE3,9,2,-5,98,102,5,0,-13,15,2,142,0,0,0,0),
+ CQ(FR_IDLE2,5,1,-3,99,101,2,0,-14,14,2,140,0,0,0,0),
  CQ(FR_IDLE,7,0,-1,100,100,0,0,-14,14,2,138,0,0,0,0),
- CQ(FR_IDLE+1,11,-1,1,101,99,-3,0,-15,13,2,136,0,0,0,0)};
+ CQ(FR_IDLE3,11,-1,1,101,99,-3,0,-15,13,2,136,0,0,0,0)};
 static const ClipQuadro CLIP_ANDAR_Q[8]={
  CQ(FR_ANDAR,4,-2,0,102,98,4,0,-13,15,2,136,0,0,0,0),
- CQ(FR_ANDAR+1,3,0,-3,100,100,6,0,-13,15,2,138,0,0,0,0),
- CQ(FR_ANDAR+2,5,2,-5,99,101,7,0,-12,16,2,140,0,0,0,0),
- CQ(FR_ANDAR+3,3,1,-2,100,100,5,0,-13,15,2,137,0,0,0,0),
+ CQ(FR_ANDAR3,3,0,-3,100,100,6,0,-13,15,2,138,0,0,0,0),
+ CQ(FR_ANDAR2,5,2,-5,99,101,7,0,-12,16,2,140,0,0,0,0),
+ CQ(FR_ANDAR3,3,1,-2,100,100,5,0,-13,15,2,137,0,0,0,0),
  CQ(FR_ANDAR,4,-2,0,102,98,4,0,-13,15,2,136,0,0,0,0),
- CQ(FR_ANDAR+1,3,0,-3,100,100,6,0,-13,15,2,138,0,0,0,0),
- CQ(FR_ANDAR+2,5,2,-5,99,101,7,0,-12,16,2,140,0,0,0,0),
- CQ(FR_ANDAR+3,4,1,-2,100,100,5,0,-13,15,2,137,0,0,0,0)};
+ CQ(FR_ANDAR3,3,0,-3,100,100,6,0,-13,15,2,138,0,0,0,0),
+ CQ(FR_ANDAR2,5,2,-5,99,101,7,0,-12,16,2,140,0,0,0,0),
+ CQ(FR_ANDAR3,4,1,-2,100,100,5,0,-13,15,2,137,0,0,0,0)};
 static const ClipQuadro CLIP_CORRER_Q[8]={
  CQ(FR_CORRER,3,2,1,105,96,11,0,-12,18,4,132,0,0,0,0),
- CQ(FR_CORRER+1,2,5,-4,103,98,13,1,-11,19,4,134,0,0,0,0),
- CQ(FR_CORRER+2,3,6,-7,101,100,14,0,-11,19,4,136,0,0,0,0),
- CQ(FR_CORRER+3,2,4,-3,102,99,12,1,-12,18,4,134,0,0,0,0),
+ CQ(FR_CORRER3,2,5,-4,103,98,13,1,-11,19,4,134,0,0,0,0),
+ CQ(FR_CORRER2,3,6,-7,101,100,14,0,-11,19,4,136,0,0,0,0),
+ CQ(FR_CORRER3,2,4,-3,102,99,12,1,-12,18,4,134,0,0,0,0),
  CQ(FR_CORRER,3,2,1,105,96,11,0,-12,18,4,132,0,0,0,0),
- CQ(FR_CORRER+1,2,5,-4,103,98,13,1,-11,19,4,134,0,0,0,0),
- CQ(FR_CORRER+2,3,6,-7,101,100,14,0,-11,19,4,136,0,0,0,0),
- CQ(FR_CORRER+3,2,4,-3,102,99,12,1,-12,18,4,134,0,0,0,0)};
+ CQ(FR_CORRER3,2,5,-4,103,98,13,1,-11,19,4,134,0,0,0,0),
+ CQ(FR_CORRER2,3,6,-7,101,100,14,0,-11,19,4,136,0,0,0,0),
+ CQ(FR_CORRER3,2,4,-3,102,99,12,1,-12,18,4,134,0,0,0,0)};
 static const ClipQuadro CLIP_PULAR_Q[5]={
- CQ(FR_AGACHAR,3,0,2,108,90,6,0,-16,16,0,104,0,0,0,0),
- CQ(FR_PULAR,4,3,-2,94,106,10,0,-13,13,8,138,0,0,0,0),
- CQ(FR_PULAR+1,5,2,0,98,102,6,0,-14,14,6,136,0,0,0,0),
- CQ(FR_PULAR+2,4,4,2,95,105,12,1,-13,14,4,134,0,0,0,0),
+ CQ(FR_AGACHAR2,3,0,2,108,90,6,0,-16,16,0,104,0,0,0,0),
+ CQ(FR_PULAR2,4,3,-2,94,106,10,0,-13,13,8,138,0,0,0,0),
+ CQ(FR_PULAR,5,2,0,98,102,6,0,-14,14,6,136,0,0,0,0),
+ CQ(FR_PULAR2,4,4,2,95,105,12,1,-13,14,4,134,0,0,0,0),
  CQ(FR_AGACHAR,4,0,3,110,88,4,0,-17,17,0,100,0,0,0,0)};
 static const ClipQuadro CLIP_SOCO_Q[5]={
- CQ(FR_IDLE,2,-4,1,98,99,-8,0,-15,12,2,136,0,0,0,0),
- CQ(FR_SOCO_ANT,2,-6,2,96,98,-11,0,-16,11,2,134,0,0,0,0),
+ CQ(FR_SOCO2,2,-4,1,98,99,-8,0,-15,12,2,136,0,0,0,0),
+ CQ(FR_SOCO2,2,-6,2,96,98,-11,0,-16,11,2,134,0,0,0,0),
  CQ(FR_SOCO,2,7,0,104,99,10,1,-12,16,2,136,6,34,58,86),
  CQ(FR_SOCO,1,9,0,106,98,12,1,-11,17,2,135,6,34,56,84),
- CQ(FR_IDLE+1,3,2,0,100,100,3,0,-14,14,2,138,0,0,0,0)};
+ CQ(FR_IDLE2,3,2,0,100,100,3,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_CHUTE_Q[5]={
- CQ(FR_IDLE,2,-4,2,98,98,-8,0,-15,12,2,135,0,0,0,0),
- CQ(FR_CHUTE_ANT,3,-6,3,96,97,-12,0,-16,11,2,133,0,0,0,0),
+ CQ(FR_CHUTE2,2,-4,2,98,98,-8,0,-15,12,2,135,0,0,0,0),
+ CQ(FR_CHUTE2,3,-6,3,96,97,-12,0,-16,11,2,133,0,0,0,0),
  CQ(FR_CHUTE,2,8,0,105,98,13,1,-12,17,2,135,8,42,24,50),
  CQ(FR_CHUTE,2,10,1,107,97,15,1,-11,18,2,134,8,42,22,48),
- CQ(FR_IDLE+1,4,2,1,100,99,4,0,-14,14,2,138,0,0,0,0)};
+ CQ(FR_IDLE2,4,2,1,100,99,4,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_ESPECIAL_Q[5]={
- CQ(FR_IDLE,3,-5,1,97,99,-9,0,-15,12,2,136,0,0,0,0),
- CQ(FR_ESP_ANT,3,-7,2,95,98,-12,0,-16,11,2,134,0,0,0,0),
+ CQ(FR_ESP2,3,-5,1,97,99,-9,0,-15,12,2,136,0,0,0,0),
+ CQ(FR_ESP2,3,-7,2,95,98,-12,0,-16,11,2,134,0,0,0,0),
  CQ(FR_ESP,2,8,0,105,99,11,1,-12,17,2,136,8,40,44,84),
  CQ(FR_ESP,2,10,0,107,98,13,1,-11,18,2,135,8,40,42,82),
- CQ(FR_IDLE+1,4,2,0,100,100,3,0,-14,14,2,138,0,0,0,0)};
+ CQ(FR_IDLE2,4,2,0,100,100,3,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_APANHAR_Q[4]={
- CQ(FR_HIT,3,-7,1,97,101,-12,0,-15,11,2,134,0,0,0,0),
- CQ(FR_HIT2,4,-11,3,95,102,-17,0,-16,10,2,132,0,0,0,0),
- CQ(FR_HIT,3,-8,2,97,101,-13,0,-15,11,2,133,0,0,0,0),
- CQ(FR_IDLE+1,4,-3,0,99,100,-5,0,-14,13,2,136,0,0,0,0)};
+ CQ(FR_HIT3,3,-7,1,97,101,-12,0,-15,11,2,134,0,0,0,0),
+ CQ(FR_HIT,4,-11,3,95,102,-17,0,-16,10,2,132,0,0,0,0),
+ CQ(FR_HIT3,3,-8,2,97,101,-13,0,-15,11,2,133,0,0,0,0),
+ CQ(FR_IDLE2,4,-3,0,99,100,-5,0,-14,13,2,136,0,0,0,0)};
 static const ClipQuadro CLIP_BLOQUEAR_Q[3]={
- CQ(FR_BLOCK,3,-4,1,98,99,-7,0,-16,12,2,135,0,0,0,0),
+ CQ(FR_BLOCK2,3,-4,1,98,99,-7,0,-16,12,2,135,0,0,0,0),
  CQ(FR_BLOCK,4,-7,2,96,98,-10,0,-17,11,2,134,0,0,0,0),
- CQ(FR_BLOCK,3,-3,0,99,100,-4,0,-15,13,2,136,0,0,0,0)};
+ CQ(FR_BLOCK2,3,-3,0,99,100,-4,0,-15,13,2,136,0,0,0,0)};
 static const ClipQuadro CLIP_AGACHAR_Q[3]={
- CQ(FR_IDLE,3,0,2,103,94,3,0,-16,16,0,112,0,0,0,0),
+ CQ(FR_AGACHAR2,3,0,2,103,94,3,0,-16,16,0,112,0,0,0,0),
  CQ(FR_AGACHAR,3,1,2,104,96,4,0,-17,17,0,96,0,0,0,0),
- CQ(FR_AGACHAR,6,1,1,102,100,4,0,-17,17,0,88,0,0,0,0)};
+ CQ(FR_AGACHAR2,6,1,1,102,100,4,0,-17,17,0,88,0,0,0,0)};
 static const ClipQuadro CLIP_CAIR_Q[6]={
- CQ(FR_HIT,3,-8,-4,95,104,-18,1,-15,12,4,132,0,0,0,0),
- CQ(FR_CAIR,4,-12,0,98,100,-14,1,-24,16,0,84,0,0,0,0),
- CQ(FR_CAIR,4,-15,3,102,94,-8,0,-32,22,0,52,0,0,0,0),
+ CQ(FR_HIT3,3,-8,-4,95,104,-18,1,-15,12,4,132,0,0,0,0),
+ CQ(FR_CAIR2,4,-12,0,98,100,-14,1,-24,16,0,84,0,0,0,0),
+ CQ(FR_CAIR2,4,-15,3,102,94,-8,0,-32,22,0,52,0,0,0,0),
  CQ(FR_CHAO,5,-16,4,104,92,0,0,-36,28,0,26,0,0,0,0),
  CQ(FR_CHAO,7,-16,4,102,95,0,0,-36,28,0,26,0,0,0,0),
  CQ(FR_CHAO,8,-15,4,100,98,0,0,-34,27,0,28,0,0,0,0)};
@@ -672,18 +695,18 @@ static const ClipQuadro CLIP_LEVANTAR_Q[5]={
  CQ(FR_CHAO,4,-14,4,102,94,0,0,-34,27,0,28,0,0,0,0),
  CQ(FR_LEVANTAR,4,-8,3,100,96,-6,0,-26,20,0,68,0,0,0,0),
  CQ(FR_LEVANTAR,3,-4,2,98,99,-4,0,-20,16,0,100,0,0,0,0),
- CQ(FR_AGACHAR,3,-1,2,103,95,2,0,-17,17,0,92,0,0,0,0),
- CQ(FR_IDLE,4,0,0,100,100,0,0,-14,14,2,138,0,0,0,0)};
+ CQ(FR_AGACHAR2,3,-1,2,103,95,2,0,-17,17,0,92,0,0,0,0),
+ CQ(FR_IDLE2,4,0,0,100,100,0,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_TAUNT_Q[4]={
- CQ(FR_TAUNT,6,0,0,100,100,2,0,-14,14,2,140,0,0,0,0),
+ CQ(FR_TAUNT2,6,0,0,100,100,2,0,-14,14,2,140,0,0,0,0),
  CQ(FR_TAUNT,5,1,-6,98,103,5,0,-13,15,2,144,0,0,0,0),
- CQ(FR_TAUNT,8,2,-9,97,105,7,0,-12,16,2,146,0,0,0,0),
- CQ(FR_TAUNT,6,0,-3,99,101,3,0,-14,14,2,142,0,0,0,0)};
+ CQ(FR_TAUNT2,8,2,-9,97,105,7,0,-12,16,2,146,0,0,0,0),
+ CQ(FR_IDLE2,6,0,-3,99,101,3,0,-14,14,2,142,0,0,0,0)};
 static const ClipQuadro CLIP_VITORIA_Q[4]={
- CQ(FR_VITORIA,7,0,0,100,100,2,0,-14,14,2,142,0,0,0,0),
+ CQ(FR_VITORIA2,7,0,0,100,100,2,0,-14,14,2,142,0,0,0,0),
  CQ(FR_VITORIA,5,1,-8,98,103,5,0,-13,15,2,146,0,0,0,0),
- CQ(FR_VITORIA,9,2,-12,97,105,7,0,-12,16,2,148,0,0,0,0),
- CQ(FR_VITORIA,6,0,-4,99,101,3,0,-14,14,2,144,0,0,0,0)};
+ CQ(FR_VITORIA2,9,2,-12,97,105,7,0,-12,16,2,148,0,0,0,0),
+ CQ(FR_IDLE3,6,0,-4,99,101,3,0,-14,14,2,144,0,0,0,0)};
 typedef struct { const char*nome; const ClipQuadro*q;
  int n,loop; } Clip;
 static const Clip CLIPS[N_CLIPS]={
@@ -768,7 +791,8 @@ typedef struct { float x,y,vx,vy; int vida,vidaMax,tipo; float tam; u32 cor; } F
 
 static C3D_RenderTarget *topTarget,*botTarget;
 static C2D_TextBuf textBuf;
-static C2D_SpriteSheet sheets[N_SELECAO],fundos; /* [6]=NULL: sombra */
+static C2D_SpriteSheet sheets[N_SELECAO],sheets2[N_SELECAO],fundos;
+ /* [6]=NULL: sombra; sheets2 = quadros desenhados 0.14.0 */
 static int tela=TELA_SPLASH,modo=MODO_ARCADE,menuSel=0,frame=0; /* 0.6.0 splash */
 static int selJogador=0,selCpu=1,skinJogador=0,skinCpu=0,roleta=0;
 static int arcadeIdx=0,arcadeOrdem[6],arcadeTotal=5;
@@ -909,6 +933,9 @@ static void texto(float x,float y,float e,u32 c,const char*s){C2D_Text t;
 static void textoCentro(float cx,float y,float e,u32 c,const char*s){
  texto(cx-larguraTexto(s,e)/2,y,e,c,s);}
 static C2D_Image imgLut(int quem,int frame){
+ /* frame>=30 mora no 2o atlas (quadros desenhados 0.14.0) */
+ if(frame>=30&&sheets2[quem])
+  return C2D_SpriteSheetGetImage(sheets2[quem],frame-30);
  return C2D_SpriteSheetGetImage(sheets[quem],frame);}
 /* 0.5.0 skins 2-5: variacao de cor arcade (palette swap) */
 static const u32 SKIN_TINT[5]={0,COR_CONST(255,120,90),
@@ -2407,7 +2434,7 @@ static void desenharTituloTopo(void){
    COR(90,40,0));}
  textoM("SELECT pontuacoes - parado entra a demonstracao",480,488,16,
   COR(205,190,230),0);
- textoM("versao 0.13.0",480,514,15,COR(170,155,205),0);}
+ textoM("versao 0.14.0",480,514,15,COR(170,155,205),0);}
 static void desenharMenuTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
  /* 0.13.0 menu igual ao Mobile: logo Opcao 1 larga no topo a
@@ -2432,7 +2459,7 @@ static void desenharMenuTopo(void){
    sel?COR(255,255,255):COR(226,216,248),-1);
   textoM(desc[i],488,y+28,14,
    sel?COR(255,238,238):COR(172,158,206),1);}
- textoM("versao 0.13.0 - D-pad escolhe, A confirma",52,532,14,
+ textoM("versao 0.14.0 - D-pad escolhe, A confirma",52,532,14,
   COR(200,180,230),-1);}
 /* placa inclinada grande das telas de formato/VS */
 static void placaFormato(float y,const char*nome,const char*desc,int sel){
@@ -2486,7 +2513,7 @@ static void desenharFormatoTopo(void){
   textoM("CONFIRMAR (A)",480,444,26,COR(255,255,255),0);
   textoM("Esquerda/direita muda - B volta",480,502,16,
    COR(190,170,225),0);}
- textoM("versao 0.13.0",480,530,14,COR(150,130,185),0);}
+ textoM("versao 0.14.0",480,530,14,COR(150,130,185),0);}
 static void desenharSelecaoTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
  rectM(240,0,480,452,CORA(6,3,16,96)); /* centro legivel */
@@ -2691,7 +2718,7 @@ static void desenharSelecaoTopo(void){
  else textoM(modo==MODO_PVP?(prontoLocal&&prontoRemoto?"COMECANDO...":
         prontoLocal?"AGUARDANDO AMIGO":"PRONTO (A)"):"LUTAR! >",
         480,503,modo==MODO_PVP&&prontoLocal?22:26,COR(255,255,255),0);
- textoM("versao 0.13.0",480,533,12,COR(150,130,185),0);
+ textoM("versao 0.14.0",480,533,12,COR(150,130,185),0);
  caixaM(10,496,186,40,CORA(12,6,28,240),COR(250,204,21));
  caixaM(764,496,186,40,CORA(12,6,28,240),COR(248,113,113));
  textoM("PLAYER",20,512,13,COR(255,255,255),-1);
@@ -3620,7 +3647,15 @@ static void desenharIntroTopo(void){
    "Carregando","Qua?!"};
   for(int k=0;k<4;k++){float ax=ax4[k];
    elipseM(ax-52,chao-5,104,14,CORA(0,0,0,130));
-   spriteT(amigos[k],0,t>2.55f?FR_BLOCK:frameIdleClip(amigos[k],k*11),
+   /* 0.14.0 amigos vivos quadro a quadro igual Mobile:
+    * idle respirando e preocupados cada um no seu jeito */
+   static const int cycIdle[4]={FR_IDLE,FR_IDLE2,FR_IDLE3,FR_IDLE2};
+   int poseAmigo=t<=2.55f?cycIdle[((int)(t*3)+k)%4]:
+    k==0?(((int)(t*2)%2==0)?FR_IDLE2:FR_IDLE3):
+    k==1?(((int)(t*3)%2==0)?FR_BLOCK2:FR_BLOCK):
+    k==2?(((int)(t*1.5f)%2==0)?FR_TAUNT2:FR_IDLE2):
+         (((int)(t*4)%2==0)?FR_HIT3:FR_TAUNT2);
+   spriteT(amigos[k],0,poseAmigo,
     ax,chao+4,196,ax<480?1:-1,0,1,1,COL_WHITE,0,0);
    if(t>2.7f&&t<5.6f)balaoM(ax,chao-272+(k%2)*38,falas[k]);}
   float av=(t-1.1f)/1.1f;if(av<0)av=0;if(av>1)av=1;
@@ -3629,10 +3664,17 @@ static void desenharIntroTopo(void){
   float rec=(t-2.55f)/0.45f;if(rec<0)rec=0;if(rec>1)rec=1;
   rec=(1-(1-rec)*(1-rec)*(1-rec))*46;
   float mushiX=566+rec;
-  int poseAlex=t<1.1f?frameIdleClip(5,0):
-   t<2.2f?FR_ANDAR+(frame/7)%4:
-   t<2.5f?FR_SOCO_ANT:t<2.95f?FR_SOCO:frameIdleClip(5,0);
-  int poseMushi=t>=2.55f?(t<2.85f?FR_HIT:FR_HIT2):frameIdleClip(4,0);
+  /* 0.14.0 Alex ciclo andar desenhado/antecipacao/soco,
+   * Mushi apanha em 2 quadros e se recupera (igual Mobile) */
+  static const int cycAndar[4]={FR_ANDAR,FR_ANDAR3,FR_ANDAR2,FR_ANDAR3};
+  static const int cycIdle3[3]={FR_IDLE,FR_IDLE2,FR_IDLE3};
+  int poseAlex=t<1.1f?cycIdle3[(int)(t*3)%3]:
+   t<2.2f?cycAndar[(int)((t-1.1f)*7)%4]:
+   t<2.5f?FR_SOCO2:t<2.95f?FR_SOCO:
+   t<3.4f?FR_IDLE2:cycIdle3[(int)(t*3)%3];
+  int poseMushi=t<2.5f?cycIdle3[(2+(int)(t*3))%3]:
+   t<2.8f?FR_HIT3:t<3.4f?FR_HIT:
+   t<4.0f?FR_IDLE2:cycIdle3[(int)(t*3)%3];
   elipseM(alexX-62,chao-6,124,17,CORA(0,0,0,145));
   elipseM(mushiX-62,chao-6,124,17,CORA(0,0,0,145));
   spriteT(5,0,poseAlex,alexX,chao+4,242,1,0,1,1,COL_WHITE,0,0);
@@ -3670,7 +3712,7 @@ static void desenharSplashTopo(void){
  placaMenuM(300,420,360,72,0);
  if(q>0.35f)textoM("By DarknessMetal7",480,448,30,
   COR(216,180,254),0);
- if(q>0.6f)textoM("versao 0.13.0",480,482,18,COR(150,130,185),0);
+ if(q>0.6f)textoM("versao 0.14.0",480,482,18,COR(150,130,185),0);
  rectM(0,0,960,540,CORA(0,0,0,(int)(200*(1-q)))); /* fade-in */}
 /* 0.6.0 PONTUACOES: placar arcade de 8 (salvo no SD). */
 static void desenharPontosTopo(void){
@@ -4401,7 +4443,7 @@ static void desenharPvpTopo(void){
   textoM(pvpDetalhe,480,318,19,COR(255,255,255),0);
   placaMenuM(350,368,260,56,0);
   textoM("VOLTAR (B)",480,404,26,COR(255,255,255),0);}
- textoM("versao 0.13.0",480,524,17,COR(150,130,185),0);}
+ textoM("versao 0.14.0",480,524,17,COR(150,130,185),0);}
 
 /* Tela de baixo: movimentos/comandos do personagem ESCOLHIDO
  * (Darkness os dele, Batuta os dele, Nuscas, Piu, Mushi, Alex), mais os
@@ -4593,11 +4635,20 @@ int main(void){
  sheets[3]=C2D_SpriteSheetLoadFromMem(piu_t3x,piu_t3x_size);
  sheets[4]=C2D_SpriteSheetLoadFromMem(mushi_t3x,mushi_t3x_size);
  sheets[5]=C2D_SpriteSheetLoadFromMem(alex_t3x,alex_t3x_size);
+ sheets2[0]=C2D_SpriteSheetLoadFromMem(darkness2_t3x,darkness2_t3x_size);
+ sheets2[1]=C2D_SpriteSheetLoadFromMem(batuta2_t3x,batuta2_t3x_size);
+ sheets2[2]=C2D_SpriteSheetLoadFromMem(nuscas2_t3x,nuscas2_t3x_size);
+ sheets2[3]=C2D_SpriteSheetLoadFromMem(piu2_t3x,piu2_t3x_size);
+ sheets2[4]=C2D_SpriteSheetLoadFromMem(mushi2_t3x,mushi2_t3x_size);
+ sheets2[5]=C2D_SpriteSheetLoadFromMem(alex2_t3x,alex2_t3x_size);
  fundos=C2D_SpriteSheetLoadFromMem(fundos_t3x,fundos_t3x_size);
  /* pixel definido estilo arcade: lutador sem borrao linear */
- for(int i=0;i<N_LUTADORES;i++)if(sheets[i])
+ for(int i=0;i<N_LUTADORES;i++){if(sheets[i])
   C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets[i],0).tex,
    GPU_NEAREST,GPU_NEAREST);
+  if(sheets2[i])
+  C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets2[i],0).tex,
+   GPU_NEAREST,GPU_NEAREST);}
  srand((unsigned)svcGetSystemTick());
  audioInit(); /* sem dspfirm: mudo, sem crash */
  carregarPontos(); /* 0.6.0 placar do SD (falhou = padrao) */
@@ -4776,6 +4827,6 @@ int main(void){
   C3D_FrameEnd(0);}
  pvpFecharTransporte(); /* fecha UDS/SOC se sair no meio do PvP */
  audioExit();
- for(int i=0;i<N_SELECAO;i++)if(sheets[i])C2D_SpriteSheetFree(sheets[i]);
+ for(int i=0;i<N_SELECAO;i++)if(sheets[i])C2D_SpriteSheetFree(sheets[i]);if(sheets2[i])C2D_SpriteSheetFree(sheets2[i]);
  if(fundos)C2D_SpriteSheetFree(fundos);
  C2D_TextBufDelete(textBuf);C2D_Fini();C3D_Fini();gfxExit();return 0;}
