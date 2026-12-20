@@ -32,7 +32,7 @@ jobs:
           # gfx.zip traz gfx/ + icon.png/banner.png/banner.wav/rsf na
           # raiz: sem icon.png a regra do .smdh some no make.
           unzip -o gfx.zip || python3 -m zipfile -e gfx.zip .
-          ls gfx; python3 .github/scripts/ajustar_fundos.py; python3 -c "import struct,glob; [print(f, struct.unpack('>II', open(f,'rb').read()[16:24])) for f in sorted(glob.glob('gfx/*.png'))]"
+          ls gfx
           test -f icon.png
           test -f banner.png
           test -f banner.wav
@@ -90,7 +90,7 @@ jobs:
           AUDIO=banner.wav
           echo "AUDIO=$AUDIO"
           bannertool makebanner -i "$BANNER" -a "$AUDIO" -o build/banner.bnr
-          bannertool makesmdh -s "Real Fighters" -l "Real Fighters" -p "DarknessMetal7" -i "$ICON" -o build/icon.icn
+          bannertool makesmdh -s "Aquela Galera" -l "Aquela Galera The Fighting Game" -p "DarknessMetal7" -i "$ICON" -o build/icon.icn
           test -f build/banner.bnr
           test -f build/icon.icn
           ELF=$(find . -maxdepth 3 -name "*.elf" | head -n 1)
