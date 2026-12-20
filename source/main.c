@@ -1,4 +1,45 @@
-/* 3DS 0.156.1 (AUDITORIA LOCAL): removido o array
+/* 3DS 0.156.2 (MORPH FANTASMA DO DARKNESS FORA +
+ * AGACHAR-MEIO DO ALEX): os intermediarios f66-f71
+ * do Darkness (folha D aprovada, poses f60-f65
+ * intocadas) eram a fusao 50/50 antiga da 0.126.0
+ * -- em f69 (agachado->avanco) e f70 (avanco->
+ * cruzados) apareciam DOIS corpos translucidos
+ * sobrepostos (alfa medio 145/141; f66-f68/f71
+ * 204-222, contra ~238 das poses). Regerados por
+ * deformacao alinhada faixa a faixa, fonte unica,
+ * a tecnica dos outros cinco (tools/gerar_frames_
+ * darkness_meios_v1562.py): um corpo so, opaco
+ * (alfa medio 233-239), maos em garra, mesmo
+ * canvas/posicao de cada meio -- atlas darkness3,
+ * empacotamento, heap linear (margem ~2,4MB) e
+ * offsets dos clips identicos, nenhum PNG novo
+ * (gfx.zip segue 569 entradas, so os 6 PNGs de
+ * meio mudam de bytes). Alex: FR_AGACHAR_MEIO dele
+ * recombinava o f42 (o mesmo desenho do
+ * FR_AGACHAR2, sem meio de verdade); agora le o
+ * alex_f160 (agachar-inicio da 0.151.0, meio-
+ * agachado aprovado, 90x168 igual ao f42 89x168)
+ * no atlas alex3 que ja existe (MEIO58 codigo 3,
+ * indice 13; fallback sem atlas = f23 agachar).
+ * Taunt/vitoria/tonto-meio genericos do Alex
+ * seguem recombinando f44/f45/f40: os clips
+ * proprios dele ja usam os meios da assinatura D
+ * e nao ha candidato existente na altura 208 dos
+ * genericos sem PNG novo/heap maior. Sem tocar
+ * frame data/dano/caixas/super 70/PvP v3
+ * SNAP_TAM 201/save 3 slots+autosave/Carregar
+ * jogo salvo/desbloqueio do Sombra apos zerar/
+ * Praca da Roldao/narrador pt-BR; folhas Darkness
+ * D, Batuta D, Nuscas D, Alex D, Piu C cordao
+ * reto, Mushi E, Sombra D, uma skin, magrinhos,
+ * sem raposa. Honestidade: folha gerada na
+ * direcao aprovada + intermediario derivado por
+ * deformacao; nao e desenho a mao quadro a quadro
+ * KOF 2002, nao e 100% nem igual ao video. Teste
+ * novo tools/test_morph_darkness_v1562.py. Sem
+ * upload, sem link: ainda nao e a vez do Guigo
+ * testar (falta CI + aparelho real + zerar ~3x).
+ * Antes: 0.156.1 (AUDITORIA LOCAL): removido o array
  * morto CENARIOS[4] (Aleatorio/Usina/Terror/Treino),
  * que ninguem lia e ja estava errado -- sem a Praca
  * da Roldao e com "Treino" no lugar de "Pratica";
@@ -5831,7 +5872,7 @@
 #include "sombra_t3x.h" /* 0.150.0 Sombra letra D */
 #include "audio.h"
 
-#define VERSAO_JOGO "0.156.1"
+#define VERSAO_JOGO "0.156.2"
 /* 0.155.0 heap comum enxuto (ver topo do arquivo):
  * sobrescreve o simbolo fraco do libctru; com o linear
  * em 0 o allocateHeaps entrega TODO o restante da
@@ -5994,8 +6035,9 @@ enum { FR_IDLE=0,FR_GUARDA1=1,FR_GUARDA2=2,FR_ANDAR=3,
  FR_APANHAR_MEIO=52,FR_BLOQUEAR_MEIO=53,
  FR_CAIR_MEIO=54,FR_LEVANTAR_MEIO=55,
  /* 0.58.0 frames novos agachar/taunt/vitoria
-  * (5 lutadores; Alex recombina f42/f44/f45, ver
-  * imgLut -- atlas dele sem folga de classe) */
+  * (5 lutadores; Alex: agachar-meio le o f160
+  * desde a 0.156.2, taunt/vitoria recombinam
+  * f44/f45, ver imgLut) */
  FR_AGACHAR_MEIO=56,FR_TAUNT_MEIO=57,
  FR_VITORIA_MEIO=58,
  /* 0.59.0 tonto-meio (5 lutadores; Alex recombina
@@ -15232,12 +15274,15 @@ static const signed char REACAO_SHEET[6][4]={
 static const signed char REACAO_IDX[6][4]={
  {6,11,12,7},{21,22,23,24},{11,12,13,14},
  {10,11,12,13},{11,12,13,14},{17,18,19,20}};
-/* 0.58.0 agachar/taunt/vitoria f56-f58 (idem) */
+/* 0.58.0 agachar/taunt/vitoria f56-f58 (idem);
+ * 0.156.2: agachar-meio do Alex (quem 5, k 0) le o
+ * alex_f160 no alex3 (codigo 3, indice 13) em vez
+ * de recombinar o f42 do FR_AGACHAR2 */
 static const signed char MEIO58_SHEET[6][3]={
- {5,5,5},{1,1,1},{5,5,5},{4,4,4},{4,4,4},{5,5,5}};
+ {5,5,5},{1,1,1},{5,5,5},{4,4,4},{4,4,4},{3,5,5}};
 static const signed char MEIO58_IDX[6][3]={
  {8,13,14},{31,32,33},{16,17,18},
- {14,15,16},{15,16,17},{7,9,10}};
+ {14,15,16},{15,16,17},{13,9,10}};
 /* 0.59.0 tonto-meio f59 (idem) */
 static const signed char TONTO59_SHEET[6]={5,1,5,4,4,5};
 static const signed char TONTO59_IDX[6]={
