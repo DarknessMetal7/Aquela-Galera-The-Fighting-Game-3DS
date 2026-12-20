@@ -1,4 +1,37 @@
-/* 3DS 0.156.2 (MORPH FANTASMA DO DARKNESS FORA +
+/* 3DS 0.156.3 (DECISOES DO GUIGO 2026-12-20: TERROR
+ * DO CHEFAO + SOCD ULTIMA APERTADA + PLATEIA FICA):
+ * (1) Corredor do Terror (ID 2) sai dos cenarios
+ * comuns (opcoes/aleatorio/PvP/attract so giram
+ * Usina do Metal/Pratica/Praca da Roldao) e vira o
+ * cenario da luta do chefao Sombra -- etapa final
+ * do Arcade (1v1/2v2/3v3, vence ate a opcao fixa)
+ * e onda do Sombra na Sobrevivencia (onda%7==0).
+ * ID preservado: save antigo com Terror na opcao
+ * abre como Aleatorio sem crash, replay/snapshot/
+ * PvP antigos com cenario 2 seguem desenhando o
+ * Terror (atlas/heap intocados, gfx.zip 569).
+ * (2) SOCD: vale a ULTIMA direcao apertada
+ * (last-input-priority) nos dois eixos, menus e
+ * luta (D-pad+Circle Pad, convidado PvP antigo);
+ * soltar a ultima volta pra outra segurada, sem
+ * re-disparar dash/pulo; mash/idade da guarda/hop
+ * pelo bruto (sem farm de defesa perfeita, igual
+ * antes); buffer le a direcao atual por cima da
+ * do aperto. Dois lados no MESMO quadro:
+ * direita/baixo vencem (desempate deterministico).
+ * (3) Plateia generica da Usina do Metal FICA
+ * como esta (decisao dele; nada mexido nela).
+ * Sem tocar frame data/dano/caixas/super 70/PvP
+ * v3 SNAP_TAM 201/save 3 slots+autosave/Carregar
+ * jogo salvo/Sombra apos zerar/narrador pt-BR;
+ * folhas Darkness D, Batuta D, Nuscas D, Alex D,
+ * Piu C cordao reto, Mushi E, Sombra D, uma skin,
+ * magrinhos, sem raposa. Teste novo
+ * tools/test_terror_socd_v1563.py. Sem devkitARM
+ * local o .cia so sai no CI + aparelho real --
+ * sem upload/link, ainda nao e a vez do Guigo
+ * testar, sem 100%/igual ao video.
+ * 3DS 0.156.2 (MORPH FANTASMA DO DARKNESS FORA +
  * AGACHAR-MEIO DO ALEX): os intermediarios f66-f71
  * do Darkness (folha D aprovada, poses f60-f65
  * intocadas) eram a fusao 50/50 antiga da 0.126.0
@@ -5872,7 +5905,7 @@
 #include "sombra_t3x.h" /* 0.150.0 Sombra letra D */
 #include "audio.h"
 
-#define VERSAO_JOGO "0.156.2"
+#define VERSAO_JOGO "0.156.3"
 /* 0.155.0 heap comum enxuto (ver topo do arquivo):
  * sobrescreve o simbolo fraco do libctru; com o linear
  * em 0 o allocateHeaps entrega TODO o restante da
@@ -13795,37 +13828,72 @@ static const char*CTL_NOME[6]={"A","B","X","Y","L","R"};
 static const u32 CTL_KEY[6]={KEY_A,KEY_B,KEY_X,KEY_Y,KEY_L,KEY_R};
 static const char*botaoDaAcao(int acao){
  return CTL_NOME[ctlBotao[acao]&7];}
-/* 0.70.0 LIMPEZA SOCD (paridade Mobile 0.77.0, padrao
- * de torneio): direcoes opostas seguradas ao mesmo
- * tempo se ANULAM no eixo (esq+dir = neutro, cima+
- * baixo = neutro); diagonal normal passa inteira.
- * No 3DS o oposto nasce da UNIAO D-pad + Circle Pad
- * (um pra cada lado), dos bits de um convidado PvP de
- * versao antiga e do buffer (direcao do aperto +
- * direcao atual). Antes resolvia por prioridade:
- * tras+frente DEFENDIA parado (walk-block sem andar),
- * baixo+cima+X soltava o unico agachado, frente+tras+X
- * saia direcional pra frente e o leitor do SUPER via
- * tras e resetava. O estado SEGURADO le o neutro; as
- * BORDAS (dash/pulo) so valem se a direcao esta ativa
- * no neutro (apertar o oposto nao cria dash/pulo e
- * soltar o oposto nao re-dispara o ja segurado); o
- * mash da tontura e a idade da guarda leem o BRUTO
- * (apertar/soltar o oposto sem soltar o tras nao
- * renova a janela da defesa perfeita) e o corte do
- * hop le o cima bruto (cima+baixo nao corta o pulo).
- * Soltou um lado, o outro volta no mesmo quadro. */
-static u32 limparDirecoesSocd(u32 k){
- if((k&(KEY_LEFT|KEY_RIGHT))==(KEY_LEFT|KEY_RIGHT))
-  k&=~(KEY_LEFT|KEY_RIGHT);
- if((k&(KEY_UP|KEY_DOWN))==(KEY_UP|KEY_DOWN))
-  k&=~(KEY_UP|KEY_DOWN);
+/* 0.156.3 SOCD ULTIMA APERTADA (decisao do Guigo
+ * 2026-12-20, substitui o neutro da 0.70.0,
+ * paridade Mobile 0.161.3): esquerda+direita (e
+ * cima+baixo) seguradas juntas, vale a ULTIMA
+ * direcao apertada no eixo; soltar a ultima volta
+ * pra outra se ainda segurada. No 3DS o oposto
+ * nasce da UNIAO D-pad + Circle Pad (um pra cada
+ * lado) e dos bits de um convidado PvP de versao
+ * antiga. Cada canal (local/remoto) guarda o
+ * bruto anterior e o vencedor de cada eixo: borda
+ * de subida do bruto vira o vencedor; vencedor
+ * solto com o oposto segurado, o oposto reassume.
+ * Os dois lados subindo no MESMO quadro:
+ * direita/baixo vencem (desempate deterministico).
+ * Diagonal normal passa inteira. O estado
+ * SEGURADO le o resolvido; as BORDAS (dash/pulo)
+ * so valem pra direcao vencedora (soltar a
+ * vencedora nao re-dispara o ja segurado); o mash
+ * da tontura, a idade da guarda e o corte do hop
+ * leem o BRUTO (sem farm de defesa perfeita).
+ * Menus: o loop principal resolve o segurado e
+ * filtra o down pra vencedora (ultima apertada
+ * move o foco; repeticao segue a vencedora). */
+typedef struct { u32 prev; int venceH,venceV; } SocdCanal;
+static SocdCanal socdLocal,socdRemoto;
+static u32 resolverDirecoesSocd(u32 k,SocdCanal*c){
+ u32 prev=c->prev;
+ if((k&KEY_LEFT)&&!(prev&KEY_LEFT))c->venceH=-1;
+ if((k&KEY_RIGHT)&&!(prev&KEY_RIGHT))c->venceH=1;
+ if((k&KEY_UP)&&!(prev&KEY_UP))c->venceV=-1;
+ if((k&KEY_DOWN)&&!(prev&KEY_DOWN))c->venceV=1;
+ if(c->venceH==-1&&!(k&KEY_LEFT))
+  c->venceH=(k&KEY_RIGHT)?1:0;
+ if(c->venceH==1&&!(k&KEY_RIGHT))
+  c->venceH=(k&KEY_LEFT)?-1:0;
+ if(c->venceV==-1&&!(k&KEY_UP))
+  c->venceV=(k&KEY_DOWN)?1:0;
+ if(c->venceV==1&&!(k&KEY_DOWN))
+  c->venceV=(k&KEY_UP)?-1:0;
+ if(!c->venceH)
+  c->venceH=(k&KEY_RIGHT)?1:(k&KEY_LEFT)?-1:0;
+ if(!c->venceV)
+  c->venceV=(k&KEY_DOWN)?1:(k&KEY_UP)?-1:0;
+ c->prev=k&(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN);
+ k&=~(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN);
+ if(c->venceH==-1)k|=KEY_LEFT;
+ if(c->venceH==1)k|=KEY_RIGHT;
+ if(c->venceV==-1)k|=KEY_UP;
+ if(c->venceV==1)k|=KEY_DOWN;
  return k;}
-/* fisico -> logico (so luta/pacote PvP; menus nao passam
- * aqui). Direcoes/START/SELECT atravessam, com o
- * segurado ja limpo SOCD (o down fica bruto: mash
- * conta aperto novo e dash/pulo sao barrados no
- * atualizarLutador pela direcao ativa no neutro).
+/* buffer do golpe: por eixo, a direcao ATUAL (a
+ * ultima apertada de verdade) vence a guardada no
+ * aperto; eixo sem direcao atual usa a do aperto */
+static u32 socdUniaoAtual(u32 atual,u32 guardado){
+ u32 r=atual|guardado;
+ if(atual&(KEY_LEFT|KEY_RIGHT))
+  r=(r&~(KEY_LEFT|KEY_RIGHT))|
+   (atual&(KEY_LEFT|KEY_RIGHT));
+ if(atual&(KEY_UP|KEY_DOWN))
+  r=(r&~(KEY_UP|KEY_DOWN))|(atual&(KEY_UP|KEY_DOWN));
+ return r;}
+/* fisico -> logico (so luta/pacote PvP; menus resolvem
+ * no loop principal). Direcoes/START/SELECT
+ * atravessam, com o segurado ja resolvido pelo SOCD
+ * ultima apertada (o down ja veio filtrado pra
+ * vencedora do loop; mash conta aperto novo).
  * MAX: baixo sintetico SO no frame do aperto (buffer
  * guarda em bufHeldF; segurar o botao nao agacha o
  * lutador) e vence o cima segurado (atalho nao vira
@@ -13834,8 +13902,8 @@ static void traduzirControles(u32 downF,u32 heldF,
  u32*downL,u32*heldL){
  u32 d=downF&(KEY_LEFT|KEY_RIGHT|KEY_UP|KEY_DOWN|
   KEY_START|KEY_SELECT);
- u32 h=limparDirecoesSocd(heldF&(KEY_LEFT|KEY_RIGHT|
-  KEY_UP|KEY_DOWN|KEY_START|KEY_SELECT));
+ u32 h=resolverDirecoesSocd(heldF&(KEY_LEFT|KEY_RIGHT|
+  KEY_UP|KEY_DOWN|KEY_START|KEY_SELECT),&socdLocal);
  static const u32 logico[4]={KEY_A,KEY_B,KEY_X,KEY_Y};
  for(int a=0;a<4;a++){
   if(downF&CTL_KEY[ctlBotao[a]])d|=logico[a];
@@ -14245,6 +14313,9 @@ static void carregarPontos(void){ /* SD: falhou = padrao */
   placarPontos[i]=pts[i];}
  if(temOpt){optTempo=opt[0];optDificuldade=opt[1];
   optSom=opt[2];optMusica=opt[3];optCenario=opt[4];
+  /* 0.156.3 save antigo com Terror (2) na opcao
+   * abre como Aleatorio, sem crash */
+  if(optCenario==2)optCenario=0;
   optHitbox=opt[5];}
  if(temCtl){for(int i=0;i<N_CTL;i++)ctlBotao[i]=ctl[i];
   optAnalogico=ctl[6];}
@@ -18837,21 +18908,29 @@ static int ehChefaoAtual(void){ /* o lut[1] de agora e o chefao */
 static const char*nomeCenario(int idx){
  return idx==1?"USINA DO METAL":idx==2?
   "CORREDOR DO TERROR":idx==4?"PRAÇA DA ROLDÃO":"PRÁTICA";} /* 0.153.0 nome visivel; ID 4 igual */
-/* 0.73.0 decisao central do cenario (paridade Mobile
- * 0.80.0): opcao fixa sempre manda; no Aleatorio a
- * Sobrevivencia alterna Praca/Usina a cada onda
- * vencida, o Arcade tem identidade (penultima luta
- * do Darkness na Praca da Turma, chefao Assombrado
- * na Usina do Metal) e VS/Treino/Desafios/PvP
- * sorteiam entre os 4 palcos. */
+/* 0.156.3 decisao central do cenario (decisoes do
+ * Guigo 2026-12-20, paridade Mobile 0.161.3): a
+ * luta do chefao Sombra -- etapa final do Arcade
+ * e onda do Sombra na Sobrevivencia -- e sempre
+ * no Corredor do Terror (2), vencendo ate a opcao
+ * fixa. Nos comuns o Terror nao entra: opcao fixa
+ * manda (1 Usina/3 Pratica/4 Praca da Roldao), no
+ * Aleatorio a Sobrevivencia alterna Praca/Usina,
+ * a penultima do Arcade (Darkness) e na Praca e
+ * VS/Treino/Desafios/PvP sorteiam entre os 3
+ * comuns. IDs antigos preservados (save/replay/
+ * PvP com 2 abrem desenhando o Terror). */
 static int escolherCenario(void){
- if(optCenario>=1&&optCenario<=4)return optCenario;
+ if(arcadeEtapaFinal())return 2; /* chefao: Terror */
+ if(sobrevivenciaAtivo&&sobrevivenciaOponente()==
+    IDX_ASSOMBRADO)return 2; /* onda do Sombra */
+ if(optCenario==1||optCenario==3||optCenario==4)
+  return optCenario;
  if(sobrevivenciaAtivo)
   return ondasVencidas%2==0?4:1; /* praca/usina */
- if(modo==MODO_ARCADE){
-  if(arcadeEtapaFinal())return 1; /* chefao: Usina */
-  if(arcadePenultimo())return 4; /* Darkness: Praca */}
- return 1+rand()%4;}
+ if(arcadePenultimo())return 4; /* Darkness: Praca */
+ {static const int comuns[3]={1,3,4};
+  return comuns[rand()%3];}}
 /* define o lutador do lado a partir do time; se for o
  * chefao final, aplica vida x1.6 (dano/IA leem chefaoAtivo) */
 static void definirDoTime(int lado){
@@ -19006,7 +19085,8 @@ static void iniciarAttract(void){
  selCpu=pares[attractRodada%8][1];
  skinJogador=0;skinCpu=0;
  vsPendente=1;iniciarLuta();
- cenarioAtual=1+(attractRodada%4); /* 0.73.0 gira os 4 */
+ {static const int comuns[3]={1,3,4};
+  cenarioAtual=comuns[attractRodada%3];} /* 0.156.3 demo sem Terror */
  attractRodada++;
  attractAtivo=1;attractTimer=1680;pausado=0;
  mostrandoComandos=0;roleta=0;
@@ -21612,9 +21692,9 @@ static void atualizarLutador(int idx,u32 down,u32 held){
    if(segundoCd&&decCd<=6&&decCd<l->atkStartup&&
       iniciarEmpurraoCD(idx)){
     bufDownF[idx]=0;bufTimerF[idx]=0;down&=~(KEY_A|KEY_B);}}
-  /* 0.70.0 SOCD: cima apertado com baixo segurado nao
-   * pula nem fica no buffer (soltar o baixo nao
-   * re-dispara); cima ativo no neutro bufferiza igual */
+  /* 0.156.3 SOCD ultima apertada: cima apertado com
+   * baixo segurado vira o vencedor e pula; soltar o
+   * cima devolve o baixo (agacha) sem re-disparar */
   if(!(held&KEY_UP))down&=~KEY_UP;
   if(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP)){
    bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=8; /* 0.16.0 buffer unico 8f = Mobile */}
@@ -21635,7 +21715,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
   if(humano){u32 bd=down,bh=held;
    if(!(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP))&&bufTimerF[idx]>0&&bufDownF[idx]){
     bd=bufDownF[idx];
-    bh=limparDirecoesSocd(held|bufHeldF[idx]); /* 0.70.0 */
+    bh=socdUniaoAtual(held,bufHeldF[idx]); /* 0.156.3 */
     bufTimerF[idx]=0;bufDownF[idx]=0;} /* usa o buffer */
    esq=held&KEY_LEFT;dir=held&KEY_RIGHT;cima=bd&KEY_UP;
    xEsq=bh&KEY_LEFT;xDir=bh&KEY_RIGHT;
@@ -23804,7 +23884,8 @@ static void atualizarLuta(u32 down,u32 held){
     somTocar(pausado?SOM_MENU_CONFIRMAR:SOM_MENU_VOLTAR,-1);}}
   /* 0.46.0 sem input ha >30f: solta o segurado do amigo
    * (nao anda/defende sozinho ate o timeout de 6s) */
-  if(frame-pvpUltimoInput>30)remotoHeld=remotoHeldBruta=0;
+  if(frame-pvpUltimoInput>30){remotoHeld=remotoHeldBruta=0;
+   socdRemoto.prev=0;socdRemoto.venceH=socdRemoto.venceV=0;}
   /* 0.46.0 convidado pula a tela VS com A igual ao host;
    * down fora da luta nao fica armado pro 1o frame dela */
   if(fase==FASE_VS&&(remotoDown&KEY_A))down|=KEY_A;
@@ -26363,7 +26444,7 @@ static void desenharComandosTopo(void){
  snprintf(dyn1[2],96,"%s+%s/%s CD derruba · blockstun %s cancela (30)",
   botaoDaAcao(CTL_SOCO),botaoDaAcao(CTL_CHUTE),
   botaoDaAcao(CTL_CD),botaoDaAcao(CTL_ESP));
- snprintf(dyn1[4],96,"OPÇÕES: controles/acessível/Praça da Roldão · REPLAYS: X fixa");
+ snprintf(dyn1[4],96,"Opostas: vale a última · Terror é o palco do chefão");
  snprintf(dyn1[5],96,
   "SUPER (70): baixo,frente x2 + %s · 5 golpes no chão",
   botaoDaAcao(CTL_ESP)); /* 0.62.0 */
@@ -28203,8 +28284,8 @@ static void desenharOpcoesTopo(void){
    else if(i==3)snprintf(buf,sizeof(buf),"%s",optMusica?"Ligada":"Desligada");
    else if(i==4)snprintf(buf,sizeof(buf),"%s",
     optCenario==0?"Aleatório":optCenario==1?"Usina do Metal":
-    optCenario==2?"Terror":optCenario==3?"Prática":
-    "Praça da Roldão"); /* 0.73.0 palco; nome 0.153.0 */
+    optCenario==3?"Prática":
+    "Praça da Roldão"); /* 0.156.3 Terror fora das opcoes */
    else if(i==5)snprintf(buf,sizeof(buf),"%s",optHitbox?"Ligada":"Desligada");
    else snprintf(buf,sizeof(buf),"Slot %d",slotEscolhido);
    if(i==optSel){textoM("<",618,y+9,25,COR(250,204,21),0);
@@ -30077,10 +30158,12 @@ static void pvpTratarPacote(const u8 *buf,int len){
     if(pvpInputSeqValido&&d>=3)downBits|=p[3];
     if(!pvpInputSeqValido)downBits|=p[2]|p[3]; /* 1os envios */
     pvpInputSeqValido=1;pvpUltimoInputSeq=p[4];}
-   /* 0.70.0 convidado antigo mandando opostos: host
-    * limpa o segurado e guarda o bruto p/ idade/hop */
+   /* 0.156.3 convidado antigo mandando opostos: host
+    * resolve pela ultima apertada (canal remoto) e
+    * guarda o bruto p/ idade/hop */
    remotoHeldBruta=bitsParaTeclas(p[0]);
-   remotoHeld=limparDirecoesSocd(remotoHeldBruta);
+   remotoHeld=resolverDirecoesSocd(remotoHeldBruta,
+    &socdRemoto);
    remotoDown|=bitsParaTeclas(downBits);
    pvpUltimoInput=frame;}
   break;
@@ -30962,10 +31045,20 @@ int main(void){
    if(cp.dx>limX)analog|=KEY_RIGHT;if(cp.dx<-limX)analog|=KEY_LEFT;
    if(cp.dy>limY)analog|=KEY_UP;if(cp.dy<-limY)analog|=KEY_DOWN;}
   down|=analog&~analogPrev;held|=analog;analogPrev=analog;
+  /* 0.156.3 SOCD ultima apertada (menus e luta): o
+   * canal local resolve o segurado e o down de
+   * direcao so passa pra vencedora -- apertar o
+   * oposto com um lado segurado move pra ele;
+   * soltar a vencedora nao gera down novo */
+  u32 heldResolvido=resolverDirecoesSocd(held,&socdLocal);
+  down=(down&~(KEY_UP|KEY_DOWN|KEY_LEFT|KEY_RIGHT))|
+   (down&heldResolvido&(KEY_UP|KEY_DOWN|KEY_LEFT|KEY_RIGHT));
   /* segurar o D-pad repete nos menus/selecao (responsivo,
-   * sem afetar a luta nem a digitacao do IP) */
+   * sem afetar a luta nem a digitacao do IP); a
+   * repeticao segue a direcao vencedora do SOCD */
   {static u32 repDir=0;static int repTimer=0;
-   u32 dirHeld=held&(KEY_UP|KEY_DOWN|KEY_LEFT|KEY_RIGHT);
+   u32 dirHeld=heldResolvido&
+    (KEY_UP|KEY_DOWN|KEY_LEFT|KEY_RIGHT);
    int telaMenu=tela==TELA_MENU||tela==TELA_FORMATO||
     tela==TELA_SELECAO||tela==TELA_OPCOES||
     tela==TELA_REPLAYS; /* 0.76.0 */
@@ -31176,7 +31269,11 @@ int main(void){
     if(d&&optSel==1)optDificuldade=(optDificuldade+3+d)%3;
     if(d&&optSel==2)optSom=!optSom;
     if(d&&optSel==3)optMusica=!optMusica;
-    if(d&&optSel==4)optCenario=(optCenario+5+d)%5; /* 0.73.0 */
+    if(d&&optSel==4){ /* 0.156.3 ciclo so dos comuns:
+     * Aleatorio/Usina/Pratica/Praca (Terror e do chefao) */
+     static const int ciclo[4]={0,1,3,4};int ci=0;
+     for(int k=0;k<4;k++)if(ciclo[k]==optCenario)ci=k;
+     optCenario=ciclo[(ci+4+d)%4];}
     if(d&&optSel==5)optHitbox=!optHitbox;
     if(d&&optSel==6){ /* 0.148.0 escolhe o slot */
      slotEscolhido=(slotEscolhido-1+3+d)%3+1;
