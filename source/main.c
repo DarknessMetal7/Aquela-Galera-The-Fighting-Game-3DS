@@ -1,3 +1,97 @@
+/* 3DS 0.148.0 (3 SLOTS DE SAVE + ATLAS DIVIDIDOS,
+ * pedido do Guigo + CI run 50574656904). SLOTS: o
+ * progresso mora em 3 slots no SD -- zeradas/Sombra
+ * RFZE1, placar RFPT3, desafios RFDS1 e recorde de
+ * Sobrevivencia RFSV1 por slot, todos atomicos com
+ * checksum como ja eram; opcoes/controles (dentro do
+ * RFPT3 gravado), acessibilidade RFAC1, boneco RFBG1
+ * e replays seguem globais. Slot 1 = arquivos atuais
+ * SEM sufixo (real-fighters-zeradas.txt etc): o save
+ * de hoje vira o slot 1 na migracao, sem perder o
+ * desbloqueio do Sombra nem nada; slots 2/3 ganham
+ * sufixo -2/-3 nos mesmos nomes. O slot ATIVO fica
+ * gravado em arquivo proprio RFSL1 (atomico +
+ * checksum); sem RFSL1 vale o slot 1. Zerou uma vez
+ * num slot, o Sombra fica liberado NAQUELE slot pra
+ * sempre (zeradas>=1 no arquivo dele); slot vazio
+ * comeca bloqueado, sem apagar o desbloqueio dos
+ * outros. Salvar automatico ao voltar ao menu depois
+ * do final grava no slot ATIVO e avisa qual. Opcoes >
+ * "Carregar jogo salvo": esquerda/direita escolhe o
+ * slot (1/2/3), a ajuda mostra ativo/vazio/zeradas/
+ * Sombra de cada um e A carrega o escolhido e volta
+ * ao menu pra comecar de novo; trocar de slot salva
+ * o progresso do slot atual antes (se a zerada nao
+ * gravar no SD, a troca e cancelada com aviso, sem
+ * perder desbloqueio). Da pausa nao carrega, igual a
+ * 0.147.0. ATLAS: o CI falhou no tex3ds com "No atlas
+ * solution found" no darkness.t3x -- o atlas tinha 30
+ * frames e ~798k px (frames largos do corpo novo) e
+ * o empacotador do tex3ds nao achou solucao em
+ * 1024x1024, embora a area coubesse; darkness2
+ * (~803k), mushi (~817k), piu (~779k) e nuscas
+ * (~732k) estavam na mesma faixa de risco (batuta
+ * ~666k e alex ~599k passaram no mesmo CI). Os 5
+ * foram divididos em metades logicas de ~340-430k px
+ * (darkness f00-f15 + darkness4 f16-f29; darkness2
+ * f30-f44 + darkness5 f45-f58; nuscas f00-f19 +
+ * nuscas4 f20-f29/f51-f55; piu f00-f20 + piu4
+ * f21-f29/f51-f59; mushi f00-f19 + mushi4
+ * f20-f29/f51-f59), mesmos PNGs sem tocar pixel,
+ * imgLut traduz frame->atlas/indice com fallback
+ * igual ao de antes; cada metade empacota com folga
+ * (skyline ~550/1024) e a textura estimada segue
+ * ~30,6/32MB (SystemMode 64MB, leve no Old 3DS).
+ * gfx.zip 463 -> 468 (5 .t3s novos, nenhum PNG novo).
+ * Frame data/dano/caixas/PvP v3 SNAP_TAM 201/replay/
+ * gameplay intactos, pt-BR. Testes novos
+ * tools/test_slots_save.py + tools/test_atlas_
+ * dividido.py + suite completa. Sem devkitARM local
+ * o .cia so sai no CI + teste no 3DS real -- ainda
+ * nao e a vez do Guigo testar, sem upload). */
+/* 3DS 0.147.0 (SALVAR AUTOMATICO ao voltar ao
+ * menu principal depois de zerar/ver o final +
+ * item "Carregar jogo salvo" nas Opcoes pra
+ * comecar de novo com o Sombra desbloqueado se
+ * ja zerou uma vez; pedido do Guigo). Zerar
+ * (registrarZeradaArcade) e ver o final
+ * (iniciarEnding) armam salvarAutoPendente; a
+ * transicao pra TELA_MENU (aoVoltarMenuPrincipal,
+ * qualquer caminho: ending->pontuacoes->menu
+ * incluso) salva o jogo inteiro -- zeradas/
+ * Sombra RFZE1 + placar/opcoes/controles RFPT3
+ * + desafios RFDS1 + Sobrevivencia RFSV1 +
+ * acessibilidade RFAC1 + boneco RFBG1, todos
+ * atomicos com checksum como ja eram -- e avisa
+ * no menu. Se o SD falhar, a pendencia fica e
+ * cada volta ao menu tenta de novo (a zerada
+ * continua valendo na sessao e ja salvava na
+ * hora desde a 0.146.0; isto e a rede de toda
+ * volta). Opcoes > JOGO ganha a 7a linha exata
+ * "Carregar jogo salvo" (A confirma; valor
+ * mostra Aperte A e a ajuda diz zeradas/Sombra
+ * liberado ou bloqueado): recarrega todos os
+ * arquivos do SD, limpa flags de corrida, volta
+ * ao menu principal no ARCADE pra comecar de
+ * novo -- Sombra jogavel se zeradas>=1 no save,
+ * bloqueado com aviso claro se ainda nao zerou
+ * (selecao herdada bloqueada volta pro Darkness).
+ * Da pausa nao carrega (avisa voltar ao menu:
+ * nao abandona a luta sem querer). Sem arquivo
+ * de zeradas valido, nao inventa desbloqueio:
+ * vale o da sessao, com aviso honesto. Folha
+ * nova do Sombra segue NAO aplicada (aguardando
+ * a letra do Guigo), nenhum PNG novo, textura
+ * inalterada (~30,8/32MB, SystemMode 64MB),
+ * frame data/dano/caixas/PvP v3 SNAP_TAM 201/
+ * replay/gameplay intactos, pt-BR. Teste novo
+ * tools/test_salvar_carregar_jogo.py (harness C
+ * real: zerou->libera->volta ao menu salva->
+ * persiste->carrega com Sombra; sem zerada
+ * carrega bloqueado; SD falhando tenta de novo)
+ * + suite completa. Sem devkitARM local o .cia
+ * so sai no CI + teste no 3DS real -- ainda nao
+ * e a vez do Guigo testar, sem upload). */
 /* 3DS 0.146.0 (SOMBRA: chefao com nome novo e
  * JOGAVEL SO DEPOIS DE ZERAR o Arcade uma vez;
  * pedido do Guigo). Visivel vira SOMBRA em tudo
@@ -5388,9 +5482,14 @@
 #include "alex3_t3x.h" /* 0.139.0 desenho D Alex */
 #include "piu3_t3x.h" /* 0.141.0 desenho C Piu */
 #include "mushi3_t3x.h" /* 0.143.0 desenho E Mushi */
+#include "darkness4_t3x.h" /* 0.148.0 metade do darkness */
+#include "darkness5_t3x.h" /* 0.148.0 metade do darkness2 */
+#include "nuscas4_t3x.h" /* 0.148.0 metade do nuscas */
+#include "piu4_t3x.h" /* 0.148.0 metade do piu */
+#include "mushi4_t3x.h" /* 0.148.0 metade do mushi */
 #include "audio.h"
 
-#define VERSAO_JOGO "0.146.0"
+#define VERSAO_JOGO "0.148.0"
 /* 0.43.0 CENARIOS VIVOS: teto de primitivas NOVAS por
  * quadro na Usina (pior caso combo+K.O.: plateia extra
  * 0, flash 2, confete 18, barris 4x16=64, faiscas de
@@ -13181,6 +13280,12 @@ static C2D_SpriteSheet nuscas3; /* 0.137.0 desenho D (f60-f71, so Nuscas) */
 static C2D_SpriteSheet alex3; /* 0.139.0 desenho D (f56-f67, so Alex) */
 static C2D_SpriteSheet piu3; /* 0.141.0 desenho C (f60-f71, so Piu) */
 static C2D_SpriteSheet mushi3; /* 0.143.0 desenho E (f60-f71, so Mushi) */
+/* 0.148.0 metades dos atlas grandes (tex3ds nao
+ * empacotava ~800k px): sheets4[quem] = 2a metade do
+ * sheet1 (Darkness/Nuscas/Piu/Mushi; Batuta/Alex nao
+ * dividiram, NULL) e darkness5 = 2a metade do
+ * darkness2; ver imgLut */
+static C2D_SpriteSheet sheets4[N_SELECAO],darkness5;
  /* [6]=NULL: sombra; sheets2 = quadros 0.14.0; retratos =
   * atlas 0.24.4 dos retratos fixos 64x64 do HUD Opcao A */
 static int tela=TELA_SPLASH,modo=MODO_ARCADE,menuSel=0,frame=0; /* 0.6.0 splash */
@@ -13476,6 +13581,23 @@ static int selBloqueadoAte=0; /* aviso ate este frame */
 static int sombraLiberado(void){return zeradasArcade>0;}
 static int escolhaBloqueada(int escolha){
  return escolha==IDX_ASSOMBRADO&&!sombraLiberado();}
+/* 0.147.0 salvar automatico + carregar jogo salvo:
+ * pendencia armada ao zerar/ver o final, gravada
+ * na volta ao menu principal; aviso curto no menu
+ * e nas Opcoes (ate este frame) */
+static int salvarAutoPendente=0;
+static char jogoSalvoAviso[96]="";
+static int jogoSalvoAvisoAte=0;
+/* 0.148.0 3 slots de save: slotAtivo (1..3) e onde o
+ * progresso (zeradas/placar/desafios/Sobrevivencia)
+ * le/grava; slotEscolhido e o cursor das Opcoes;
+ * info cacheada pra UI nao ler o SD a cada quadro
+ * (zeradas -1 = sem arquivo valido; existe = algum
+ * arquivo de progresso valido naquele slot) */
+static int slotAtivo=1,slotEscolhido=1;
+static int slotInfoZeradas[3]={-1,-1,-1};
+static int slotInfoExiste[3]={0,0,0};
+static int telaAnterior=TELA_SPLASH;
 static void registrarZeradaArcade(void); /* def. apos lut */
 /* 0.71.0 SOBREVIVENCIA: flag sobre o VS CPU (modo segue
  * MODO_VERSUS, tamTime=1); onda/vencidas/pontos da
@@ -13622,6 +13744,15 @@ static int gravarAtomico(const char*tmp,const char*bak,
  if(fflush(f)!=0)ok=0;if(fclose(f)!=0)ok=0;
  if(!ok)remove(arq); /* parcial novo nao fica */
  return ok;}
+/* 0.148.0 caminho do arquivo de progresso do slot:
+ * slot 1 usa o nome de sempre (migracao: o save atual
+ * E o slot 1, versao antiga le igual); slots 2/3 tem
+ * sufixo -2/-3 antes da extensao. base sem extensao,
+ * ex. "real-fighters-zeradas", ext "txt"/"tmp"/"bak" */
+static void caminhoSlot(char*buf,int tam,const char*base,
+ int slot,const char*ext){
+ if(slot<=1)snprintf(buf,(size_t)tam,"sdmc:/%s.%s",base,ext);
+ else snprintf(buf,(size_t)tam,"sdmc:/%s-%d.%s",base,slot,ext);}
 static int lerSaveArquivo(const char*caminho,int quem[N_PONTOS],
  int pts[N_PONTOS],int opt[6],int*temOpt,int ctl[7],
  int*temCtl){
@@ -13666,8 +13797,13 @@ static int lerSaveArquivo(const char*caminho,int quem[N_PONTOS],
 static void carregarPontos(void){ /* SD: falhou = padrao */
  int quem[N_PONTOS],pts[N_PONTOS],opt[6],temOpt=0;
  int ctl[7],temCtl=0;
- if(!lerSaveArquivo(SAVE_ARQ,quem,pts,opt,&temOpt,ctl,&temCtl)&&
-    !lerSaveArquivo(SAVE_BAK,quem,pts,opt,&temOpt,ctl,&temCtl))
+ char arq[64],bak[64]; /* 0.148.0 placar do slot ativo */
+ caminhoSlot(arq,sizeof(arq),"real-fighters-pontos",
+  slotAtivo,"txt");
+ caminhoSlot(bak,sizeof(bak),"real-fighters-pontos",
+  slotAtivo,"bak");
+ if(!lerSaveArquivo(arq,quem,pts,opt,&temOpt,ctl,&temCtl)&&
+    !lerSaveArquivo(bak,quem,pts,opt,&temOpt,ctl,&temCtl))
   return;
  for(int i=0;i<N_PONTOS;i++){placarQuem[i]=quem[i];
   placarPontos[i]=pts[i];}
@@ -13698,7 +13834,14 @@ static void salvarPontos(void){ /* SD: falhou = segue o jogo */
  unsigned chk=saveChecksum(buf,n);
  n=fmtAnexar(buf,sizeof(buf),n,"CHK %08x\n",chk);
  if(n<0)return;
- gravarAtomico(SAVE_TMP,SAVE_BAK,SAVE_ARQ,buf,n);}
+{char arq[64],tmp[64],bak[64]; /* 0.148.0 slot ativo */
+  caminhoSlot(arq,sizeof(arq),"real-fighters-pontos",
+   slotAtivo,"txt");
+  caminhoSlot(tmp,sizeof(tmp),"real-fighters-pontos",
+   slotAtivo,"tmp");
+  caminhoSlot(bak,sizeof(bak),"real-fighters-pontos",
+   slotAtivo,"bak");
+  gravarAtomico(tmp,bak,arq,buf,n);}}
 static void registrarPontos(void){ /* 1x por corrida do Arcade */
  pontosNovoIdx=-1;
  if(pontosRegistrado||pontosArcade<=0)return;
@@ -13817,8 +13960,13 @@ static int lerDesafiosArquivo(const char*caminho,
  *feitos=v;return 1;}
 static void carregarDesafios(void){
  unsigned long long v=0;
- if(lerDesafiosArquivo(DESAFIOS_ARQ,&v)||
-    lerDesafiosArquivo(DESAFIOS_BAK,&v))
+ char arq[64],bak[64]; /* 0.148.0 desafios do slot */
+ caminhoSlot(arq,sizeof(arq),"real-fighters-desafios",
+  slotAtivo,"txt");
+ caminhoSlot(bak,sizeof(bak),"real-fighters-desafios",
+  slotAtivo,"bak");
+ if(lerDesafiosArquivo(arq,&v)||
+    lerDesafiosArquivo(bak,&v))
   desafiosFeitos=v;}
 static void salvarDesafios(void){
  char buf[128];
@@ -13828,8 +13976,14 @@ static void salvarDesafios(void){
  unsigned chk=saveChecksum(buf,n);
  n=fmtAnexar(buf,sizeof(buf),n,"CHK %08x\n",chk);
  if(n<0)return;
- gravarAtomico(DESAFIOS_TMP,DESAFIOS_BAK,DESAFIOS_ARQ,
-  buf,n);}
+{char arq[64],tmp[64],bak[64]; /* 0.148.0 slot ativo */
+  caminhoSlot(arq,sizeof(arq),"real-fighters-desafios",
+   slotAtivo,"txt");
+  caminhoSlot(tmp,sizeof(tmp),"real-fighters-desafios",
+   slotAtivo,"tmp");
+  caminhoSlot(bak,sizeof(bak),"real-fighters-desafios",
+   slotAtivo,"bak");
+  gravarAtomico(tmp,bak,arq,buf,n);}}
 /* 0.68.0 sequencias do boneco em arquivo PROPRIO
  * (RFBG1 + checksum, atomico .tmp->.bak->principal):
  * RFPT3/RFDS1/replay intactos. Carga valida TUDO num
@@ -13972,8 +14126,13 @@ static int lerSobrevivenciaArquivo(const char*caminho,
  *quem=q;*ondas=o;*pontos=pt;return 1;}
 static void carregarSobrevivencia(void){
  int q=0,o=0,pt=0;
- if(lerSobrevivenciaArquivo(SOBREV_ARQ,&q,&o,&pt)||
-    lerSobrevivenciaArquivo(SOBREV_BAK,&q,&o,&pt)){
+ char arq[64],bak[64]; /* 0.148.0 recorde do slot */
+ caminhoSlot(arq,sizeof(arq),
+  "real-fighters-sobrevivencia",slotAtivo,"txt");
+ caminhoSlot(bak,sizeof(bak),
+  "real-fighters-sobrevivencia",slotAtivo,"bak");
+ if(lerSobrevivenciaArquivo(arq,&q,&o,&pt)||
+    lerSobrevivenciaArquivo(bak,&q,&o,&pt)){
   sobrevivenciaRecordeQuem=q;
   sobrevivenciaRecordeOndas=o;
   sobrevivenciaRecordePontos=pt;}}
@@ -13987,7 +14146,14 @@ static void salvarSobrevivencia(void){
  unsigned chk=saveChecksum(buf,n);
  n=fmtAnexar(buf,sizeof(buf),n,"CHK %08x\n",chk);
  if(n<0)return;
- gravarAtomico(SOBREV_TMP,SOBREV_BAK,SOBREV_ARQ,buf,n);}
+{char arq[64],tmp[64],bak[64]; /* 0.148.0 slot ativo */
+  caminhoSlot(arq,sizeof(arq),
+   "real-fighters-sobrevivencia",slotAtivo,"txt");
+  caminhoSlot(tmp,sizeof(tmp),
+   "real-fighters-sobrevivencia",slotAtivo,"tmp");
+  caminhoSlot(bak,sizeof(bak),
+   "real-fighters-sobrevivencia",slotAtivo,"bak");
+  gravarAtomico(tmp,bak,arq,buf,n);}}
 /* 0.72.0 acessibilidade em arquivo PROPRIO (RFAC1 +
  * checksum, atomico .tmp->.bak->principal igual aos
  * outros): RFPT3/RFDS1/RFBG1/RFSV1/replay intactos
@@ -14062,11 +14228,17 @@ static int lerZeradasArquivo(const char*caminho,int*z){
  if(*p=='\r')p++;if(*p!='\n')return 0;p++;
  if(!lerLinhaChk(&p,tudo))return 0;
  *z=v;return 1;}
-static void carregarZeradas(void){
+static int carregarZeradas(void){ /* 0.147.0: 1 = leu do SD */
  int z=0;
- if(lerZeradasArquivo(ZERADAS_ARQ,&z)||
-    lerZeradasArquivo(ZERADAS_BAK,&z))
-  zeradasArcade=z;}
+ char arq[64],bak[64]; /* 0.148.0 zeradas do slot ativo */
+ caminhoSlot(arq,sizeof(arq),"real-fighters-zeradas",
+  slotAtivo,"txt");
+ caminhoSlot(bak,sizeof(bak),"real-fighters-zeradas",
+  slotAtivo,"bak");
+ if(lerZeradasArquivo(arq,&z)||
+    lerZeradasArquivo(bak,&z)){
+  zeradasArcade=z;return 1;}
+ return 0;} /* sem arquivo valido: nao inventa nem apaga */
 static int salvarZeradas(void){
  char buf[128];
  int n=fmtAnexar(buf,sizeof(buf),0,
@@ -14075,8 +14247,206 @@ static int salvarZeradas(void){
  unsigned chk=saveChecksum(buf,n);
  n=fmtAnexar(buf,sizeof(buf),n,"CHK %08x\n",chk);
  if(n<0)return 0;
- return gravarAtomico(ZERADAS_TMP,ZERADAS_BAK,
-  ZERADAS_ARQ,buf,n);}
+{char arq[64],tmp[64],bak[64]; /* 0.148.0 slot ativo */
+  caminhoSlot(arq,sizeof(arq),"real-fighters-zeradas",
+   slotAtivo,"txt");
+  caminhoSlot(tmp,sizeof(tmp),"real-fighters-zeradas",
+   slotAtivo,"tmp");
+  caminhoSlot(bak,sizeof(bak),"real-fighters-zeradas",
+   slotAtivo,"bak");
+  return gravarAtomico(tmp,bak,arq,buf,n);}}
+/* 0.148.0 SLOT ATIVO em arquivo proprio (RFSL1 +
+ * checksum, atomico .tmp->.bak->principal igual aos
+ * outros): diz em qual dos 3 slots o progresso esta.
+ * Sem arquivo valido vale o slot 1 -- e o save atual
+ * (arquivos sem sufixo) ja E o slot 1, entao a
+ * migracao nao copia nem apaga nada e o desbloqueio
+ * do Sombra fica onde estava. */
+#define SLOT_ARQ "sdmc:/real-fighters-slot.txt"
+#define SLOT_TMP "sdmc:/real-fighters-slot.tmp"
+#define SLOT_BAK "sdmc:/real-fighters-slot.bak"
+static int lerSlotArquivo(const char*caminho,int*s){
+ FILE*f=fopen(caminho,"r");if(!f)return 0;
+ char tudo[256];int n=0;size_t lidos;
+ while(n<(int)sizeof(tudo)-1&&
+  (lidos=fread(tudo+n,1,sizeof(tudo)-1-n,f))>0)n+=(int)lidos;
+ int erro=ferror(f);fclose(f);
+ if(erro||n<=0||n>=(int)sizeof(tudo)-1)return 0;
+ tudo[n]=0;
+ const char*p=NULL;
+ if(!lerMagic(&p,tudo,"RFSL1"))return 0;int v=-1;
+ if(!esperaTexto(&p,"ATIVO"))return 0;
+ if(!lerInteiroSeguro(&p,&v))return 0;
+ if(v<1||v>3)return 0;
+ if(*p=='\r')p++;if(*p!='\n')return 0;p++;
+ if(!lerLinhaChk(&p,tudo))return 0;
+ *s=v;return 1;}
+static void carregarSlotAtivo(void){
+ int s=1;
+ if(lerSlotArquivo(SLOT_ARQ,&s)||
+    lerSlotArquivo(SLOT_BAK,&s))slotAtivo=s;
+ else slotAtivo=1; /* migracao: save atual = slot 1 */
+ slotEscolhido=slotAtivo;}
+static int salvarSlotAtivo(void){
+ char buf[128];
+ int n=fmtAnexar(buf,sizeof(buf),0,
+  "RFSL1\nATIVO %d\n",slotAtivo);
+ if(n<0)return 0;
+ unsigned chk=saveChecksum(buf,n);
+ n=fmtAnexar(buf,sizeof(buf),n,"CHK %08x\n",chk);
+ if(n<0)return 0;
+ return gravarAtomico(SLOT_TMP,SLOT_BAK,SLOT_ARQ,buf,n);}
+/* info dos 3 slots pra UI (cache: ler o SD so ao
+ * abrir o jogo, entrar nas Opcoes e depois de
+ * salvar/carregar/zerar -- nunca a cada quadro).
+ * existe = algum arquivo de progresso valido;
+ * zeradas = contador do RFZE1 ou -1 sem arquivo */
+static void atualizarInfoSlots(void){
+ for(int s=1;s<=3;s++){
+  char arq[64],bak[64];int z=-1,existe=0;
+  caminhoSlot(arq,sizeof(arq),"real-fighters-zeradas",
+   s,"txt");
+  caminhoSlot(bak,sizeof(bak),"real-fighters-zeradas",
+   s,"bak");
+  if(lerZeradasArquivo(arq,&z)||
+     lerZeradasArquivo(bak,&z))existe=1;
+  else z=-1;
+  if(!existe){int quem[N_PONTOS],pts[N_PONTOS],opt[6];
+   int temOpt=0,ctl[7],temCtl=0;
+   caminhoSlot(arq,sizeof(arq),"real-fighters-pontos",
+    s,"txt");
+   caminhoSlot(bak,sizeof(bak),"real-fighters-pontos",
+    s,"bak");
+   if(lerSaveArquivo(arq,quem,pts,opt,&temOpt,ctl,
+      &temCtl)||lerSaveArquivo(bak,quem,pts,opt,
+      &temOpt,ctl,&temCtl))existe=1;}
+  if(!existe){unsigned long long v=0;
+   caminhoSlot(arq,sizeof(arq),"real-fighters-desafios",
+    s,"txt");
+   caminhoSlot(bak,sizeof(bak),"real-fighters-desafios",
+    s,"bak");
+   if(lerDesafiosArquivo(arq,&v)||
+      lerDesafiosArquivo(bak,&v))existe=1;}
+  if(!existe){int q=0,o=0,pt=0;
+   caminhoSlot(arq,sizeof(arq),
+    "real-fighters-sobrevivencia",s,"txt");
+   caminhoSlot(bak,sizeof(bak),
+    "real-fighters-sobrevivencia",s,"bak");
+   if(lerSobrevivenciaArquivo(arq,&q,&o,&pt)||
+      lerSobrevivenciaArquivo(bak,&q,&o,&pt))existe=1;}
+  slotInfoZeradas[s-1]=z;slotInfoExiste[s-1]=existe;}}
+/* progresso zerado pra entrar num slot vazio (ou
+ * trocar de slot): placar/desafios/recorde/zeradas
+ * voltam ao padrao ANTES de ler os arquivos do slot;
+ * opcoes/controles/acessibilidade/boneco globais nao
+ * sao tocados aqui */
+static void resetProgressoSlot(void){
+ static const int quemPadrao[N_PONTOS]={0,1,4,5,2,3,6,0};
+ static const int ptsPadrao[N_PONTOS]={50000,42000,35000,
+  28000,22000,16000,10000,5000};
+ for(int i=0;i<N_PONTOS;i++){
+  placarQuem[i]=quemPadrao[i];
+  placarPontos[i]=ptsPadrao[i];}
+ desafiosFeitos=0;
+ sobrevivenciaRecordeQuem=0;
+ sobrevivenciaRecordeOndas=0;
+ sobrevivenciaRecordePontos=0;
+ zeradasArcade=0;sombraLiberadaAgora=0;}
+/* 0.147.0 JOGO SALVO = o conjunto dos arquivos do
+ * SD que ja existiam (RFZE1 zeradas/Sombra, RFPT3
+ * placar/opcoes/controles, RFDS1 desafios, RFSV1
+ * Sobrevivencia, RFAC1 acessibilidade, RFBG1
+ * boneco): salvar automatico grava todos, o item
+ * "Carregar jogo salvo" le todos de volta. Nenhum
+ * formato novo, versao antiga le o que ja lia. */
+static void replayLerInfo(void); /* def. na biblioteca */
+static void jogoSalvoAvisar(const char*txt){
+ snprintf(jogoSalvoAviso,sizeof(jogoSalvoAviso),"%s",txt);
+ jogoSalvoAvisoAte=frame+300;} /* ~5s de aviso */
+static int salvarJogoAutomatico(void){
+ if(!salvarAutoPendente||attractAtivo)return 0;
+ salvarPontos();salvarDesafios();salvarSobrevivencia();
+ salvarAcessibilidade();salvarBonecoRec();
+ zeradaSalva=salvarZeradas(); /* o desbloqueio decide */
+ if(zeradaSalva){salvarAutoPendente=0;
+  salvarSlotAtivo(); /* 0.148.0 slot ativo persistido */
+  atualizarInfoSlots();
+  {char buf[96]; /* 0.148.0 avisa em qual slot salvou */
+   snprintf(buf,sizeof(buf),sombraLiberado()?
+    "Jogo salvo automaticamente no slot %d · Sombra liberado":
+    "Jogo salvo automaticamente no slot %d",slotAtivo);
+   jogoSalvoAvisar(buf);}
+  return 1;}
+ /* SD falhou: pendencia fica, proxima volta tenta */
+ jogoSalvoAvisar(
+  "Não deu pra salvar no SD · tenta de novo ao voltar ao menu");
+ return 0;}
+/* toda transicao pra TELA_MENU passa por aqui (loop
+ * principal): depois de zerar/ver o final, a volta
+ * ao menu principal salva sozinha, qualquer que
+ * seja o caminho (ending->pontuacoes->menu e o
+ * normal); ficar no menu nao regrava */
+static void aoVoltarMenuPrincipal(void){
+ if(tela==TELA_MENU&&telaAnterior!=TELA_MENU)
+  salvarJogoAutomatico();
+ telaAnterior=tela;}
+/* Opcoes > "Carregar jogo salvo" (0.148.0: escolhe
+ * um dos 3 slots com esquerda/direita, A carrega):
+ * le o SD de volta e comeca de novo no menu
+ * principal (ARCADE). Zerou uma vez naquele slot
+ * (zeradas>=1 no arquivo dele) = Sombra desbloqueado
+ * jogavel e fica liberado; slot vazio/nunca zerou =
+ * continua bloqueado, com aviso claro, sem apagar o
+ * desbloqueio dos outros slots. Trocar de slot salva
+ * o progresso do slot atual antes; se a zerada atual
+ * nao gravar no SD, a troca e cancelada (nada se
+ * perde). Devolve 1 se o Sombra esta liberado no
+ * slot carregado. */
+static int carregarJogoSalvoSlot(int slot){
+ if(slot<1||slot>3)slot=1;
+ int trocou=slot!=slotAtivo;
+ if(trocou){
+  /* guarda o slot atual antes de sair dele */
+  salvarPontos();salvarDesafios();
+  salvarSobrevivencia();
+  if(zeradasArcade>0&&!salvarZeradas()){
+   jogoSalvoAvisar(
+    "Não deu pra salvar o slot atual no SD · troca cancelada");
+   atualizarInfoSlots();
+   return sombraLiberado();}
+  salvarAutoPendente=0;
+  slotAtivo=slot;slotEscolhido=slot;
+  resetProgressoSlot(); /* vazio = comeca do zero */
+  salvarSlotAtivo();}
+ carregarPontos();carregarDesafios();
+ carregarSobrevivencia();carregarAcessibilidade();
+ carregarBonecoRec();
+ int leuZeradas=carregarZeradas();
+ replayLerInfo(); /* biblioteca de replays acompanha */
+ desafiosAtivo=0;sobrevivenciaAtivo=0;optVeioDaPausa=0;
+ zeradaRegistrada=0;sombraLiberadaAgora=0;
+ if(escolhaBloqueada(selJogador))selJogador=0;
+ if(escolhaBloqueada(selCpu))selCpu=selJogador==0?1:0;
+ menuSel=0;tela=TELA_MENU; /* comecar de novo */
+ atualizarInfoSlots();
+ {char buf[112];
+  if(sombraLiberado()&&leuZeradas)
+   snprintf(buf,sizeof(buf),
+    "Slot %d carregado · zeradas: %d · Sombra liberado: comece de novo!",
+    slotAtivo,zeradasArcade);
+  else if(sombraLiberado())
+   snprintf(buf,sizeof(buf),
+    "Sombra liberado nesta sessão · save do slot %d não achado no SD",
+    slotAtivo);
+  else if(trocou&&!slotInfoExiste[slotAtivo-1])
+   snprintf(buf,sizeof(buf),
+    "Slot %d vazio · Sombra bloqueado: zere o Arcade uma vez",
+    slotAtivo);
+  else snprintf(buf,sizeof(buf),
+   "Slot %d carregado · Sombra bloqueado: zere o Arcade uma vez",
+   slotAtivo);
+  jogoSalvoAvisar(buf);}
+ return sombraLiberado();}
 /* 1x por corrida (derrota/empate/abandonar): recorde
  * e por ondas vencidas; empatou, desempata pontos */
 static void registrarSobrevivencia(void){
@@ -14097,6 +14467,7 @@ static void registrarSobrevivencia(void){
  * recorde no SD e a cutscene nao soma ponto (sem farm) */
 static void iniciarEnding(void){
  registrarZeradaArcade(); /* 0.146.0 rede 1x */
+ salvarAutoPendente=1; /* 0.147.0 viu o final: salva no menu */
  if(zeradaRegistrada&&!zeradaSalva)
   zeradaSalva=salvarZeradas(); /* SD voltou: tenta */
  endingQuem=ehTime()?timeJog[0]:selJogador;
@@ -14420,38 +14791,44 @@ static const int FRAME_EQ_SHEET1[21]={0,6,3,3,7,7,11,15,17,19,
 static const int FRAME_EQ_SHEET2[30]={30,30,30,32,32,32,31,34,
  34,34,34,36,36,36,37,37,38,38,39,39,40,40,41,42,43,43,43,
  44,45,30}; /* 0-29 -> equivalente em 30-45 */
-/* 0.57.0 reacao f52-f55: atlas/indice por lutador (sem
- * dobrar classe nem abrir fileira; gerar_frames_reacao) */
+/* 0.57.0 reacao f52-f55 + 0.148.0 atlas divididos:
+ * codigo do atlas onde o frame mora -- 1 = sheet1
+ * (1a metade), 2 = sheet2 (1a metade), 4 = sheets4
+ * (2a metade do sheet1), 5 = darkness5 (2a metade do
+ * darkness2) -- e o indice dentro dele. Os frames sao
+ * os mesmos PNGs de antes, so mudaram de atlas. */
 static const signed char REACAO_SHEET[6][4]={
- {2,1,1,2},{2,2,2,2},{1,1,1,1},
- {1,1,1,1},{1,1,1,1},{2,2,2,2}};
+ {5,5,5,5},{2,2,2,2},{4,4,4,4},
+ {4,4,4,4},{4,4,4,4},{2,2,2,2}};
 static const signed char REACAO_IDX[6][4]={
- {21,31,32,22},{21,22,23,24},{31,32,33,34},
- {31,32,33,34},{31,32,33,34},{22,23,24,25}};
-/* 0.58.0 agachar/taunt/vitoria f56-f58: atlas/indice
- * por lutador (sem dobrar classe nem abrir fileira;
- * Alex sem frame novo -- atlas sem folga -- recombina
- * os equivalentes f42/f44/f45 do sheet2) */
+ {6,11,12,7},{21,22,23,24},{11,12,13,14},
+ {10,11,12,13},{11,12,13,14},{22,23,24,25}};
+/* 0.58.0 agachar/taunt/vitoria f56-f58 (idem) */
 static const signed char MEIO58_SHEET[6][3]={
- {2,1,1},{1,1,1},{2,2,2},{1,1,1},{1,1,1},{2,2,2}};
+ {5,5,5},{1,1,1},{2,2,2},{4,4,4},{4,4,4},{2,2,2}};
 static const signed char MEIO58_IDX[6][3]={
- {23,33,34},{31,32,33},{21,22,23},
- {35,36,37},{35,36,37},{12,14,15}};
-/* 0.59.0 tonto-meio f59: atlas/indice por lutador
- * (sem dobrar classe; Alex recombina o f40 do
- * sheet2 -- atlas dele sem folga de classe) */
-static const signed char TONTO59_SHEET[6]={2,1,2,1,1,2};
+ {8,13,14},{31,32,33},{21,22,23},
+ {14,15,16},{15,16,17},{12,14,15}};
+/* 0.59.0 tonto-meio f59 (idem) */
+static const signed char TONTO59_SHEET[6]={5,1,2,4,4,2};
 static const signed char TONTO59_IDX[6]={
- 24,34,24,38,38,10};
+ 9,34,24,17,18,10};
+/* 0.148.0 pulo-meio f51: atlas/indice por lutador */
+static const signed char PULO51_SHEET[6]={5,1,4,4,4,2};
+static const signed char PULO51_IDX[6]={10,30,10,9,10,21};
 /* 0.69.0 contagem REAL de imagens de cada atlas (a
- * mesma dos arquivos .t3s, conferida no teste): todo indice
- * e validado contra ela antes do GetImage -- atlas que
- * falhou ao carregar ou indice fora vira frame
- * equivalente do outro atlas, nunca leitura fora do
- * limite. Ordem: Darkness/Batuta/Nuscas/Piu/Mushi/Alex.
- * Alex sheet1 tem SO 30 (f51 dele mora no sheet2/21). */
-static const signed char ATLAS_N1[6]={35,35,35,39,39,30};
-static const signed char ATLAS_N2[6]={25,25,25,21,21,26};
+ * mesma dos arquivos .t3s, conferida no teste): todo
+ * indice e validado contra ela antes do GetImage.
+ * Ordem: Darkness/Batuta/Nuscas/Piu/Mushi/Alex.
+ * 0.148.0 N1/N2 sao as 1as metades dos atlas
+ * divididos; ATLAS_N4 e a 2a metade do sheet1 (0 =
+ * nao dividiu) e ATLAS_CORTE1 o frame onde ela
+ * comeca (99 = sheet1 inteiro num atlas so). */
+static const signed char ATLAS_N1[6]={16,35,20,21,20,30};
+static const signed char ATLAS_N2[6]={15,25,25,21,21,26};
+static const signed char ATLAS_N4[6]={14,0,15,18,19,0};
+static const signed char ATLAS_CORTE1[6]={16,99,20,21,20,99};
+#define ATLAS_DARK5_N 15 /* 0.148.0 2a metade darkness2 */
 #define ATLAS_DARK3_N 12 /* 0.126.0 f60-f71 desenho D */
 #define ATLAS_BATUTA3_N 12 /* 0.135.0 f60-f71 desenho D Batuta */
 #define ATLAS_NUSCAS3_N 12 /* 0.137.0 f60-f71 desenho D Nuscas */
@@ -14463,156 +14840,100 @@ static const signed char ATLAS_N2[6]={25,25,25,21,21,26};
 #define ATLAS_RETRATOS_N 6 /* um retrato por lutador */
 static int imgAtlasOk(C2D_SpriteSheet sheet,int idx,int n){
  return sheet&&idx>=0&&idx<n;}
+/* 0.148.0 imagem pelo codigo do atlas (1/2/4/5) com
+ * indice validado; devolve 1 e preenche *img, ou 0
+ * se aquele atlas nao carregou/indice fora */
+static int imgAtlasCodigo(int quem,int codigo,int idx,
+ C2D_Image*img){
+ C2D_SpriteSheet sheet=NULL;int n=0;
+ if(codigo==1){sheet=sheets[quem];n=ATLAS_N1[quem];}
+ else if(codigo==2){sheet=sheets2[quem];n=ATLAS_N2[quem];}
+ else if(codigo==4){sheet=sheets4[quem];n=ATLAS_N4[quem];}
+ else if(codigo==5&&quem==0){
+  sheet=darkness5;n=ATLAS_DARK5_N;}
+ if(!imgAtlasOk(sheet,idx,n))return 0;
+ *img=C2D_SpriteSheetGetImage(sheet,idx);return 1;}
+/* frame logico do sheet1 (0-29): 1a metade no sheets,
+ * 2a metade (frame>=corte) no sheets4 */
+static int imgFolha1(int quem,int frame,C2D_Image*img){
+ if(frame>=ATLAS_CORTE1[quem])
+  return imgAtlasCodigo(quem,4,
+   frame-ATLAS_CORTE1[quem],img);
+ return imgAtlasCodigo(quem,1,frame,img);}
+/* posicao logica do sheet2 (frame-30): Darkness
+ * pos>=15 mora no darkness5 */
+static int imgFolha2(int quem,int pos,C2D_Image*img){
+ if(quem==0&&pos>=15)
+  return imgAtlasCodigo(quem,5,pos-15,img);
+ return imgAtlasCodigo(quem,2,pos,img);}
 static C2D_Image imgLut(int quem,int frame){
+ C2D_Image img;img.tex=NULL;img.subtex=NULL;
  if(quem<0)quem=0;if(quem>=N_LUTADORES)quem=N_LUTADORES-1;
  if(frame<0)frame=0;if(frame>131)frame=131; /* 0.143.0 f131 */
- if(frame>=120){ /* desenho E Mushi: so quem==4 tem;
-  * sem o atlas mushi3 (ou outro lutador
-  * pedindo) cai na guarda aprovada f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==4&&imgAtlasOk(mushi3,frame-120,
-     ATLAS_MUSHI3_N))
-   return C2D_SpriteSheetGetImage(mushi3,frame-120);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
- if(frame>=108){ /* desenho C Piu: so quem==3 tem;
-  * sem o atlas piu3 (ou outro lutador
-  * pedindo) cai na guarda aprovada f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==3&&imgAtlasOk(piu3,frame-108,
-     ATLAS_PIU3_N))
-   return C2D_SpriteSheetGetImage(piu3,frame-108);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
- if(frame>=96){ /* desenho D Alex: so quem==5 tem;
-  * sem o atlas alex3 (ou outro lutador
-  * pedindo) cai na guarda aprovada f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==5&&imgAtlasOk(alex3,frame-96,
-     ATLAS_ALEX3_N))
-   return C2D_SpriteSheetGetImage(alex3,frame-96);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
- if(frame>=84){ /* desenho D Nuscas: so quem==2 tem;
-  * sem o atlas nuscas3 (ou outro lutador
-  * pedindo) cai na guarda aprovada f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==2&&imgAtlasOk(nuscas3,frame-84,
-     ATLAS_NUSCAS3_N))
-   return C2D_SpriteSheetGetImage(nuscas3,frame-84);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
- if(frame>=72){ /* desenho D Batuta: so quem==1 tem;
-  * sem o atlas batuta3 (ou outro lutador
-  * pedindo) cai na guarda aprovada f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==1&&imgAtlasOk(batuta3,frame-72,
-     ATLAS_BATUTA3_N))
-   return C2D_SpriteSheetGetImage(batuta3,frame-72);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
- if(frame>=60){ /* desenho D: so o Darkness tem;
-  * sem o atlas darkness3 (ou outro lutador
-  * pedindo) cai no cruzado aprovado f0 do
-  * sheet1, nunca indice fora do limite */
-  if(quem==0&&imgAtlasOk(darkness3,frame-60,
-     ATLAS_DARK3_N))
-   return C2D_SpriteSheetGetImage(darkness3,frame-60);
-  if(imgAtlasOk(sheets[quem],0,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],0);
-  if(imgAtlasOk(sheets2[quem],0,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],0);}
+ if(frame>=60){ /* desenho novo f60+ por lutador
+  * (atlas *3 proprio); sem ele cai na guarda f0 */
+  C2D_SpriteSheet sheet3=NULL;int base=0,n3=0;
+  if(frame>=120){sheet3=mushi3;base=120;
+   n3=ATLAS_MUSHI3_N;if(quem!=4)sheet3=NULL;}
+  else if(frame>=108){sheet3=piu3;base=108;
+   n3=ATLAS_PIU3_N;if(quem!=3)sheet3=NULL;}
+  else if(frame>=96){sheet3=alex3;base=96;
+   n3=ATLAS_ALEX3_N;if(quem!=5)sheet3=NULL;}
+  else if(frame>=84){sheet3=nuscas3;base=84;
+   n3=ATLAS_NUSCAS3_N;if(quem!=2)sheet3=NULL;}
+  else if(frame>=72){sheet3=batuta3;base=72;
+   n3=ATLAS_BATUTA3_N;if(quem!=1)sheet3=NULL;}
+  else{sheet3=darkness3;base=60;
+   n3=ATLAS_DARK3_N;if(quem!=0)sheet3=NULL;}
+  if(imgAtlasOk(sheet3,frame-base,n3))
+   return C2D_SpriteSheetGetImage(sheet3,frame-base);
+  if(imgFolha1(quem,0,&img))return img;
+  if(imgFolha2(quem,0,&img))return img;
+  return img;}
  if(frame==59){ /* 0.59.0 tonto-meio */
-  if(TONTO59_SHEET[quem]==1){
-   if(imgAtlasOk(sheets[quem],TONTO59_IDX[quem],
-      ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets[quem],TONTO59_IDX[quem]);
-   if(imgAtlasOk(sheets2[quem],10,ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets2[quem],10);} /* equivalente f40 */
-  else{
-   if(imgAtlasOk(sheets2[quem],TONTO59_IDX[quem],
-      ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets2[quem],TONTO59_IDX[quem]);
-   if(imgAtlasOk(sheets[quem],20,ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets[quem],20);}} /* equivalente f20 hit */
- if(frame>=56){int k=frame-56;
-  if(MEIO58_SHEET[quem][k]==1){
-   if(imgAtlasOk(sheets[quem],MEIO58_IDX[quem][k],
-      ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets[quem],MEIO58_IDX[quem][k]);
+  int cod=TONTO59_SHEET[quem];
+  if(imgAtlasCodigo(quem,cod,TONTO59_IDX[quem],&img))
+   return img;
+  if(cod==1||cod==4){ /* equivalente f40 no sheet2 */
+   if(imgFolha2(quem,10,&img))return img;}
+  else if(imgFolha1(quem,20,&img))return img;
+  return img;}
+ if(frame>=56){int k=frame-56; /* agachar/taunt/vitoria */
+  int cod=MEIO58_SHEET[quem][k];
+  if(imgAtlasCodigo(quem,cod,MEIO58_IDX[quem][k],&img))
+   return img;
+  if(cod==1||cod==4){
    int eq=k==0?12:k==1?14:15;
-   if(imgAtlasOk(sheets2[quem],eq,ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(sheets2[quem],eq);}
-  else{
-   if(imgAtlasOk(sheets2[quem],MEIO58_IDX[quem][k],
-      ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets2[quem],MEIO58_IDX[quem][k]);
-   int eq=k==0?23:k==1?27:28;
-   if(imgAtlasOk(sheets[quem],eq,ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(sheets[quem],eq);}}
- if(frame>=52){int k=frame-52;
-  if(REACAO_SHEET[quem][k]==1){
-   if(imgAtlasOk(sheets[quem],REACAO_IDX[quem][k],
-      ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets[quem],REACAO_IDX[quem][k]);
+   if(imgFolha2(quem,eq,&img))return img;}
+  else{int eq=k==0?23:k==1?27:28;
+   if(imgFolha1(quem,eq,&img))return img;}
+  return img;}
+ if(frame>=52){int k=frame-52; /* reacao */
+  int cod=REACAO_SHEET[quem][k];
+  if(imgAtlasCodigo(quem,cod,REACAO_IDX[quem][k],&img))
+   return img;
+  if(cod==1||cod==4){
    int eq=(k==0?40:k==1?41:k==2?43:42)-30;
-   if(imgAtlasOk(sheets2[quem],eq,ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(sheets2[quem],eq);}
-  else{
-   if(imgAtlasOk(sheets2[quem],REACAO_IDX[quem][k],
-      ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets2[quem],REACAO_IDX[quem][k]);
-   int eq=k==0?20:k==1?22:k==2?24:23;
-   if(imgAtlasOk(sheets[quem],eq,ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(sheets[quem],eq);}}
- if(frame==51){ /* pulo-meio: sheet1/30 (Alex sheet2/21) */
-  if(quem==5){
-   if(imgAtlasOk(sheets2[quem],21,ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(sheets2[quem],21);
-   /* 0.69.0 BUG corrigido: sheet1 do Alex tem 30
-    * imagens (0-29); pedir o 30 era fora do limite.
-    * Sem sheet2 ele cai no f12 (pulo) do sheet1. */
-   if(imgAtlasOk(sheets[quem],12,ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(sheets[quem],12);}
-  else{
-   if(imgAtlasOk(sheets[quem],30,ATLAS_N1[quem]))
-    return C2D_SpriteSheetGetImage(sheets[quem],30);
-   if(imgAtlasOk(sheets2[quem],6,ATLAS_N2[quem]))
-    return C2D_SpriteSheetGetImage(
-     sheets2[quem],6);}} /* equivalente f36 */
- else if(frame>=30){
-  if(imgAtlasOk(sheets2[quem],frame-30,ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],frame-30);
-  if(imgAtlasOk(sheets[quem],FRAME_EQ_SHEET1[frame-30],
-     ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],
-    FRAME_EQ_SHEET1[frame-30]);}
- else{
-  if(imgAtlasOk(sheets[quem],frame,ATLAS_N1[quem]))
-   return C2D_SpriteSheetGetImage(sheets[quem],frame);
-  if(imgAtlasOk(sheets2[quem],FRAME_EQ_SHEET2[frame]-30,
-     ATLAS_N2[quem]))
-   return C2D_SpriteSheetGetImage(sheets2[quem],
-    FRAME_EQ_SHEET2[frame]-30);}
- C2D_Image vazia;vazia.tex=NULL;vazia.subtex=NULL;return vazia;}
+   if(imgFolha2(quem,eq,&img))return img;}
+  else{int eq=k==0?20:k==1?22:k==2?24:23;
+   if(imgFolha1(quem,eq,&img))return img;}
+  return img;}
+ if(frame==51){ /* pulo-meio */
+  if(imgAtlasCodigo(quem,PULO51_SHEET[quem],
+     PULO51_IDX[quem],&img))return img;
+  if(quem==0||quem==5){
+   if(imgFolha1(quem,12,&img))return img;}
+  else if(imgFolha2(quem,6,&img))return img;
+  return img;}
+ if(frame>=30){
+  if(imgFolha2(quem,frame-30,&img))return img;
+  if(imgFolha1(quem,FRAME_EQ_SHEET1[frame-30],&img))
+   return img;
+  return img;}
+ if(imgFolha1(quem,frame,&img))return img;
+ if(imgFolha2(quem,FRAME_EQ_SHEET2[frame]-30,&img))
+  return img;
+ return img;}
 /* 0.24.6/0.24.7 skin unica: sem palette swap/tint */
 static void desenharFundo(int idx,float x,float y,float w,float h){
  /* 0.142.0 idx 0 = logo (fundos 8888); 1-3 =
@@ -22408,7 +22729,9 @@ static void registrarZeradaArcade(void){
  zeradaRegistrada=1;
  if(zeradasArcade<999999)zeradasArcade++;
  sombraLiberadaAgora=zeradasArcade==1;
- zeradaSalva=salvarZeradas();}
+ salvarAutoPendente=1; /* 0.147.0 salva de novo no menu */
+ zeradaSalva=salvarZeradas();
+ if(zeradaSalva)atualizarInfoSlots();}
 /* 0.3.16 ASSOMBRADO (jogavel, CPU ou chefao): copia outro
  * personagem a cada ~8s (480 frames) ou ao perder 1/3 da
  * vida; espera estar livre (nao troca no meio de golpe/
@@ -24263,16 +24586,17 @@ static void desenharMenuTopo(void){
    "recorde: %d ondas",sobrevivenciaRecordeOndas);
  else snprintf(descSobrev,sizeof(descSobrev),
   "ondas sem fim · cura ao vencer");
- char descArcade[48];
+ char descArcade[64];
  if(zeradasArcade>0)snprintf(descArcade,
-  sizeof(descArcade),"zeradas: %d · Sombra liberado",
-  zeradasArcade);
+  sizeof(descArcade),
+  "slot %d · zeradas: %d · Sombra liberado",
+  slotAtivo,zeradasArcade);
  else snprintf(descArcade,sizeof(descArcade),
-  "1v1 · 2v2 · 3v3 + chefão");
+  "slot %d · 1v1 · 2v2 · 3v3 + chefão",slotAtivo);
  const char*desc[9]={descArcade,
   "CPU ou jogador",descSobrev,"aprenda os golpes",
   descDesafios,descReplay,"recordes",
-  "tempo, som e cenário","quem fez o jogo"};
+  "tempo, som e jogo salvo","quem fez o jogo"};
  /* 0.71.0 9 itens: passo menor pra caber sem cobrir a
   * versao (ultima placa termina em 509, versao em 532) */
  for(int i=0;i<9;i++){float y=198+i*35;int sel=i==menuSel;
@@ -24281,7 +24605,9 @@ static void desenharMenuTopo(void){
    sel?COR(255,255,255):COR(226,216,248),-1);
   textoM(desc[i],488,y+21,13,
    sel?COR(255,238,238):COR(172,158,206),1);}
- textoM("versão " VERSAO_JOGO " · A confirma · B sai do jogo",52,532,14,
+ if(frame<jogoSalvoAvisoAte) /* 0.147.0 salvou/carregou */
+  textoM(jogoSalvoAviso,52,532,14,COR(250,204,21),-1);
+ else textoM("versão " VERSAO_JOGO " · A confirma · B sai do jogo",52,532,14,
   COR(200,180,230),-1);}
 /* placa inclinada grande das telas de formato/VS */
 static void placaFormato(float y,const char*nome,const char*desc,int sel){
@@ -27014,17 +27340,21 @@ static void desenharOpcoesTopo(void){
   optPagina?"CONTROLES · 2/3":"JOGO · 1/3",480,108,18,
   COR(216,180,254),0);
  if(!optPagina){
-  const char*rot[6]={"Tempo do round","Dificuldade da CPU",
-   "Som","Música","Cenário","Hitbox no treino"};
-  const char*ajuda[6]={"30 · 60 · 99 seg ou Infinito",
+  /* 0.147.0 7 linhas (passo 42): a ultima e o item
+   * exato "Carregar jogo salvo" */
+  const char*rot[7]={"Tempo do round","Dificuldade da CPU",
+   "Som","Música","Cenário","Hitbox no treino",
+   "Carregar jogo salvo"};
+  const char*ajuda[7]={"30 · 60 · 99 seg ou Infinito",
    "Fácil, Normal ou Difícil","efeitos sonoros da luta",
    "trilha dos menus e da luta","onde a luta acontece",
-   "caixas de colisão no treino"};
-  for(int i=0;i<6;i++){float y=140+i*48;
-   if(i==optSel)placaMenuM(182,y-26,410,46,1);
-   textoM(rot[i],250,y+10,27,i==optSel?COR(255,255,255):
+   "caixas de colisão no treino",
+   "esquerda/direita escolhe o slot, A carrega"};
+  for(int i=0;i<7;i++){float y=142+i*42;
+   if(i==optSel)placaMenuM(182,y-24,410,42,1);
+   textoM(rot[i],250,y+9,25,i==optSel?COR(255,255,255):
     COR(226,216,248),-1);
-   caixaM(600,y-23,200,46,CORA(20,10,38,200),
+   caixaM(600,y-21,200,42,CORA(20,10,38,200),
           i==optSel?COR(250,204,21):COR(139,92,246));
    if(i==0){if(optTempo==0)snprintf(buf,sizeof(buf),"Infinito");
     else snprintf(buf,sizeof(buf),"%d seg",optTempo);}
@@ -27036,11 +27366,24 @@ static void desenharOpcoesTopo(void){
     optCenario==0?"Aleatório":optCenario==1?"Usina do Metal":
     optCenario==2?"Terror":optCenario==3?"Prática":
     "Praça da Turma"); /* 0.73.0 */
-   else snprintf(buf,sizeof(buf),"%s",optHitbox?"Ligada":"Desligada");
-   if(i==optSel){textoM("<",618,y+10,27,COR(250,204,21),0);
-    textoM(">",782,y+10,27,COR(250,204,21),0);}
-   textoM(buf,700,y+10,27,COR(250,204,21),0);}
-  snprintf(buf,sizeof(buf),"%s · salvo no SD · L/R páginas",
+   else if(i==5)snprintf(buf,sizeof(buf),"%s",optHitbox?"Ligada":"Desligada");
+   else snprintf(buf,sizeof(buf),"Slot %d",slotEscolhido);
+   if(i==optSel){textoM("<",618,y+9,25,COR(250,204,21),0);
+    textoM(">",782,y+9,25,COR(250,204,21),0);}
+   textoM(buf,700,y+9,25,COR(250,204,21),0);}
+  if(optSel==6){ /* 0.148.0 estado do slot escolhido */
+   int s=slotEscolhido,z=slotInfoZeradas[s-1];
+   if(!slotInfoExiste[s-1]&&s!=slotAtivo)
+    snprintf(buf,sizeof(buf),
+     "Slot %d · vazio · aperte A pra começar nele",s);
+   else if(z>0)
+    snprintf(buf,sizeof(buf),
+     "Slot %d%s · zeradas: %d · Sombra liberado · A carrega",
+     s,s==slotAtivo?" · ativo":"",z);
+   else snprintf(buf,sizeof(buf),
+    "Slot %d%s · zeradas: %d · Sombra bloqueado · A carrega",
+    s,s==slotAtivo?" · ativo":"",z>0?z:0);}
+  else snprintf(buf,sizeof(buf),"%s · salvo no SD · L/R páginas",
    ajuda[optSel]);}
  else if(optPagina==1){ /* 6 acoes + Circle Pad + restaurar */
   const char*ajudaC[8]={
@@ -27098,7 +27441,8 @@ static void desenharOpcoesTopo(void){
     textoM(">",782,y+10,27,COR(250,204,21),0);}
    textoM(buf,700,y+10,27,COR(250,204,21),0);}
   snprintf(buf,sizeof(buf),"%s · salvo no SD",ajudaA[optSel]);}
- textoM(buf,480,446,17,COR(255,238,238),0);
+ textoM(frame<jogoSalvoAvisoAte?jogoSalvoAviso:buf,
+  480,446,17,COR(255,238,238),0); /* 0.147.0 aviso */
  placaMenuM(380,456,200,48,0);
  textoM("VOLTAR (B)",480,489,27,COR(255,255,255),0);}
 static void desenharCreditosTopo(void){
@@ -29645,6 +29989,15 @@ int main(void){
  sheets2[3]=C2D_SpriteSheetLoadFromMem(piu2_t3x,piu2_t3x_size);
  sheets2[4]=C2D_SpriteSheetLoadFromMem(mushi2_t3x,mushi2_t3x_size);
  sheets2[5]=C2D_SpriteSheetLoadFromMem(alex2_t3x,alex2_t3x_size);
+ /* 0.148.0 2as metades dos atlas divididos (frames
+  * principais, prioridade igual ao sheet2, antes do
+  * desenho novo *3): se faltar memoria o imgLut usa
+  * o frame equivalente, sem crash */
+ sheets4[0]=C2D_SpriteSheetLoadFromMem(darkness4_t3x,darkness4_t3x_size);
+ sheets4[2]=C2D_SpriteSheetLoadFromMem(nuscas4_t3x,nuscas4_t3x_size);
+ sheets4[3]=C2D_SpriteSheetLoadFromMem(piu4_t3x,piu4_t3x_size);
+ sheets4[4]=C2D_SpriteSheetLoadFromMem(mushi4_t3x,mushi4_t3x_size);
+ darkness5=C2D_SpriteSheetLoadFromMem(darkness5_t3x,darkness5_t3x_size);
  /* 0.126.0 desenho D por ultimo (menor prioridade
   * no heap linear): se faltar memoria, o imgLut
   * cai no frame aprovado equivalente, sem crash */
@@ -29690,7 +30043,13 @@ int main(void){
     GPU_LINEAR,GPU_LINEAR);}
   if(imgAtlasOk(sheets2[i],0,ATLAS_N2[i])){
    C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets2[i],0).tex,
+    GPU_LINEAR,GPU_LINEAR);}
+  if(imgAtlasOk(sheets4[i],0,ATLAS_N4[i])){
+   C3D_TexSetFilter(C2D_SpriteSheetGetImage(sheets4[i],0).tex,
     GPU_LINEAR,GPU_LINEAR);}}
+ if(imgAtlasOk(darkness5,0,ATLAS_DARK5_N))
+  C3D_TexSetFilter(C2D_SpriteSheetGetImage(darkness5,0).tex,
+   GPU_LINEAR,GPU_LINEAR);
  if(imgAtlasOk(darkness3,0,ATLAS_DARK3_N))
   C3D_TexSetFilter(C2D_SpriteSheetGetImage(darkness3,0).tex,
    GPU_LINEAR,GPU_LINEAR);
@@ -29711,12 +30070,14 @@ int main(void){
    GPU_LINEAR,GPU_LINEAR);
  srand((unsigned)svcGetSystemTick());
  audioInit(); /* sem dspfirm: mudo, sem crash */
+ carregarSlotAtivo(); /* 0.148.0 RFSL1 (sem ele: slot 1) */
  carregarPontos(); /* 0.6.0 placar do SD (falhou = padrao) */
  carregarDesafios(); /* 0.66.0 feitos no SD (RFDS1) */
  carregarSobrevivencia(); /* 0.71.0 recorde (RFSV1) */
  carregarAcessibilidade(); /* 0.72.0 RFAC1 */
  carregarBonecoRec(); /* 0.68.0 sequencias (RFBG1) */
  carregarZeradas(); /* 0.146.0 zeradas (RFZE1) */
+ atualizarInfoSlots(); /* 0.148.0 info dos 3 slots */
  replayLerInfo(); /* 0.76.0 biblioteca no SD (so cabecalhos) */
  int sair=0;
  while(aptMainLoop()&&!sair){
@@ -29837,7 +30198,8 @@ int main(void){
     else if(menuSel==6){pontosAuto=0;pontosNovoIdx=-1;
      tela=TELA_PONTOS;}
     else{optVeioDaPausa=0;
-     if(menuSel==7){optPagina=0;optSel=0;}
+     if(menuSel==7){optPagina=0;optSel=0;
+      slotEscolhido=slotAtivo;atualizarInfoSlots();}
      tela=menuSel==7?TELA_OPCOES:TELA_CREDITOS;}}
    else if(down&KEY_B){somTocar(SOM_MENU_VOLTAR,-1);sair=1;}}
   else if(tela==TELA_FORMATO){
@@ -29947,7 +30309,7 @@ int main(void){
     somTocar(SOM_MENU_MOVER,-1);}
    if(down&KEY_L){optPagina=(optPagina+2)%3;optSel=0;
     somTocar(SOM_MENU_MOVER,-1);}
-   int nOpt=optPagina==0?6:optPagina==1?8:5;
+   int nOpt=optPagina==0?7:optPagina==1?8:5; /* 0.147.0 */
    if(down&KEY_UP){optSel=(optSel+nOpt-1)%nOpt;
     somTocar(SOM_MENU_MOVER,-1);}
    if(down&KEY_DOWN){optSel=(optSel+1)%nOpt;
@@ -29962,7 +30324,10 @@ int main(void){
     if(d&&optSel==2)optSom=!optSom;
     if(d&&optSel==3)optMusica=!optMusica;
     if(d&&optSel==4)optCenario=(optCenario+5+d)%5; /* 0.73.0 */
-    if(d&&optSel==5)optHitbox=!optHitbox;}
+    if(d&&optSel==5)optHitbox=!optHitbox;
+    if(d&&optSel==6){ /* 0.148.0 escolhe o slot */
+     slotEscolhido=(slotEscolhido-1+3+d)%3+1;
+     somTocar(SOM_MENU_MOVER,-1);d=0;}}
    else if(optPagina==1){ /* controles: gira trocando */
     if(d&&optSel<6)girarBotao(optSel,d);
     if(d&&optSel==6)optAnalogico=(optAnalogico+4+d)%4;
@@ -29976,6 +30341,14 @@ int main(void){
     if(d&&optSel==3)acessContraste=!acessContraste;
     if((down&KEY_A)&&optSel==4){acessFlashes=0;
      acessTremor=0;acessForma=1;acessContraste=0;d=1;}}
+   if(!optPagina&&(down&KEY_A)&&optSel==6){
+    /* 0.147.0 "Carregar jogo salvo": da pausa nao
+     * carrega (nao abandona a luta sem querer) */
+    if(optVeioDaPausa){somTocar(SOM_MENU_ERRO,-1);
+     jogoSalvoAvisar(
+      "Volte ao menu principal pra carregar o jogo salvo");}
+    else{somTocar(SOM_MENU_CONFIRMAR,-1);
+     carregarJogoSalvoSlot(slotEscolhido);}}
    if(d){audioTick();somTocar(SOM_MENU_MOVER,-1);
     if(optPagina==2)salvarAcessibilidade();
     else salvarPontos();} /* opcao salva no SD na hora */
@@ -29990,6 +30363,7 @@ int main(void){
   else if(replayAtivo)atualizarReplay(down);
   else if(modo==MODO_PVP&&!pvpHost)atualizarLutaConvidado(down,held);
   else atualizarLuta(down,held);
+  aoVoltarMenuPrincipal(); /* 0.147.0 salvar automatico */
    }}
   audioTick(); /* troca menu<->cenario, respeita Som/Musica */
   C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
@@ -30012,7 +30386,9 @@ int main(void){
  audioExit();
  for(int i=0;i<N_LUTADORES;i++){
   if(sheets[i]){C2D_SpriteSheetFree(sheets[i]);}
-  if(sheets2[i]){C2D_SpriteSheetFree(sheets2[i]);}}
+  if(sheets2[i]){C2D_SpriteSheetFree(sheets2[i]);}
+  if(sheets4[i]){C2D_SpriteSheetFree(sheets4[i]);}}
+ if(darkness5)C2D_SpriteSheetFree(darkness5);
  if(darkness3)C2D_SpriteSheetFree(darkness3);
  if(batuta3)C2D_SpriteSheetFree(batuta3);
  if(nuscas3)C2D_SpriteSheetFree(nuscas3);
