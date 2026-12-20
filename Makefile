@@ -20,7 +20,7 @@ GFXBUILD := $(BUILD)
 # Sprites embutidos via gfx/*.t3s (atlas citro2d por lutador + fundos).
 INCLUDES := include
 
-APP_TITLE := Real Fighters
+APP_TITLE := Aquela Galera - The Fighting Game
 APP_DESCRIPTION := Jogo de luta dos amigos
 APP_AUTHOR := DarknessMetal7
 ICON := icon.png
