@@ -103,7 +103,7 @@ jobs:
       - name: Upload artefato
         uses: actions/upload-artifact@v4
         with:
-          name: RealFighters3DS
+          name: Aquela-Galera-The-Fighting-Game-3DS
           path: |
             *.3dsx
             *.smdh
