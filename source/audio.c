@@ -1511,8 +1511,14 @@ static void renderizarMenu(void){
  menuSons[11]=fecharRender(&r);}
 
 /* ---------- musicas em loop (wrap sem corte) ---------- */
-static void renderizarMusicas(void){
+/* 0.154.0 sob demanda: so a faixa atual fica no heap
+ * linear (as 5 juntas eram ~1,87MB; textura 30,4MB +
+ * audio total ~4,9MB estourava os 32MB e a musica,
+ * renderizada por ultimo, podia nascer muda). Trocar
+ * de faixa renderiza a nova e libera a anterior. */
+static void renderizarMusica(int qual){
  Render r;int b,i;
+ if(qual==MUSICA_MENU){
  /* MENU: arpejo melancolico Dm-Bb-F-A, 100 bpm, 4 compassos */
  r=abrirRender(9.6f,401);
  {static const int raiz[4]={50,46,53,45};
@@ -1530,7 +1536,8 @@ static void renderizarMusicas(void){
  {static const int mel[8]={74,-1,72,-1,69,-1,72,74};
   for(i=0;i<8;i++)if(mel[i]>0)tomMidi(&r,i*1.2f,0.5f,mel[i],
    0.07f,ONDA_SENO,0.01f,6.0f);}
- musicas[MUSICA_MENU]=fecharRender(&r);
+ musicas[MUSICA_MENU]=fecharRender(&r);return;}
+ if(qual==MUSICA_USINA){
  /* USINA DO METAL: riff palm-muted distorcido, 140 bpm, E-G-A */
  r=abrirRender(4.0f*60.0f/140.0f*4.0f,402); /* 4 compassos */
  {static const int raizes[4]={40,40,43,45};
@@ -1555,7 +1562,8 @@ static void renderizarMusicas(void){
            0.16f,ONDA_GUITARRA,0.003f,8.0f);
   for(b=1;b<4;b+=2)for(i=0;i<16;i+=2)
    bumbo(&r,b*16*passo2+i*passo2,0.38f);}
- musicas[MUSICA_USINA]=fecharRender(&r);
+ musicas[MUSICA_USINA]=fecharRender(&r);return;}
+ if(qual==MUSICA_TERROR){
  /* CORREDOR DO TERROR: drone menor tenso, coracao e pingos, 12 s */
  r=abrirRender(12.0f,403);
  tom(&r,0,12.0f,freqMidi(38),freqMidi(38),0.30f,ONDA_SENO,2.5f,0.02f,0,0);
@@ -1573,7 +1581,8 @@ static void renderizarMusicas(void){
  tomMidi(&r,8.8f,2.0f,57,0.08f,ONDA_TRI,0.002f,2.6f);
  for(i=0;i<8;i++)tom(&r,i*1.5f+0.75f,0.5f,41,36,0.22f,
                      ONDA_SENO,0.01f,6.0f,0,0);
- musicas[MUSICA_TERROR]=fecharRender(&r);
+ musicas[MUSICA_TERROR]=fecharRender(&r);return;}
+ if(qual==MUSICA_TREINO){
  /* TREINO: arpejo synth quadrado C-Am-F-G, 120 bpm, 4 compassos */
  r=abrirRender(8.0f,404);
  {static const int raiz[4]={48,45,41,43};
@@ -1593,7 +1602,8 @@ static void renderizarMusicas(void){
    ruido(&r,b*2.0f+i*0.5f+0.25f,0.09f,0.16f,0.55f,1,0.001f,26.0f);
    tomMidi(&r,b*2.0f+i*0.5f+0.25f,0.20f,raizT[b],0.12f,
            ONDA_SENO,0.003f,10.0f);}}
- musicas[MUSICA_TREINO]=fecharRender(&r);
+ musicas[MUSICA_TREINO]=fecharRender(&r);return;}
+ if(qual==MUSICA_PRACA){
  /* PRACA DA TURMA (0.73.0, paridade Mobile 0.80.0):
   * riff melodico em re menor (D D F G A G F D / C C D
   * F G F E D), guitarra + baixo andando + bumbo no
@@ -1619,7 +1629,7 @@ static void renderizarMusicas(void){
    tomMidi(&r,t0,4.0f,62,0.040f,ONDA_SENO,0.6f,0.4f);
    tomMidi(&r,t0,4.0f,65,0.035f,ONDA_SENO,0.6f,0.4f);
    tomMidi(&r,t0+2.0f,2.0f,58,0.035f,ONDA_SENO,0.5f,0.5f);}}
- musicas[MUSICA_PRACA]=fecharRender(&r);}
+ musicas[MUSICA_PRACA]=fecharRender(&r);}}
 
 /* ---------- NDSP ---------- */
 static int dspDisponivel(void){
@@ -1676,7 +1686,7 @@ void audioInit(void){
  renderizarPiu(); /* 0.112.0 */
  renderizarMushi(); /* 0.117.0 */
  renderizarDarkness(); /* 0.120.0 */
- renderizarMenu();renderizarMusicas();
+ renderizarMenu(); /* 0.154.0 musica sob demanda */
  ndspSetOutputMode(NDSP_OUTPUT_STEREO);
  configurarCanal(CANAL_MUSICA,0.50f); /* 0.45.0 folga soma */
  for(int i=0;i<CANAIS_EFEITO;i++)configurarCanal(1+i,0.78f);
@@ -1736,6 +1746,13 @@ void audioAtualizar(int musicaDesejada,int som,int musica){
  if(desejada==musicaAtual)return;
  ndspChnWaveBufClear(CANAL_MUSICA);
  musicaAtual=desejada;
+ /* 0.154.0 libera as outras faixas e renderiza so a
+  * desejada (economia linear; se faltar memoria a
+  * faixa fica muda sem crash e tenta na proxima troca) */
+ for(int i=0;i<5;i++)if(i!=desejada&&musicas[i].buf){
+  linearFree(musicas[i].buf);musicas[i].buf=NULL;musicas[i].n=0;}
+ if(desejada>=0&&!musicas[desejada].buf)
+  renderizarMusica(desejada);
  if(desejada<0||!musicas[desejada].buf)return;
  memset(&waveMusica,0,sizeof(waveMusica));
  waveMusica.data_vaddr=musicas[desejada].buf;
