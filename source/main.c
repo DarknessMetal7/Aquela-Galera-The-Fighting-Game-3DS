@@ -1,4 +1,22 @@
-/* 3DS 0.156.0 (ANIMACAO LIMPA -- inventario quadro a
+/* 3DS 0.156.1 (AUDITORIA LOCAL): removido o array
+ * morto CENARIOS[4] (Aleatorio/Usina/Terror/Treino),
+ * que ninguem lia e ja estava errado -- sem a Praca
+ * da Roldao e com "Treino" no lugar de "Pratica";
+ * quem manda nos nomes e nomeCenario()/opcoes
+ * (0 Aleatorio, 1 Usina do Metal, 2 Terror,
+ * 3 Pratica, 4 Praca da Roldao), intactos. Sem
+ * tocar frame data/dano/caixas/super 70/PvP v3
+ * SNAP_TAM 201/save 3 slots+autosave/Carregar jogo
+ * salvo/desbloqueio do Sombra apos zerar/narrador
+ * "Combinacao de N golpes!"/gfx.zip 569; folhas
+ * Darkness D, Batuta D, Nuscas D, Alex D, Piu C
+ * cordao reto, Mushi E, Sombra D, uma skin,
+ * proporcao do Darkness, sem raposa. Suite local
+ * completa verde; sem devkitARM local o .cia so
+ * sai no CI + aparelho real -- sem upload, ainda
+ * nao e a vez do Guigo testar, sem declarar
+ * 100%/igual ao video.
+ * Antes: 0.156.0 (ANIMACAO LIMPA -- inventario quadro a
  * quadro dos 7, um por vez na ordem Darkness D,
  * Batuta D, Nuscas D, Alex D, Piu C, Mushi E,
  * Sombra D; 274 clips, 6105 subquadros): as poses
@@ -5813,7 +5831,7 @@
 #include "sombra_t3x.h" /* 0.150.0 Sombra letra D */
 #include "audio.h"
 
-#define VERSAO_JOGO "0.156.0"
+#define VERSAO_JOGO "0.156.1"
 /* 0.155.0 heap comum enxuto (ver topo do arquivo):
  * sobrescreve o simbolo fraco do libctru; com o linear
  * em 0 o allocateHeaps entrega TODO o restante da
@@ -6201,7 +6219,6 @@ typedef struct { u32 olho,brilho,aura,borda,tint; } SombraSkin;
 static const SombraSkin SOMBRA_FIXA=
  {COR_CONST(255,70,70),COR_CONST(235,60,60),COR_CONST(60,10,110),
   COR_CONST(96,32,150),COR_CONST(6,2,12)};
-static const char *CENARIOS[4]={"Aleatório","Usina do Metal","Corredor do Terror","Treino"};
 /* 0.3.9 perfil de animacao por personagem (so visual: nao muda
  * velocidade/dano/vida de verdade). bobAmp/bobVel = quique do
  * corpo; lean = inclinacao do tronco; esmag = forca do squash
