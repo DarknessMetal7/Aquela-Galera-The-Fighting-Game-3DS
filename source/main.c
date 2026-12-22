@@ -28597,7 +28597,9 @@ static void desenharLutaTopo(void){
    textoM(superSdm?"SDM · GOLPE DE DESESPERO!":"SUPER!",
     480,fy-12,20,superSdm?COR(255,120,100):
     COR(255,220,80),0);}
- if(comboHits>=2&&comboTimer>0){ /* 0.154.0 narrador pt-BR */
+ /* narrador so a partir de 3 golpes (marcos 3/5/7): com 2
+  * nao ha faixa nem texto de combinacao no HUD */
+ if(comboHits>=3&&comboTimer>0){ /* 0.154.0 narrador pt-BR */
   /* passe 2026-12-21: combo GRANDE estilo referencia --
    * faixa vermelha inclinada + caixa alta com pop a cada
    * golpe (comboPopTimer), do lado de quem esta batendo,
@@ -28605,8 +28607,7 @@ static void desenharLutaTopo(void){
   /* 2026-12-22 narrador: intensidade crescente no texto --
    * 3-4 meio entediado (minuscula, apagado), 5-6 entusiasmo
    * do video, 7+ muito empolgado (maior, !!!, faixa forte) */
-  int tierCombo=comboHits>=7?2:comboHits>=5?1:
-   comboHits>=3?0:-1;
+  int tierCombo=comboHits>=7?2:comboHits>=5?1:0;
   if(tierCombo==0)
    snprintf(buf,sizeof(buf),"combinação de %d golpes...",
     comboHits);
@@ -28634,9 +28635,14 @@ static void desenharLutaTopo(void){
  /* 0.65.0 TREINO: dano total do combo + recorde */
  if(modo==MODO_TREINO&&!desafiosAtivo&&!pausado){
   caixaM(18,452,470,40,CORA(8,2,20,205),COR(74,222,128));
-  if(treinoUltimoHits>=1)snprintf(buf,sizeof(buf),
+  if(treinoUltimoHits>=3)snprintf(buf,sizeof(buf),
    "Combinação de %d golpes · dano %d · recorde %d",
    treinoUltimoHits,treinoUltimoDano,treinoComboRecorde);
+  else if(treinoUltimoHits>=1)snprintf(buf,sizeof(buf),
+   /* 1-2 golpes: contador neutro, sem texto do narrador */
+   "Última sequência: %d golpe%s · dano %d · recorde %d",
+   treinoUltimoHits,treinoUltimoHits==1?"":"s",
+   treinoUltimoDano,treinoComboRecorde);
   else snprintf(buf,sizeof(buf),
    "Boneco: %s · SELECT reseta",
    BONECO_NOME[treinoBoneco]);
