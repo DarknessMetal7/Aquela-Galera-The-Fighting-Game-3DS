@@ -1,0 +1,24 @@
+# Registro local, NAO sobe (subida 2026-12-22): renders, capturas
+# reais, caches/build da captura-real, backups, folhas-fonte,
+# frames colhidos e fotos privadas.
+renders/
+capturas-reais/
+tools/captura-real/build/
+tools/__pycache__/
+*.pyc
+tools/*.bak
+tools/*.bak-*
+tools/backup*/
+tools/folhas/
+tools/colhidos/
+tools/*.zip
+# gfx/ solto nao sobe: o CI extrai o gfx.zip (identico, conferido).
+gfx/
+# Saidas locais de build
+build/
+*.cia
+*.3dsx
+*.smdh
+*.elf
+tools/bannertool
+tools/makerom
