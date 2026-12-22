@@ -29,8 +29,11 @@ jobs:
       - name: Build 3DSX e SMDH
         run: |
           set -e
-          # gfx.zip traz gfx/ + icon.png/banner.png/banner.wav/rsf na
-          # raiz: sem icon.png a regra do .smdh some no make.
+          # gfx.zip traz gfx/ (1339 arquivos) + icon.png/banner.png/
+          # banner.wav/rsf na raiz = 1343 entradas (0.158.0): sem
+          # icon.png a regra do .smdh some no make. Confere integridade
+          # e contagem antes de extrair.
+          python3 -c "import zipfile; z=zipfile.ZipFile('gfx.zip'); n=[x for x in z.namelist() if not x.endswith('/')]; assert z.testzip() is None, 'gfx.zip corrompido'; assert len(n)==1343, f'gfx.zip com {len(n)} entradas, esperado 1343'; print('gfx.zip ok: 1343 entradas')"
           unzip -o gfx.zip || python3 -m zipfile -e gfx.zip .
           ls gfx
           test -f icon.png
@@ -42,7 +45,11 @@ jobs:
         uses: actions/cache@v4
         id: cache-tools
         with:
-          path: tools
+          # So os binarios: cachear tools/ inteiro restauraria os
+          # scripts .py velhos por cima dos do checkout.
+          path: |
+            tools/bannertool
+            tools/makerom
           # A chave muda se o workflow mudar, ai as ferramentas sao
           # baixadas/compiladas de novo. Sem cache (primeira execucao
           # ou cache expirado), o passo seguinte instala tudo.
@@ -90,7 +97,7 @@ jobs:
           AUDIO=banner.wav
           echo "AUDIO=$AUDIO"
           bannertool makebanner -i "$BANNER" -a "$AUDIO" -o build/banner.bnr
-          bannertool makesmdh -s "Aquela Galera" -l "Aquela Galera The Fighting Game" -p "DarknessMetal7" -i "$ICON" -o build/icon.icn
+          bannertool makesmdh -s "Aquela Galera" -l "Aquela Galera - The Fighting Game" -p "DarknessMetal7" -i "$ICON" -o build/icon.icn
           test -f build/banner.bnr
           test -f build/icon.icn
           ELF=$(find . -maxdepth 3 -name "*.elf" | head -n 1)
