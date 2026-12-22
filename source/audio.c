@@ -113,7 +113,7 @@ typedef struct { s16 *buf; u32 n; } Som;
  * (forma de onda dos motivos), nota base e volume. */
 typedef struct { float rate,volume; int onda,baseMidi,gate; float sub; } Perfil;
 enum { ONDA_SENO,ONDA_TRI,ONDA_QUADRADA,ONDA_SERRA,ONDA_GUITARRA };
-static const Perfil PERFIS[6]={
+static const Perfil PERFIS[12]={
  /* DARKNESS grave sombrio: serra escura com sub uma oitava abaixo */
  {0.85f,0.95f,ONDA_SERRA,47,0,0.55f},
  /* BATUTA death metal/punk: grave e pesado, volume cheio */
@@ -126,6 +126,17 @@ static const Perfil PERFIS[6]={
  {1.15f,0.85f,ONDA_QUADRADA,62,45,0.15f},
  /* ALEX impulsivo do nada: serra curta e percussiva */
  {0.95f,0.95f,ONDA_SERRA,50,0,0.30f},
+ {0.80f,0.90f,ONDA_SERRA,43,0,0.50f}, /* dummy Sombra */
+ /* JOAO seco/tecnico: quadrada contida */
+ {0.92f,0.88f,ONDA_QUADRADA,52,0,0.10f},
+ /* JONATHAN gordinho: grave pesado com sub */
+ {0.68f,1.00f,ONDA_QUADRADA,38,0,0.50f},
+ /* RAFAEL magrao chato: agudo falante com gate */
+ {1.22f,0.82f,ONDA_QUADRADA,66,40,0.0f},
+ /* GIL ritmo: triangular equilibrada */
+ {1.02f,0.88f,ONDA_TRI,57,0,0.05f},
+ /* PV rushdown: serra aguda e rapida */
+ {1.28f,0.85f,ONDA_SERRA,62,0,0.15f},
 };
 
 static int audioOk=0,somLigado=1,musicaLigada=1,musicaAtual=-1;
@@ -135,7 +146,7 @@ static int canalPrio[CANAIS_EFEITO]; /* 0.45.0 prioridade */
 static ndspWaveBuf waveMusica,waveEfeito[CANAIS_EFEITO];
 static Som musicas[5]; /* 0.73.0 +praca */
 static Som efeitosGerais[13];        /* SOM_PASSO..SOM_TAUNT genericos */
-static Som motivos[6][6]; /* esp/unico/taunt/frente/tras/selecao */
+static Som motivos[12][6]; /* esp/unico/taunt/frente/tras/selecao */
 static Som selecaoSombra; /* 0.45.0 assinatura do Assombrado */
 static Som piuPato;       /* 0.4.1 pato sintetizado do Piu */
 static Som defesaPerfeitaSom; /* 0.29.0 sino limpo do just defend */
@@ -154,6 +165,9 @@ static Som tonturaSom; /* 0.50.0 sino girando da tontura */
 static Som superSom; /* 0.62.0 super/desespero */
 static Som primeiroGolpeSom; /* 0.64.0 sino do 1o golpe */
 static Som esquivaSom; /* 0.75.0 whoosh subindo do rolo */
+static Som narradorComboSom; /* 2026-12-22 marco 5 */
+static Som narradorCombo3Som; /* marco 3 entediado */
+static Som narradorCombo7Som; /* marco 7+ empolgado */
 static Som batutaSons[10]; /* 0.96.0 assinatura do Batuta:
  * soco/chute/impacto/defesa/carga/super/sdm/max/
  * entrada/vitoria (rate do perfil dele ao tocar) */
@@ -504,7 +518,34 @@ static void renderizarEfeitos(void){
  ruido(&r,0,0.30f,0.55f,0.38f,1,0.07f,5.5f);
  tom(&r,0,0.30f,520,2350,0.38f,ONDA_TRI,0.05f,6.0f,0,0);
  tom(&r,0.04f,0.24f,260,1180,0.22f,ONDA_SENO,0.05f,7.0f,0,0);
- esquivaSom=fecharRender(&r);}
+ esquivaSom=fecharRender(&r);
+ r=abrirRender(0.46f,127); /* 2026-12-22 NARRADOR marco 5:
+  * entusiasmo do video, 3 notas subindo + sino curto
+  * (diferente do sino de primeiro golpe, agudo unico;
+  * original, sem voz gravada) */
+ tomMidi(&r,0,0.34f,76,0.34f,ONDA_TRI,0.002f,8.0f);
+ tomMidi(&r,0.11f,0.34f,81,0.36f,ONDA_TRI,0.002f,8.0f);
+ tomMidi(&r,0.22f,0.40f,88,0.40f,ONDA_TRI,0.002f,7.0f);
+ tomMidi(&r,0.22f,0.30f,93,0.20f,ONDA_TRI,0.001f,11.0f);
+ tom(&r,0.22f,0.24f,220,90,0.35f,ONDA_SENO,0.001f,12.0f,0,0);
+ narradorComboSom=fecharRender(&r);
+ r=abrirRender(0.58f,128); /* NARRADOR marco 3: meio
+  * entediado -- notas graves DESCENDO devagar, fracas */
+ tomMidi(&r,0,0.50f,57,0.22f,ONDA_TRI,0.01f,4.0f);
+ tomMidi(&r,0.16f,0.48f,55,0.20f,ONDA_TRI,0.01f,4.0f);
+ tomMidi(&r,0.34f,0.52f,53,0.18f,ONDA_TRI,0.01f,3.5f);
+ narradorCombo3Som=fecharRender(&r);
+ r=abrirRender(0.56f,129); /* NARRADOR marco 7+: muito
+  * empolgado/impressionado -- 4 notas rapidas subindo
+  * mais alto + sino + baque */
+ tomMidi(&r,0,0.40f,81,0.38f,ONDA_TRI,0.002f,8.0f);
+ tomMidi(&r,0.09f,0.40f,86,0.40f,ONDA_TRI,0.002f,8.0f);
+ tomMidi(&r,0.18f,0.42f,91,0.44f,ONDA_TRI,0.002f,7.0f);
+ tomMidi(&r,0.27f,0.48f,96,0.48f,ONDA_TRI,0.002f,6.0f);
+ tomMidi(&r,0.27f,0.34f,101,0.24f,ONDA_TRI,0.001f,10.0f);
+ tom(&r,0.27f,0.28f,260,70,0.55f,ONDA_SENO,0.001f,11.0f,0,0);
+ ruido(&r,0.27f,0.12f,0.30f,0.50f,0,0.001f,24.0f);
+ narradorCombo7Som=fecharRender(&r);}
 
 /* motivos tonais por lutador: especial, unico, taunt e
  * direcionais frente/tras, com altura, timbre e frase proprios
@@ -516,15 +557,22 @@ static void renderizarEfeitos(void){
  * Darkness mantem a frase generica do perfil. Duracoes dos
  * buffers iguais as de antes (mecanica/tempo inalterados). */
 static void renderizarMotivos(void){
- static const signed char fraseEsp[6][4]={
-  {0,6,11,-99},{0,-5,0,-99},{0,0,6,0},{0,4,7,12},{0,12,7,12},{0,-2,3,-99}};
- static const signed char fraseUni[6][5]={
+ static const signed char fraseEsp[12][4]={
+  {0,6,11,-99},{0,-5,0,-99},{0,0,6,0},{0,4,7,12},{0,12,7,12},{0,-2,3,-99},
+  {0,-6,-99,-99},{0,0,-4,0},{0,-5,0,-5},{0,4,9,4},{0,7,12,7},{0,12,7,12}};
+ static const signed char fraseUni[12][5]={
   {0,3,6,11,12},{0,0,-5,-2,0},{0,6,0,6,12},{0,4,7,12,16},
-  {0,12,19,12,24},{0,3,0,7,12}};
- static const signed char fraseTaunt[6][4]={
+  {0,12,19,12,24},{0,3,0,7,12},{0,3,6,11,12},
+  {0,-4,0,3,0},{0,0,-5,-2,0},{12,12,12,19,12},
+  {0,4,7,12,7},{0,7,12,16,19}};
+ static const signed char fraseTaunt[12][4]={
   {0,-4,-9,-99},{0,-3,-7,-99},{12,6,12,-99},{7,12,16,12},
-  {12,12,19,-99},{7,3,0,-99}};
- for(int q=0;q<6;q++){const Perfil *p=&PERFIS[q];Render r;
+  {12,12,19,-99},{7,3,0,-99},{0,-6,-99,-99},
+  {0,0,-4,-99},{0,-3,-7,-99},{12,12,12,12},
+  {7,12,7,-99},{12,16,19,12}};
+ static const int ordemMotivos[11]={0,1,2,3,4,5,7,8,9,10,11};
+ for(int qi=0;qi<11;qi++){int q=ordemMotivos[qi];
+  const Perfil *p=&PERFIS[q];Render r;
   if(q==1){ /* BATUTA death metal/punk (rate x0.72: grave) */
    static const signed char riff[8]={45,45,48,45,45,51,50,48};
    r=abrirRender(0.55f,200+q); /* especial Punho Sísmico: riff palm mute +
@@ -776,7 +824,8 @@ static void renderizarMotivos(void){
   * palm, Nuscas giro triangular, Piu beat curto, Mushi
   * bla-bla curto, Alex surto curto. Rate do perfil ao
   * tocar, igual aos outros motivos. */
- for(int q=0;q<6;q++){Render r=abrirRender(0.50f,260+q);
+ for(int qi=0;qi<11;qi++){int q=ordemMotivos[qi];
+  Render r=abrirRender(0.50f,260+q);
   const Perfil*pf=&PERFIS[q];
   if(q==1){riffPalm(&r,0.0f,pf->baseMidi,0.16f,0.62f);
    riffPalm(&r,0.13f,pf->baseMidi,0.16f,0.62f);
@@ -1781,6 +1830,8 @@ static int somPrioridade(int tipo){
     tipo==SOM_UNICO||tipo==SOM_GUARDA_QUEBRADA||
     tipo==SOM_MODO_MAX||tipo==SOM_EMPURRAO_CD||
     tipo==SOM_TONTURA||tipo==SOM_SUPER||
+    tipo==SOM_NARRADOR_COMBO||tipo==SOM_NARRADOR_COMBO3||
+    tipo==SOM_NARRADOR_COMBO7||
     tipo==SOM_SELECAO||tipo==SOM_BATUTA_IMPACTO||
     tipo==SOM_BATUTA_SUPER||tipo==SOM_BATUTA_SDM||
     tipo==SOM_BATUTA_MAX||
@@ -1843,13 +1894,16 @@ void somTocarPos(int tipo,int quem,float pan){
  else if(tipo==SOM_VITORIA)s=&menuSons[10];
  else if(tipo==SOM_ATTRACT)s=&menuSons[11];
  else if(tipo==SOM_SELECAO){
-  if(quem>=0&&quem<6){s=&motivos[quem][5];
+  if(quem>=0&&quem<12&&quem!=6){s=&motivos[quem][5];
    rate=PERFIS[quem].rate;volume=0.78f*PERFIS[quem].volume;}
   else s=&selecaoSombra;} /* Assombrado (quem=6) */
  else if(tipo==SOM_ESQUIVA)s=&esquivaSom;
  else if(tipo==SOM_PRIMEIRO_GOLPE)s=&primeiroGolpeSom;
+ else if(tipo==SOM_NARRADOR_COMBO)s=&narradorComboSom;
+ else if(tipo==SOM_NARRADOR_COMBO3)s=&narradorCombo3Som;
+ else if(tipo==SOM_NARRADOR_COMBO7)s=&narradorCombo7Som;
  else if(tipo==SOM_SUPER){s=&superSom;
-  if(quem>=0&&quem<6){rate=PERFIS[quem].rate;
+  if(quem>=0&&quem<12&&quem!=6){rate=PERFIS[quem].rate;
    volume=0.78f*PERFIS[quem].volume;}}
  else if(tipo==SOM_TONTURA)s=&tonturaSom;
  else if(tipo==SOM_EMPURRAO_CD)s=&empurraoCdSom;
@@ -1867,7 +1921,7 @@ void somTocarPos(int tipo,int quem,float pan){
  else if(tipo==SOM_CORACAO)s=&menuSons[8];
  else if(tipo>=SOM_MENU_MOVER&&tipo<=SOM_TEMPO)
   s=&menuSons[tipo-SOM_MENU_MOVER];
- else if(quem>=0&&quem<6){
+ else if(quem>=0&&quem<12&&quem!=6){
   rate=PERFIS[quem].rate;volume=0.78f*PERFIS[quem].volume;
   if(tipo==SOM_ESPECIAL)s=&motivos[quem][0];
   else if(tipo==SOM_UNICO)s=&motivos[quem][1];

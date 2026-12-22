@@ -173,7 +173,14 @@ enum { SOM_PASSO,SOM_PULO,SOM_POUSO,SOM_QUEDA,SOM_DASH,
        SOM_DARK_SDM, /* SDM: mais fundo e longo */
        SOM_DARK_MAX, /* Modo MAX dele */
        SOM_DARK_ENTRADA, /* assinatura da entrada */
-       SOM_DARK_VITORIA }; /* assinatura da vitoria */
+       SOM_DARK_VITORIA, /* assinatura da vitoria */
+       /* 2026-12-22 narrador de combo (Guigo): chamada
+        * sintetizada propria por marco, sem voz gravada;
+        * anexados no fim, valores antigos nao mudam.
+        * COMBO = marco 5 (entusiasmo do video) */
+       SOM_NARRADOR_COMBO,
+       SOM_NARRADOR_COMBO3, /* 3: meio entediado, descendo */
+       SOM_NARRADOR_COMBO7 }; /* 7+: muito empolgado */
 
 /* musicas: 0 tema de menu, 1 Usina do Metal, 2 Corredor do
  * Terror, 3 Treino, 4 Praca da Turma (0.73.0; mesma
