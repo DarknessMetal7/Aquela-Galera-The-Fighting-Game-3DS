@@ -311,6 +311,33 @@ static void silabaBla(Render *r,float inicio,float dur,float f0,
  tom(r,inicio,dur,f0,f1,amp,ONDA_TRI,0.008f,14.0f,0,0);
  tom(r,inicio,dur*0.9f,f0*2.6f,f1*2.4f,amp*0.26f,ONDA_SENO,
      0.006f,18.0f,0,0);}
+/* 0.185.0 NARRADOR sintetizado em silabas abstratas com
+ * emocao (honesto: NAO e voz gravada nem fala como o
+ * video): marco 3 meio entediado (grave, lento, descendo,
+ * fraco), marco 5 entusiasmo (5 silabas subindo, sino),
+ * marco 7+ muito empolgado (7 silabas rapidas mais
+ * agudas, plateia sintetizada + baque). */
+static void chamadaNarrador(Render *r,int marco){
+ if(marco==3){
+  static const float ini[3]={235,218,198};
+  for(int i=0;i<3;i++)
+   silabaBla(r,i*0.17f,0.20f,ini[i],ini[i]*0.88f,0.20f);}
+ else if(marco==5){
+  static const float sobe[5]={1.0f,1.12f,1.05f,1.26f,1.42f};
+  for(int i=0;i<5;i++){float f=295.0f*sobe[i];
+   silabaBla(r,i*0.085f,i==4?0.20f:0.10f,f,
+    f*(i==4?1.08f:0.94f),0.30f);}
+  tomMidi(r,0.34f,0.30f,93,0.16f,ONDA_TRI,0.001f,11.0f);
+  tom(r,0.34f,0.24f,220,90,0.30f,ONDA_SENO,0.001f,12.0f,0,0);}
+ else{
+  static const float sobe[7]={1.0f,1.10f,1.04f,1.20f,
+                              1.14f,1.34f,1.52f};
+  for(int i=0;i<7;i++){float f=330.0f*sobe[i];
+   silabaBla(r,i*0.062f,i==6?0.24f:0.075f,f,
+    f*(i==6?1.10f:0.95f),0.33f);}
+  ruido(r,0.30f,0.30f,0.16f,0.30f,0,0.06f,4.0f);
+  tomMidi(r,0.37f,0.30f,101,0.18f,ONDA_TRI,0.001f,10.0f);
+  tom(r,0.37f,0.28f,260,70,0.48f,ONDA_SENO,0.001f,11.0f,0,0);}}
 static void blaRapido(Render *r,float inicio,int n,float passo,
  float amp,float base){ /* Mushi fala muito: silabas rapidas
   * subindo e descendo, sem parar pra respirar */
@@ -519,32 +546,13 @@ static void renderizarEfeitos(void){
  tom(&r,0,0.30f,520,2350,0.38f,ONDA_TRI,0.05f,6.0f,0,0);
  tom(&r,0.04f,0.24f,260,1180,0.22f,ONDA_SENO,0.05f,7.0f,0,0);
  esquivaSom=fecharRender(&r);
- r=abrirRender(0.46f,127); /* 2026-12-22 NARRADOR marco 5:
-  * entusiasmo do video, 3 notas subindo + sino curto
-  * (diferente do sino de primeiro golpe, agudo unico;
-  * original, sem voz gravada) */
- tomMidi(&r,0,0.34f,76,0.34f,ONDA_TRI,0.002f,8.0f);
- tomMidi(&r,0.11f,0.34f,81,0.36f,ONDA_TRI,0.002f,8.0f);
- tomMidi(&r,0.22f,0.40f,88,0.40f,ONDA_TRI,0.002f,7.0f);
- tomMidi(&r,0.22f,0.30f,93,0.20f,ONDA_TRI,0.001f,11.0f);
- tom(&r,0.22f,0.24f,220,90,0.35f,ONDA_SENO,0.001f,12.0f,0,0);
+ /* 0.185.0 narrador em silabas sintetizadas com emocao
+  * (chamadaNarrador; sem voz gravada, honesto) */
+ r=abrirRender(0.58f,127);chamadaNarrador(&r,5);
  narradorComboSom=fecharRender(&r);
- r=abrirRender(0.58f,128); /* NARRADOR marco 3: meio
-  * entediado -- notas graves DESCENDO devagar, fracas */
- tomMidi(&r,0,0.50f,57,0.22f,ONDA_TRI,0.01f,4.0f);
- tomMidi(&r,0.16f,0.48f,55,0.20f,ONDA_TRI,0.01f,4.0f);
- tomMidi(&r,0.34f,0.52f,53,0.18f,ONDA_TRI,0.01f,3.5f);
+ r=abrirRender(0.62f,128);chamadaNarrador(&r,3);
  narradorCombo3Som=fecharRender(&r);
- r=abrirRender(0.56f,129); /* NARRADOR marco 7+: muito
-  * empolgado/impressionado -- 4 notas rapidas subindo
-  * mais alto + sino + baque */
- tomMidi(&r,0,0.40f,81,0.38f,ONDA_TRI,0.002f,8.0f);
- tomMidi(&r,0.09f,0.40f,86,0.40f,ONDA_TRI,0.002f,8.0f);
- tomMidi(&r,0.18f,0.42f,91,0.44f,ONDA_TRI,0.002f,7.0f);
- tomMidi(&r,0.27f,0.48f,96,0.48f,ONDA_TRI,0.002f,6.0f);
- tomMidi(&r,0.27f,0.34f,101,0.24f,ONDA_TRI,0.001f,10.0f);
- tom(&r,0.27f,0.28f,260,70,0.55f,ONDA_SENO,0.001f,11.0f,0,0);
- ruido(&r,0.27f,0.12f,0.30f,0.50f,0,0.001f,24.0f);
+ r=abrirRender(0.64f,129);chamadaNarrador(&r,7);
  narradorCombo7Som=fecharRender(&r);}
 
 /* motivos tonais por lutador: especial, unico, taunt e
@@ -1751,8 +1759,11 @@ void audioExit(void){
  ndspExit();
  for(int i=0;i<5;i++)if(musicas[i].buf)linearFree(musicas[i].buf); /* 0.73.0 */
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
- for(int q=0;q<6;q++)for(int i=0;i<6;i++)
+ for(int q=0;q<12;q++)for(int i=0;i<6;i++) /* 0.185.0 12 */
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
+ if(narradorComboSom.buf)linearFree(narradorComboSom.buf);
+ if(narradorCombo3Som.buf)linearFree(narradorCombo3Som.buf);
+ if(narradorCombo7Som.buf)linearFree(narradorCombo7Som.buf);
  if(piuPato.buf)linearFree(piuPato.buf);
  if(selecaoSombra.buf)linearFree(selecaoSombra.buf);
  if(defesaPerfeitaSom.buf)linearFree(defesaPerfeitaSom.buf);

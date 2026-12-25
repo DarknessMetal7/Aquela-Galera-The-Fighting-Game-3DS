@@ -12,7 +12,13 @@ tools/backup*/
 tools/folhas/
 tools/colhidos/
 tools/*.zip
-# gfx/ solto nao sobe: o CI extrai o gfx.zip (identico, conferido).
+# gfx.zip inteiro (27.029.803 B) passa do limite web de 25 MB e NAO
+# sobe: sobem as partes byte a byte, e o CI remonta com
+# tools/remontar_gfx.py conferindo tamanho/sha256/1.612 entradas.
+# gfx/ solto tambem nao sobe: o CI extrai do gfx.zip remontado.
+/gfx.zip
+!tools/gfx.zip.parte1
+!tools/gfx.zip.parte2
 gfx/
 # Saidas locais de build
 build/
