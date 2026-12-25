@@ -28,7 +28,7 @@ import zipfile
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2"]
 TAMANHO_ESPERADO = 24773681
-SHA256_ESPERADO = "41cafcf9390ed16f2978d4387f64cde26a58fbda911ea9834ec0e8aa02a60872"
+SHA256_ESPERADO = "b5e9cbe8c93464bb000d0cb1f8c3f215c96c104918cedda6d01a79bb2ddef505"
 ENTRADAS_ESPERADAS = 1616
 
 
