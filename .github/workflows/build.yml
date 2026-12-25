@@ -29,11 +29,14 @@ jobs:
       - name: Build 3DSX e SMDH
         run: |
           set -e
-          # gfx.zip traz gfx/ (1339 arquivos) + icon.png/banner.png/
-          # banner.wav/rsf na raiz = 1343 entradas (0.158.0): sem
-          # icon.png a regra do .smdh some no make. Confere integridade
-          # e contagem antes de extrair.
-          python3 -c "import zipfile; z=zipfile.ZipFile('gfx.zip'); n=[x for x in z.namelist() if not x.endswith('/')]; assert z.testzip() is None, 'gfx.zip corrompido'; assert len(n)==1343, f'gfx.zip com {len(n)} entradas, esperado 1343'; print('gfx.zip ok: 1343 entradas')"
+          # 0.177.0: o gfx.zip inteiro (24.528.424 B) passa do limite
+          # web de 25 MB e nao sobe; sobem tools/gfx.zip.parte1 e
+          # tools/gfx.zip.parte2 (~13,5 MB cada). Remonta byte a byte
+          # conferindo tamanho, sha256, integridade (testzip) e as
+          # 1.616 entradas (so gfx/; icon/banner/banner.wav/rsf vao
+          # soltos na raiz do repo). Sem icon.png a regra do .smdh
+          # some no make, por isso os test -f abaixo.
+          python3 tools/remontar_gfx.py
           unzip -o gfx.zip || python3 -m zipfile -e gfx.zip .
           ls gfx
           test -f icon.png
