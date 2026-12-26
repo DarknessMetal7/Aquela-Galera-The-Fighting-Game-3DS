@@ -6,14 +6,14 @@ Aquela Galera - The Fighting Game (0.177.0).
 Copyright (c) 2026 Guilherme Ferreira (Guigo / DarknessMetal7).
 Todos os direitos reservados (ver DIREITOS-RESERVADOS.txt).
 
-Por que existe: o gfx.zip inteiro tem 24.528.424 bytes, acima do
+Por que existe: o gfx.zip inteiro tem 29.114.288 bytes, acima do
 limite de 25 MB da subida pela web do GitHub. Ele vai ao repositorio
 partido byte a byte em tools/gfx.zip.parte1 e tools/gfx.zip.parte2
 (cada uma abaixo de 25 MB); o gfx.zip inteiro NAO sobe. No CI (e
 localmente, pra conferir) este script junta as partes na ordem,
 confere tamanho e sha256 do arquivo remontado contra os valores
 esperados abaixo, confere a integridade do zip (testzip) e a
-contagem de entradas (1616, todas dentro de gfx/). Qualquer
+contagem de entradas (1939, todas dentro de gfx/). Qualquer
 divergencia para com erro: nada de compilar com gfx errado.
 
 Uso: python3 tools/remontar_gfx.py [--saida gfx.zip]
@@ -27,9 +27,9 @@ import sys
 import zipfile
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2"]
-TAMANHO_ESPERADO = 24773681
-SHA256_ESPERADO = "b5e9cbe8c93464bb000d0cb1f8c3f215c96c104918cedda6d01a79bb2ddef505"
-ENTRADAS_ESPERADAS = 1616
+TAMANHO_ESPERADO = 29114288
+SHA256_ESPERADO = "b8e07385982117355149c282243a1c295c8991efcce7d57cfac86bad58c7d590"
+ENTRADAS_ESPERADAS = 1939
 
 
 def falhar(msg):
