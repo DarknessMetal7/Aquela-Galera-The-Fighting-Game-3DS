@@ -6564,10 +6564,21 @@
 #include "meio_rafael_t3x.h"
 #include "meio_gil_t3x.h"
 #include "meio_pv_t3x.h"
+#include "card_darkness_t3x.h" /* 2026-12-26 cards */
+#include "card_batuta_t3x.h"
+#include "card_nuscas_t3x.h"
+#include "card_piu_t3x.h"
+#include "card_alex_t3x.h"
+#include "card_mushi_t3x.h" /* 2026-12-26 cards 2 */
+#include "card_sombra_t3x.h"
+#include "card_rafael_t3x.h"
+#include "card_gil_t3x.h"
+#include "card_jao_t3x.h" /* 2026-12-26 cards Jao/PV */
+#include "card_pv_t3x.h"
 #include "audio.h"
 #include "log_jogo.h" /* 2026-12-22 log persistente */
 
-#define VERSAO_JOGO "0.227.0" /* TRIPLO_2026_12_25_3DS: as 24 poses t_* por lutador do Mobile 0.250.0 (264 nos 11, Jhonatan fora; auditoria achou 0/24 presentes/mapeadas aqui) entram na imagem de slot var/meio da mesma familia (tools/gerar_paridade_video_2026_12_25.py triplo-3ds, manifesto tools/triplo-paridade-2026-12-25.json), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 134 canvas alargados ate 2,2x (9 no teto), gfx.zip 1939 entradas remontado; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto */ /* CARDS_RESTANTES_2026_12_25: verso dos principais/Sombra declara ilustracao nivel folha pendente (frente e sprite ampliado, igual Mobile/R36S); selo VISUAL PROVISORIO segue so Jhonatan (8, fora da grade), verso Rafael/Gil/Jao/PV direcao aprovada; sem arte nova, local sem subir, nao declara pronto */ /* 0.225.0 /* POUSO_VARIANTES_3DS_2026_12_25: nao havia variante de pouso (um clip pra toda saida, novos/Sombra no generico); overlay so de desenho sobre o clip de pouso pelo estado real -- agachado assenta baixo (escY/escX/incl), andando inclina pro passo com bob, correndo inclina mais, parado absorcao neutra -- principal e fantasma, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* RECUO_GUARDA_3DS_2026_12_25: inclinacao do clip de andar (pra frente) sobrescrevia a de recuo pra todos; recuando o tronco inclina pro rumo do passo igual Mobile/R36S, fantasma idem, so desenho, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* VAR_NOVOS_3DS_2026_12_25: Rafael/Gil/Jao/PV e Sombra ganham atlas var54 (tools/gerar_var_novos_2026_12_25.py, folha padrao video, derivado declarado squash/shear onde sem pose propria) e os novos meio T 14-25; antes FR_VAR_* colapsava na pose-base pelo fallback VAR_EQ (novos 151 tokens->93 imagens, 131 slots seguidos iguais; Sombra 158->93, 212) e FR_MEIO_T* caia no idle; mesmo gate solo/selecao dos principais, Jhonatan fora sem atlas, clips/ticks/caixas/dano/save/log intactos, gfx.zip 1939 entradas; derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* HITBOX_SOCO_BAIXO_3DS_2026_12_25: matriz de hitbox todos-contra-todos (11x11 nas tres versoes, Mobile tools/testar_matriz_hitbox_todos_2026_12_25.py) achou o soco baixo daqui pegando quem esta caido (faixa y6-44 x hurt caido topo 26), enquanto no Mobile/R36S so a rasteira pega caido (OTG) e o soco baixo e na altura do joelho; faixa do soco baixo vira y38-62 (27-44% da altura, mesma proporcao das irmas), rasteira y6-38 intacta, frame data/dano/caixas horizontais/save/log/sprites intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* POSES_LARGAS_3DS_2026_12_25: mesmo defeito do R36S 2.122.0 -- 25 poses largas encolhidas pelo teto de largura do canvas antigo (Alex 13) corrigidas alargando o canvas do slot na proporcao em que o conteudo volta a altura-alvo (mediana dos 6 principais, tools/corrigir_poses_largas_2026_12_25.py); largura exibida ja era proporcional ao canvas (spriteT), sem tabela nova, pes na base, frame data/caixas/dano/save/log intactos, gfx.zip 1616 entradas remontado, gerador de paridade alarga igual ao regenerar; Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PROPORCAO_POSES_ENCOLHIDAS_3DS_2026_12_25: mesmo piso de altura por slot do R36S 2.121.0 (mediana dos 6 principais no mesmo frame/meio); 103 PNG mudaram, mesmo canvas/atlas/clips/ticks/caixas/dano/save/log, gfx.zip 1616 entradas remontado, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PARIDADE_VIDEO_3DS_2026_12_25: poses novas padrao video do Mobile 0.234.0 (24 por lutador + blends *_b_*33/67) nos 11 jogaveis: frames f/var/meio + retrato de cada um regenerados no mesmo canvas/altura/base do slot (atlas .t3s, clips/ticks/frame data/caixas/dano/save intactos); variante sem pose/blend proprio e derivado declarado squash/shear, nenhuma imagem repetida; gfx.zip 1616 entradas testzip limpo + partes remontadas; Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* NOVOS_APROVADOS_3DS_2026_12_25: folhas aprovadas de Rafael/Gil/Jao/PV aplicadas no 3DS (96 frames + retrato cada, pose certa por frame logico/meio, mesma altura de canvas/conteudo/base, largura do canvas cresce onde a pose aprovada e mais larga que o canvas estreito antigo pra nao encolher a proporcao; 0 derivados, 96 unicas cada; gfx.zip 1616 testzip limpo); caixas/dano/ticks/save/log intactos, Jhonatan segue fora, derivado nao e desenho a mao nem igual ao video */ /* JHONATAN_FORA_2026_12_25: Guigo decidiu Jhonatan Coutinho (quem 8) NAO jogavel ate foto melhor; folha ativa 11 (10 jogaveis + Sombra): fora da grade/cards/intro, CPU/Arcade/Sobrevivencia/roleta, copia do Sombra e PvP (proto 5 recusa versao antiga); ID 8, ficha/atlas/clips e bits de save/cards/desafios preservados sem deslocar ninguem, escolha antiga saneada pra Darkness; derivado nao e desenho a mao */ /* ANIMACOES_TODOS_PINGPONG_2026_12_25: pingue-pongue A-B zerado em todos os clips (cair/chao/KO/apanhar-aereo/Sombra em A-B-C-B com meio/cair2 residente); so token, ticks/caixas/gfx intactos, derivado nao e desenho a mao */ /* REPLAY_025_PARIDADE_2026_12_24: replay ganha 0,25x igual R36S (0,25/0,5/1/2, nasce 1x, L/R); so velocidade do replay, luta/save/log intactos */ /* DARKNESS_PINGPONG_SUPER_GARRA_2026_12_24: cauda do super-seq do Darkness em A-B-C-B com meio/variante residente, pingue-pongue >=6 zerado nos clips dele no 3DS; so token, ticks/caixas intactos, derivado nao e desenho a mao */ /* INDICADORES_PADRAO_PARIDADE_2026_12_24: forma desligada por padrao igual Mobile (HUD limpo), salvo manda */ /* FICHAS_TIME_PARIDADE_2026_12_24: ficha em time so de quem entrou em campo + lista todas as novas, igual Mobile/R36S */ /* ESCADA_FINAL_PARIDADE_MOBILE_2026_12_24: escada 2v2/3v3 e final alinhados ao Mobile 0.214.0 (pool sem repetir fora do seu time, Darkness ancora penultimo, final so Sombras ultimo forte; cutscene 5/6/5/4,5 + tela FINAL antes das pontuacoes) */ /* DIFICULDADE_SOMBRA_2026_12_24: 4a dificuldade SOMBRA paridade R36S (base 0/1/3/5, pontos 80/100/125/150%, tela/opcoes/save 0..3, attract Normal intacto; sprites/frame/caixas/HUD intactos) */ /* PV_TRIPLO_2026_12_24: PV (quem 11) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* JAO_TRIPLO_2026_12_24: Jao (quem 7) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* GIL_TRIPLO_2026_12_24: Gil (quem 10) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* JHONATAN_TRIPLO_2026_12_24: Jhonatan (quem 8) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio sem foto boa */ /* RAFAEL_TRIPLO_2026_12_24: Rafael (quem 9) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* SOMBRA_TRIPLO_2026_12_24: andar da forma padrao do Sombra sem colapsar (4 distintas/30 e 14 repeticoes seguidas viram 8 distintas/30 e 4 repeticoes com 4 meios novos S04-S07 warp fonte unica, meio_sombra 22 frames a 88% no mesmo atlas 1024x512, gfx.zip 1616 entradas); so desenho, ticks/caixas intactos, derivado declarado */ /* MUSHI_TRIPLO_2026_12_24: pingue-pongue A-B do Mushi vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* PIU_TRIPLO_2026_12_24: pingue-pongue A-B do Piu vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* ALEX_TRIPLO_2026_12_24: pingue-pongue A-B do Alex vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* MENU_DIFICULDADE_PARIDADE_2026_12_24: menu na ordem canonica PONTUACOES/FICHAS igual Mobile/R36S */ /* NUSCAS_TRIPLO_2026_12_24: pingue-pongue A-B do Nuscas vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* DARKNESS_BATUTA_TRIPLO_2026_12_24: pingue-pongue A-B dos dois vira rotacao A-B-C-B e Batuta herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* FRENTEA_MIOLO_LIMPO_2026_12_24: overlay Usina recua + cenario_bar miolo limpo, gfx.zip 1612 testzip limpo */ /* NUSCAS_GIRO_RECUPERACAO_2026_12_24: cauda agachada do Nuscas com FR_AGACHAR_RETORNO residente, distintas 6->7, ticks/caixas intactos */ /* FRENTEA_USINA_LETREIROS_2026_12_24: cenario_bar letreiros fora do HUD + luz quente, gfx.zip 1612 testzip limpo */ /* DARKNESS_BATUTA_SALTOS_2026_12_24: cauda agachada D+B com FR_AGACHAR_RETORNO residente, distintas 6->7, ticks/caixas intactos */ /* 2026-12-24 base visual do video: cenario_bar.png remodelado (prateleiras ambar, balcao/bancos, neon, alvo, piso reflexivo), gfx.zip 1612 testzip limpo; HUD/sprites/frame data intactos */
+#define VERSAO_JOGO "0.231.0" /* CENAS11_PARIDADE_2026_12_26: historia/final/intro turma completa igual Mobile 0.252.0 -- historia inicio entrada(66f)->idle e interludio lider idle + proximo entrada->idle pelo clip generico da luta (quadro a quadro, transform do quadro); final cenas 2/3 elenco inteiro (10 amigos, campeao no centro, Sombra campeao=11) nas posicoes do Mobile, campeao clip vitoria, turma entrando andando e depois clip taunt fora de fase (22f), cena1/4/FINAL campeao clip vitoria; intro novos Jao/Rafael/Gil/PV no fundo curtindo/preocupados; atlas de cena parcial (so sheet1+sheet2 dos principais + atlas unico dos novos, heap Old menor que turma antiga cheia; carregarLutador completa o resto na luta/selecao), Jhonatan fora, sem arte nova, caixas/dano/ticks/save/log intactos; local sem subir, nao pronto */ // 0.230.0 /* CARDS_JAO_PV_2026_12_26: frente ilustrada Jao(7)/PV(11) em atlas card_* proprio 240x320 rgba5551 (direcao aprovada 2026-12-24, um por vez conferido), um residente por vez so no detalhe do card; bloqueado segue silhueta; verso deles sem nota; os 11 ilustrados, Jhonatan fora; local sem subir, nao pronto */ // 0.229.0 /* CARDS_MUSHI_SOMBRA_RAFAEL_GIL_2026_12_26: frente ilustrada Mushi(4)/Sombra(6)/Rafael(9)/Gil(10) em atlas card_* proprio 240x320 rgba5551, um residente por vez so no detalhe do card; bloqueado segue silhueta; verso deles sem nota; restam Jao/PV; Jhonatan fora; local sem subir, nao pronto */ // 0.228.0 /* CARDS_ILUSTRADOS_4_2026_12_26: frente ilustrada Darkness/Batuta/Nuscas/Piu/Alex em atlas card_* proprio 240x320 rgba5551, um residente por vez so no detalhe do card (liberado nos conjuntos de luta/menu/turma/selecao, heap dos conjuntos grandes igual); bloqueado segue silhueta; verso deles sem nota; restam Mushi/Sombra/Rafael/Gil/Jao/PV; local sem subir, nao pronto */ // 0.227.0 /* TRIPLO_2026_12_25_3DS: as 24 poses t_* por lutador do Mobile 0.250.0 (264 nos 11, Jhonatan fora; auditoria achou 0/24 presentes/mapeadas aqui) entram na imagem de slot var/meio da mesma familia (tools/gerar_paridade_video_2026_12_25.py triplo-3ds, manifesto tools/triplo-paridade-2026-12-25.json), sem token/clip/tick/caixa/dano/save novo; escala pela fracao de conteudo do canvas, 134 canvas alargados ate 2,2x (9 no teto), gfx.zip 1939 entradas remontado; derivado declarado, nao e desenho a mao nem igual ao video, nao declara pronto */ /* CARDS_RESTANTES_2026_12_25: verso dos principais/Sombra declara ilustracao nivel folha pendente (frente e sprite ampliado, igual Mobile/R36S); selo VISUAL PROVISORIO segue so Jhonatan (8, fora da grade), verso Rafael/Gil/Jao/PV direcao aprovada; sem arte nova, local sem subir, nao declara pronto */ /* 0.225.0 /* POUSO_VARIANTES_3DS_2026_12_25: nao havia variante de pouso (um clip pra toda saida, novos/Sombra no generico); overlay so de desenho sobre o clip de pouso pelo estado real -- agachado assenta baixo (escY/escX/incl), andando inclina pro passo com bob, correndo inclina mais, parado absorcao neutra -- principal e fantasma, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* RECUO_GUARDA_3DS_2026_12_25: inclinacao do clip de andar (pra frente) sobrescrevia a de recuo pra todos; recuando o tronco inclina pro rumo do passo igual Mobile/R36S, fantasma idem, so desenho, fase/caixas/dano/save/log intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* VAR_NOVOS_3DS_2026_12_25: Rafael/Gil/Jao/PV e Sombra ganham atlas var54 (tools/gerar_var_novos_2026_12_25.py, folha padrao video, derivado declarado squash/shear onde sem pose propria) e os novos meio T 14-25; antes FR_VAR_* colapsava na pose-base pelo fallback VAR_EQ (novos 151 tokens->93 imagens, 131 slots seguidos iguais; Sombra 158->93, 212) e FR_MEIO_T* caia no idle; mesmo gate solo/selecao dos principais, Jhonatan fora sem atlas, clips/ticks/caixas/dano/save/log intactos, gfx.zip 1939 entradas; derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* HITBOX_SOCO_BAIXO_3DS_2026_12_25: matriz de hitbox todos-contra-todos (11x11 nas tres versoes, Mobile tools/testar_matriz_hitbox_todos_2026_12_25.py) achou o soco baixo daqui pegando quem esta caido (faixa y6-44 x hurt caido topo 26), enquanto no Mobile/R36S so a rasteira pega caido (OTG) e o soco baixo e na altura do joelho; faixa do soco baixo vira y38-62 (27-44% da altura, mesma proporcao das irmas), rasteira y6-38 intacta, frame data/dano/caixas horizontais/save/log/sprites intactos, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* POSES_LARGAS_3DS_2026_12_25: mesmo defeito do R36S 2.122.0 -- 25 poses largas encolhidas pelo teto de largura do canvas antigo (Alex 13) corrigidas alargando o canvas do slot na proporcao em que o conteudo volta a altura-alvo (mediana dos 6 principais, tools/corrigir_poses_largas_2026_12_25.py); largura exibida ja era proporcional ao canvas (spriteT), sem tabela nova, pes na base, frame data/caixas/dano/save/log intactos, gfx.zip 1616 entradas remontado, gerador de paridade alarga igual ao regenerar; Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PROPORCAO_POSES_ENCOLHIDAS_3DS_2026_12_25: mesmo piso de altura por slot do R36S 2.121.0 (mediana dos 6 principais no mesmo frame/meio); 103 PNG mudaram, mesmo canvas/atlas/clips/ticks/caixas/dano/save/log, gfx.zip 1616 entradas remontado, Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* PARIDADE_VIDEO_3DS_2026_12_25: poses novas padrao video do Mobile 0.234.0 (24 por lutador + blends *_b_*33/67) nos 11 jogaveis: frames f/var/meio + retrato de cada um regenerados no mesmo canvas/altura/base do slot (atlas .t3s, clips/ticks/frame data/caixas/dano/save intactos); variante sem pose/blend proprio e derivado declarado squash/shear, nenhuma imagem repetida; gfx.zip 1616 entradas testzip limpo + partes remontadas; Jhonatan fora, derivado nao e desenho a mao nem igual ao video, nao declara pronto */ /* NOVOS_APROVADOS_3DS_2026_12_25: folhas aprovadas de Rafael/Gil/Jao/PV aplicadas no 3DS (96 frames + retrato cada, pose certa por frame logico/meio, mesma altura de canvas/conteudo/base, largura do canvas cresce onde a pose aprovada e mais larga que o canvas estreito antigo pra nao encolher a proporcao; 0 derivados, 96 unicas cada; gfx.zip 1616 testzip limpo); caixas/dano/ticks/save/log intactos, Jhonatan segue fora, derivado nao e desenho a mao nem igual ao video */ /* JHONATAN_FORA_2026_12_25: Guigo decidiu Jhonatan Coutinho (quem 8) NAO jogavel ate foto melhor; folha ativa 11 (10 jogaveis + Sombra): fora da grade/cards/intro, CPU/Arcade/Sobrevivencia/roleta, copia do Sombra e PvP (proto 5 recusa versao antiga); ID 8, ficha/atlas/clips e bits de save/cards/desafios preservados sem deslocar ninguem, escolha antiga saneada pra Darkness; derivado nao e desenho a mao */ /* ANIMACOES_TODOS_PINGPONG_2026_12_25: pingue-pongue A-B zerado em todos os clips (cair/chao/KO/apanhar-aereo/Sombra em A-B-C-B com meio/cair2 residente); so token, ticks/caixas/gfx intactos, derivado nao e desenho a mao */ /* REPLAY_025_PARIDADE_2026_12_24: replay ganha 0,25x igual R36S (0,25/0,5/1/2, nasce 1x, L/R); so velocidade do replay, luta/save/log intactos */ /* DARKNESS_PINGPONG_SUPER_GARRA_2026_12_24: cauda do super-seq do Darkness em A-B-C-B com meio/variante residente, pingue-pongue >=6 zerado nos clips dele no 3DS; so token, ticks/caixas intactos, derivado nao e desenho a mao */ /* INDICADORES_PADRAO_PARIDADE_2026_12_24: forma desligada por padrao igual Mobile (HUD limpo), salvo manda */ /* FICHAS_TIME_PARIDADE_2026_12_24: ficha em time so de quem entrou em campo + lista todas as novas, igual Mobile/R36S */ /* ESCADA_FINAL_PARIDADE_MOBILE_2026_12_24: escada 2v2/3v3 e final alinhados ao Mobile 0.214.0 (pool sem repetir fora do seu time, Darkness ancora penultimo, final so Sombras ultimo forte; cutscene 5/6/5/4,5 + tela FINAL antes das pontuacoes) */ /* DIFICULDADE_SOMBRA_2026_12_24: 4a dificuldade SOMBRA paridade R36S (base 0/1/3/5, pontos 80/100/125/150%, tela/opcoes/save 0..3, attract Normal intacto; sprites/frame/caixas/HUD intactos) */ /* PV_TRIPLO_2026_12_24: PV (quem 11) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* JAO_TRIPLO_2026_12_24: Jao (quem 7) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* GIL_TRIPLO_2026_12_24: Gil (quem 10) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* JHONATAN_TRIPLO_2026_12_24: Jhonatan (quem 8) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio sem foto boa */ /* RAFAEL_TRIPLO_2026_12_24: Rafael (quem 9) ganha 14 clips proprios copiados dos genericos, FR_VAR_* colapsado vira meio/familia residente dele e pingue-pongue vira rotacao A-B-C-B; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado, visual provisorio */ /* SOMBRA_TRIPLO_2026_12_24: andar da forma padrao do Sombra sem colapsar (4 distintas/30 e 14 repeticoes seguidas viram 8 distintas/30 e 4 repeticoes com 4 meios novos S04-S07 warp fonte unica, meio_sombra 22 frames a 88% no mesmo atlas 1024x512, gfx.zip 1616 entradas); so desenho, ticks/caixas intactos, derivado declarado */ /* MUSHI_TRIPLO_2026_12_24: pingue-pongue A-B do Mushi vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* PIU_TRIPLO_2026_12_24: pingue-pongue A-B do Piu vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* ALEX_TRIPLO_2026_12_24: pingue-pongue A-B do Alex vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* MENU_DIFICULDADE_PARIDADE_2026_12_24: menu na ordem canonica PONTUACOES/FICHAS igual Mobile/R36S */ /* NUSCAS_TRIPLO_2026_12_24: pingue-pongue A-B do Nuscas vira rotacao A-B-C-B e ele herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* DARKNESS_BATUTA_TRIPLO_2026_12_24: pingue-pongue A-B dos dois vira rotacao A-B-C-B e Batuta herda padrao generico do Darkness nos clips fracos; so token, ticks/caixas intactos, nenhum PNG/atlas novo, derivado declarado */ /* FRENTEA_MIOLO_LIMPO_2026_12_24: overlay Usina recua + cenario_bar miolo limpo, gfx.zip 1612 testzip limpo */ /* NUSCAS_GIRO_RECUPERACAO_2026_12_24: cauda agachada do Nuscas com FR_AGACHAR_RETORNO residente, distintas 6->7, ticks/caixas intactos */ /* FRENTEA_USINA_LETREIROS_2026_12_24: cenario_bar letreiros fora do HUD + luz quente, gfx.zip 1612 testzip limpo */ /* DARKNESS_BATUTA_SALTOS_2026_12_24: cauda agachada D+B com FR_AGACHAR_RETORNO residente, distintas 6->7, ticks/caixas intactos */ /* 2026-12-24 base visual do video: cenario_bar.png remodelado (prateleiras ambar, balcao/bancos, neon, alvo, piso reflexivo), gfx.zip 1612 testzip limpo; HUD/sprites/frame data intactos */
 /* 0.155.0 heap comum enxuto (ver topo do arquivo):
  * sobrescreve o simbolo fraco do libctru; com o linear
  * em 0 o allocateHeaps entrega TODO o restante da
@@ -18568,6 +18579,10 @@ static void desenharFundo(int idx,float x,float y,float w,float h){
  * de carregar os novos (pico = conjunto novo + base).
  * Fragmentacao do linear so o aparelho prova. */
 static int atlasResidente[N_LUTADORES];
+/* 0.231.0 residente parcial de cena (so sheet1+sheet2 dos
+ * principais): carregarLutador completa os atlas que faltam
+ * antes de luta/selecao, sem recarregar os ja residentes. */
+static int atlasCenaParcial[N_LUTADORES];
 static C2D_SpriteSheet carregarAtlas(const void*dados,
  unsigned tam){
  C2D_SpriteSheet sh=C2D_SpriteSheetLoadFromMem(dados,tam);
@@ -18604,48 +18619,49 @@ static void liberarLutador(int quem){
   alex3=NULL;}
  if(varSheets[quem]){C2D_SpriteSheetFree(varSheets[quem]);varSheets[quem]=NULL;}
  if(meioSheets[quem]){C2D_SpriteSheetFree(meioSheets[quem]);meioSheets[quem]=NULL;}
- atlasResidente[quem]=0;}
+ atlasResidente[quem]=0;atlasCenaParcial[quem]=0;}
 static void carregarLutador(int quem){
- if(atlasResidente[quem]||!ehEstilo(quem))return;
- atlasResidente[quem]=1;
+ if(!ehEstilo(quem))return;
+ if(atlasResidente[quem]&&!atlasCenaParcial[quem])return;
+ atlasResidente[quem]=1;atlasCenaParcial[quem]=0;
  switch(quem){
  case 0:
-  sheets[0]=carregarAtlas(darkness_t3x,darkness_t3x_size);
-  sheets2[0]=carregarAtlas(darkness2_t3x,darkness2_t3x_size);
-  sheets4[0]=carregarAtlas(darkness4_t3x,darkness4_t3x_size);
-  darkness5=carregarAtlas(darkness5_t3x,darkness5_t3x_size);
-  darkness3=carregarAtlas(darkness3_t3x,darkness3_t3x_size);
+  if(!sheets[0])sheets[0]=carregarAtlas(darkness_t3x,darkness_t3x_size);
+  if(!sheets2[0])sheets2[0]=carregarAtlas(darkness2_t3x,darkness2_t3x_size);
+  if(!sheets4[0])sheets4[0]=carregarAtlas(darkness4_t3x,darkness4_t3x_size);
+  if(!darkness5)darkness5=carregarAtlas(darkness5_t3x,darkness5_t3x_size);
+  if(!darkness3)darkness3=carregarAtlas(darkness3_t3x,darkness3_t3x_size);
   break;
  case 1:
-  sheets[1]=carregarAtlas(batuta_t3x,batuta_t3x_size);
-  sheets2[1]=carregarAtlas(batuta2_t3x,batuta2_t3x_size);
-  batuta3=carregarAtlas(batuta3_t3x,batuta3_t3x_size);
+  if(!sheets[1])sheets[1]=carregarAtlas(batuta_t3x,batuta_t3x_size);
+  if(!sheets2[1])sheets2[1]=carregarAtlas(batuta2_t3x,batuta2_t3x_size);
+  if(!batuta3)batuta3=carregarAtlas(batuta3_t3x,batuta3_t3x_size);
   break;
  case 2:
-  sheets[2]=carregarAtlas(nuscas_t3x,nuscas_t3x_size);
-  sheets2[2]=carregarAtlas(nuscas2_t3x,nuscas2_t3x_size);
-  sheets4[2]=carregarAtlas(nuscas4_t3x,nuscas4_t3x_size);
-  sheets5[2]=carregarAtlas(nuscas5_t3x,nuscas5_t3x_size);
-  nuscas3=carregarAtlas(nuscas3_t3x,nuscas3_t3x_size);
+  if(!sheets[2])sheets[2]=carregarAtlas(nuscas_t3x,nuscas_t3x_size);
+  if(!sheets2[2])sheets2[2]=carregarAtlas(nuscas2_t3x,nuscas2_t3x_size);
+  if(!sheets4[2])sheets4[2]=carregarAtlas(nuscas4_t3x,nuscas4_t3x_size);
+  if(!sheets5[2])sheets5[2]=carregarAtlas(nuscas5_t3x,nuscas5_t3x_size);
+  if(!nuscas3)nuscas3=carregarAtlas(nuscas3_t3x,nuscas3_t3x_size);
   break;
  case 3:
-  sheets[3]=carregarAtlas(piu_t3x,piu_t3x_size);
-  sheets2[3]=carregarAtlas(piu2_t3x,piu2_t3x_size);
-  sheets4[3]=carregarAtlas(piu4_t3x,piu4_t3x_size);
-  sheets5[3]=carregarAtlas(piu5_t3x,piu5_t3x_size);
-  piu3=carregarAtlas(piu3_t3x,piu3_t3x_size);
+  if(!sheets[3])sheets[3]=carregarAtlas(piu_t3x,piu_t3x_size);
+  if(!sheets2[3])sheets2[3]=carregarAtlas(piu2_t3x,piu2_t3x_size);
+  if(!sheets4[3])sheets4[3]=carregarAtlas(piu4_t3x,piu4_t3x_size);
+  if(!sheets5[3])sheets5[3]=carregarAtlas(piu5_t3x,piu5_t3x_size);
+  if(!piu3)piu3=carregarAtlas(piu3_t3x,piu3_t3x_size);
   break;
  case 4:
-  sheets[4]=carregarAtlas(mushi_t3x,mushi_t3x_size);
-  sheets2[4]=carregarAtlas(mushi2_t3x,mushi2_t3x_size);
-  sheets4[4]=carregarAtlas(mushi4_t3x,mushi4_t3x_size);
-  mushi3=carregarAtlas(mushi3_t3x,mushi3_t3x_size);
+  if(!sheets[4])sheets[4]=carregarAtlas(mushi_t3x,mushi_t3x_size);
+  if(!sheets2[4])sheets2[4]=carregarAtlas(mushi2_t3x,mushi2_t3x_size);
+  if(!sheets4[4])sheets4[4]=carregarAtlas(mushi4_t3x,mushi4_t3x_size);
+  if(!mushi3)mushi3=carregarAtlas(mushi3_t3x,mushi3_t3x_size);
   break;
  case 5:
-  sheets[5]=carregarAtlas(alex_t3x,alex_t3x_size);
-  sheets2[5]=carregarAtlas(alex2_t3x,alex2_t3x_size);
-  sheets5[5]=carregarAtlas(alex5_t3x,alex5_t3x_size);
-  alex3=carregarAtlas(alex3_t3x,alex3_t3x_size);
+  if(!sheets[5])sheets[5]=carregarAtlas(alex_t3x,alex_t3x_size);
+  if(!sheets2[5])sheets2[5]=carregarAtlas(alex2_t3x,alex2_t3x_size);
+  if(!sheets5[5])sheets5[5]=carregarAtlas(alex5_t3x,alex5_t3x_size);
+  if(!alex3)alex3=carregarAtlas(alex3_t3x,alex3_t3x_size);
   break;
  case 7:sheets[7]=carregarAtlas(joao_t3x,joao_t3x_size);break;
  case 8:sheets[8]=carregarAtlas(jonathan_t3x,
@@ -18729,25 +18745,115 @@ static void garantirMeio(int quer){
  * transicao = conjunto novo + base, sem turma+Sombra juntos
  * (corta ~2,0MiB do pico turma->luta no Old 3DS). */
 static int selecaoExtra=-1; /* ultimo lutador do cursor */
+
+/* 2026-12-26 card ilustrado: atlas proprio por lutador
+ * (240x320 rgba5551, textura 256x512), UM residente por vez
+ * e so no detalhe do card; quem -1 libera. Indices: 0
+ * Darkness 1 Batuta 2 Nuscas 3 Piu 5 Alex. */
+static C2D_SpriteSheet cardSheet;
+static int cardSheetQuem=-1;
+static int cardIlustrado(int quem){
+ return quem==0||quem==1||quem==2||quem==3||quem==4
+  ||quem==5||quem==6||quem==7||quem==9||quem==10||quem==11;}
+static void garantirCard(int quem){
+ static const void*dados[12]={card_darkness_t3x,card_batuta_t3x,
+  card_nuscas_t3x,card_piu_t3x,card_mushi_t3x,card_alex_t3x,
+  card_sombra_t3x,card_jao_t3x,NULL,card_rafael_t3x,
+  card_gil_t3x,card_pv_t3x};
+ const unsigned tam[12]={card_darkness_t3x_size,
+  card_batuta_t3x_size,card_nuscas_t3x_size,card_piu_t3x_size,
+  card_mushi_t3x_size,card_alex_t3x_size,card_sombra_t3x_size,
+  card_jao_t3x_size,0,card_rafael_t3x_size,card_gil_t3x_size,
+  card_pv_t3x_size};
+ if(quem==cardSheetQuem)return;
+ if(cardSheet){C2D_SpriteSheetFree(cardSheet);cardSheet=NULL;}
+ cardSheetQuem=-1;
+ if(cardIlustrado(quem)){
+  cardSheet=carregarAtlas(dados[quem],tam[quem]);
+  if(cardSheet)cardSheetQuem=quem;}}
 static void atlasTurma(int extra){
  int lista[7]={0,1,2,3,4,5,extra};
+ garantirCard(-1);
  garantirDark6(0);garantirVar(0);garantirMeio(0);garantirSombra(0);
  garantirLutadores(lista,ehEstilo(extra)&&extra>=7?7:6);
  selecaoExtra=-1;}
+/* 0.231.0 cena com a turma completa (10 amigos): so os
+ * atlas que os clips de cena leem (sheet1 f0-f29 + sheet2
+ * f30-f45 dos principais, atlas unico dos novos; var/meio/
+ * assinatura caem no equivalente de sempre). Residente de
+ * textura bem menor que a turma antiga cheia (26 sheets),
+ * margem pro heap linear do Old; a luta completa o resto. */
+static void carregarLutadorCena(int quem){
+ if(!ehEstilo(quem))return;
+ if(atlasResidente[quem]&&!atlasCenaParcial[quem]&&quem<6){
+  /* vindo da luta/time cheio: rebaixa pro parcial da cena
+   * (libera assinatura/transicoes) em vez de somar atlas */
+  if(sheets4[quem]){C2D_SpriteSheetFree(sheets4[quem]);
+   sheets4[quem]=NULL;}
+  if(sheets5[quem]){C2D_SpriteSheetFree(sheets5[quem]);
+   sheets5[quem]=NULL;}
+  if(quem==0){if(darkness3){C2D_SpriteSheetFree(darkness3);
+    darkness3=NULL;}
+   if(darkness5){C2D_SpriteSheetFree(darkness5);
+    darkness5=NULL;}}
+  else if(quem==1&&batuta3){C2D_SpriteSheetFree(batuta3);
+   batuta3=NULL;}
+  else if(quem==2&&nuscas3){C2D_SpriteSheetFree(nuscas3);
+   nuscas3=NULL;}
+  else if(quem==3&&piu3){C2D_SpriteSheetFree(piu3);
+   piu3=NULL;}
+  else if(quem==4&&mushi3){C2D_SpriteSheetFree(mushi3);
+   mushi3=NULL;}
+  else if(quem==5&&alex3){C2D_SpriteSheetFree(alex3);
+   alex3=NULL;}
+  atlasCenaParcial[quem]=1;return;}
+ if(atlasResidente[quem])return;
+ atlasResidente[quem]=1;atlasCenaParcial[quem]=1;
+ switch(quem){
+ case 0:sheets[0]=carregarAtlas(darkness_t3x,darkness_t3x_size);
+  sheets2[0]=carregarAtlas(darkness2_t3x,darkness2_t3x_size);break;
+ case 1:sheets[1]=carregarAtlas(batuta_t3x,batuta_t3x_size);
+  sheets2[1]=carregarAtlas(batuta2_t3x,batuta2_t3x_size);break;
+ case 2:sheets[2]=carregarAtlas(nuscas_t3x,nuscas_t3x_size);
+  sheets2[2]=carregarAtlas(nuscas2_t3x,nuscas2_t3x_size);break;
+ case 3:sheets[3]=carregarAtlas(piu_t3x,piu_t3x_size);
+  sheets2[3]=carregarAtlas(piu2_t3x,piu2_t3x_size);break;
+ case 4:sheets[4]=carregarAtlas(mushi_t3x,mushi_t3x_size);
+  sheets2[4]=carregarAtlas(mushi2_t3x,mushi2_t3x_size);break;
+ case 5:sheets[5]=carregarAtlas(alex_t3x,alex_t3x_size);
+  sheets2[5]=carregarAtlas(alex2_t3x,alex2_t3x_size);break;
+ case 7:sheets[7]=carregarAtlas(joao_t3x,joao_t3x_size);break;
+ case 9:sheets[9]=carregarAtlas(rafael_t3x,rafael_t3x_size);break;
+ case 10:sheets[10]=carregarAtlas(gil_t3x,gil_t3x_size);break;
+ case 11:sheets[11]=carregarAtlas(pv_t3x,pv_t3x_size);break;
+ default:break;}}
+static void atlasCenaTurmaCompleta(int comSombra){
+ static const int lista[10]={0,1,2,3,4,5,7,9,10,11};
+ garantirCard(-1);garantirDark6(0);garantirVar(0);
+ garantirMeio(0);if(!comSombra)garantirSombra(0);
+ for(int i=0;i<N_ESTILOS;i++){int q=ESTILOS[i],quer=0;
+  for(int k=0;k<10;k++)if(lista[k]==q)quer=1;
+  if(!quer&&atlasResidente[q])liberarLutador(q);}
+ for(int k=0;k<10;k++)carregarLutadorCena(lista[k]);
+ if(comSombra)garantirSombra(1); /* por ultimo, apos liberar */
+ selecaoExtra=-1;}
 static void atlasEnding(int cena,int quem){
  /* por cena: 1 chefao caido (campeao+Sombra+Usina),
-  * 2/3 turma+campeao sem Sombra, 4 campeao+logo */
- if(cena==1||cena==2){atlasTurma(quem);return;}
+  * 2/3 turma completa+campeao, 4 campeao+logo */
+ if(cena==1||cena==2){
+  atlasCenaTurmaCompleta(quem==IDX_ASSOMBRADO);return;}
  garantirDark6(0);garantirVar(0);garantirMeio(0);
  {int lista[1]={quem};garantirLutadores(lista,1);}
  garantirSombra(cena==0); /* Sombra so depois de liberar */
  selecaoExtra=-1;}
 static void atlasMenu(void){
  static const int lista[3]={0,1,5};
+ garantirCard(-1);
  garantirDark6(0);garantirVar(0);garantirMeio(0);garantirSombra(0);
  garantirLutadores(lista,3);
  selecaoExtra=-1;}
 static void atlasLuta(void){
+ garantirCard(-1);
  /* par da luta; em time, os 6 (a tela de fim mostra
   * os dois times) + estilos copiados pelo Sombra */
  int lista[8]={lut[0].quem,lut[1].quem,
@@ -18759,6 +18865,7 @@ static void atlasLuta(void){
  if(!ehTime()){garantirDark6(1);garantirVar(1);garantirMeio(1);}
  selecaoExtra=-1;}
 static void atlasSelecao(void){
+ garantirCard(-1);
  /* ROLETA: nao carrega/libera atlas a cada 3 quadros.
   * Retrato grande, nome e grade (residentes) giram; o
   * sprite grande volta quando a roleta para (ou na hora,
@@ -29670,6 +29777,21 @@ static void desenharCardFrenteM(int quem,int lib){
  if(quem==IDX_ASSOMBRADO)
   sombraChefaoM(480,466,420,1,cardsEscalaDesenho,1,0,0,0,
    lib?255:70);
+ else if(lib&&cardIlustrado(quem)){
+  garantirCard(quem);
+  if(cardSheet){
+   C2D_Image imgCard=C2D_SpriteSheetGetImage(cardSheet,0);
+   if(imgCard.subtex&&imgCard.subtex->height>0){
+    float h=SH(440.0f),sc=h/imgCard.subtex->height;
+    float w=imgCard.subtex->width*sc*cardsEscalaDesenho;
+    C2D_DrawImageAt(imgCard,SX(480)-w/2,SY(472)-h,0.6f,
+     NULL,sc*cardsEscalaDesenho,sc);}}
+  else{int frCard=frameIdleClip(quem,0);
+   C2D_Image imgCard=imgLut(quem,frCard);
+   float h=SH(420.0f),sc=h/imgCard.subtex->height;
+   float w=imgCard.subtex->width*sc*cardsEscalaDesenho;
+   C2D_DrawImageAt(imgCard,SX(480)-w/2,SY(468)-h,0.6f,
+    NULL,sc*cardsEscalaDesenho,sc);}}
  else{int frCard=frameIdleClip(quem,0);
   C2D_Image imgCard=imgLut(quem,frCard);
   float altCard=420;
@@ -29767,7 +29889,8 @@ static void desenharCardVersoM(int quem,int lib){
   * 0.226.0 principais/Sombra idem declarados: frente
   * e o sprite do jogo ampliado, ilustracao nivel
   * folha pendente (sem arte nova nao aprovada) */
- textoCardM(quem>=7?(quem!=8?
+ if(!cardIlustrado(quem))
+  textoCardM(quem>=7?(quem!=8?
   "direção visual aprovada · ilustração pendente":
   "visual provisório · sem foto ainda"):
   "ilustração nível folha pendente",
@@ -32989,7 +33112,7 @@ static void plateiaShowM(float t,float camY,int frente){
  * outros olham preocupados, camera sobe ate o ceu ao luar
  * com o nome do jogo e APERTE START. Botao pula. */
 static void desenharIntroTopo(void){
- atlasTurma(-1);
+ atlasCenaTurmaCompleta(0);
  C2D_SceneBegin(topTarget);
  float t=introTimer/60.0f;
  float u=(t-4.6f)/3.0f;if(u<0)u=0;if(u>1)u=1;
@@ -33000,6 +33123,20 @@ static void desenharIntroTopo(void){
   /* 0.162.0 fileira do meio da plateia atras da
    * turma; a da frente entra depois dos sprites */
   plateiaShowM(t,camY,0);
+  /* 0.231.0 novos no fundo do show (Jao/Rafael/Gil/PV,
+   * Jhonatan fora): fileira menor atras da turma, curtindo
+   * na festa e preocupados depois do soco, igual Mobile */
+  {static const int fundo[4]={7,9,10,11};
+   static const float posFundo[4]={56,176,784,904};
+   static const int cycFundo[4]={FR_TAUNT,FR_VITORIA2,
+    FR_TAUNT2,FR_IDLE3};
+   for(int k=0;k<4;k++){float fx=posFundo[k];
+    float pulaF=t<=3.4f?fabsf(senoT(t*6.4f+k*2.1f))*9:0;
+    int poseF=t<=3.4f?cycFundo[((int)(t*3.2f+k*1.3f))%4]:
+     ((int)(t*2.4f+k)%2?FR_IDLE3:FR_IDLE2);
+    elipseM(fx-40,chao-12,80,11,CORA(0,0,0,110));
+    spriteT(fundo[k],0,poseF,fx,chao-8-pulaF,154,
+     fx>480?-1:1,0,1,1,COL_WHITE,0,0);}}
   static const int amigos[4]={0,1,2,3};
   static const float ax4[4]={104,238,722,856};
   static const char*falas[4]={"Alex, calma!","Eita!",
@@ -33484,57 +33621,107 @@ static void legendaEnding2M(const char*a,const char*b){
  textoM(a,480,484,20,COR(240,230,255),0);
  textoM(b,480,508,20,COR(240,230,255),0);
  textoM("A avança · B pula",480,524,13,COR(216,180,254),0);}
-/* vencedor da cutscene: sprite do atlas ou a sombra dele */
-static void vencedorEndingM(float cx,float pes,float altura,
- int virado,int pose){
- if(endingQuem==IDX_ASSOMBRADO){
-  elipseM(cx-72,pes-altura,144,altura,CORA(109,40,217,52));
-  sombraChefaoM(cx,pes,altura,virado,1,1,0,0,endingSkin,255);}
- else spriteT(endingQuem,endingSkin,pose,cx,pes,altura,
-  virado,0,1,1,COL_WHITE,0,0);}
-/* turma na praca (cena 2 entrando dos lados; cena 3
- * comemorando atras do campeao no centro). So frames
- * existentes: andar/idle/taunt/vitoria do atlas. */
+/* 0.231.0 clip de cena igual Mobile 0.252.0: entrada 1,1s
+ * (66f, segura o ultimo quadro), taunt 1,4s (84f), vitoria
+ * 1,6s (96f) e idle respirando, quadro a quadro pelo clip
+ * generico da luta com o transform do quadro (dx/dy/esc/
+ * inclinacao escalados pela altura, igual a luta). Sombra
+ * usa a forma padrao com o mesmo transform. So desenho. */
+enum { CENA_ENTRADA,CENA_TAUNT,CENA_VITORIA,CENA_IDLE };
+static const ClipQuadro*quadroCena(int quem,int tipo,int t){
+ int id=tipo==CENA_ENTRADA?CLIP_ENTRADA:
+  tipo==CENA_TAUNT?CLIP_TAUNT:
+  tipo==CENA_VITORIA?CLIP_VITORIA:CLIP_IDLE;
+ int dur=tipo==CENA_ENTRADA?66:tipo==CENA_TAUNT?84:96;
+ int q;
+ if(tipo==CENA_IDLE)q=clipQuadroCiclo(&CLIPS[id],t,
+   quem>=0&&quem<6?ANIMS[quem].tIdle*100/7:100);
+ else if(tipo==CENA_ENTRADA)
+  q=clipQuadroProgresso(&CLIPS[id],
+   t>=dur?0.999f:(t<0?0:t)/(float)dur);
+ else q=clipQuadroProgresso(&CLIPS[id],
+   ((t%dur)+dur)%dur/(float)dur);
+ return &CLIPS[id].q[q];}
+static void desenhaClipCenaM(int quem,int tipo,int t,
+ float cx,float pes,float altura,int virado){
+ const ClipQuadro*q=quadroCena(quem,tipo,t);
+ float k=altura/440.0f;
+ float x=cx+virado*q->dx*2.4f*k,y=pes+q->dy*2.25f*k;
+ if(quem==IDX_ASSOMBRADO){
+  elipseM(cx-altura*0.24f,pes-altura,altura*0.48f,altura,
+   CORA(109,40,217,52));
+  sombraChefaoM(x,y,altura,virado,q->escX/100.0f,
+   q->escY/100.0f,q->incl*virado,0,endingSkin,255);return;}
+ int frame=q->frame;
+ if((quem==2||quem==4)&&frame==FR_VITORIA)frame=FR_VITORIA2;
+ spriteT(quem,0,frame,x,y,altura,virado,0,q->escX/100.0f,
+  q->escY/100.0f,COL_WHITE,0,q->incl*virado);}
+/* elenco do final: turma inteira (10 amigos, Jhonatan fora)
+ * com o campeao no centro; Sombra campeao entra no centro
+ * e os 10 amigos comemoram em volta (11), igual Mobile. */
+static int elencoEnding(int*elenco){
+ static const int amigos[10]={0,1,2,3,4,5,7,9,10,11};
+ int lista[10],m=0;
+ for(int k=0;k<10;k++)
+  if(amigos[k]!=endingQuem)lista[m++]=amigos[k];
+ int meio=m/2,n=0;
+ for(int k=0;k<meio;k++)elenco[n++]=lista[k];
+ elenco[n++]=endingQuem;
+ for(int k=meio;k<m;k++)elenco[n++]=lista[k];
+ return n;}
+static float slotEnding(int quem){
+ static const float slots11[11]={52,138,224,310,396,480,
+  564,650,736,822,908};
+ static const float slots10[10]={70,165,260,360,480,600,
+  700,795,875,935};
+ int elenco[11],n=elencoEnding(elenco);
+ for(int i=0;i<n;i++)if(elenco[i]==quem)
+  return n>=11?slots11[i]:slots10[i];
+ return 480;}
+/* turma na praca (cena 2 entrando dos lados andando e
+ * depois no taunt de cada um; cena 3 festa com confete):
+ * campeao no centro no clip de vitoria dele, turma fora
+ * de fase (22f = 0,37s do Mobile), igual Mobile 0.252.0. */
 static void turmaEndingM(int cena){
- static const float slots[6]={85,235,385,575,725,875};
+ static const float slots11[11]={52,138,224,310,396,480,
+  564,650,736,822,908};
+ static const float slots10[10]={70,165,260,360,480,600,
+  700,795,875,935};
  static const int cycAndar[4]={FR_ANDAR,FR_ANDAR3,
   FR_ANDAR2,FR_ANDAR3};
- float xs[6],alts[6],pess[6];int poses[6],virs[6];
- for(int i=0;i<6;i++){
-  float slot=slots[i];xs[i]=slot;virs[i]=slot<480?1:-1;
-  if(cena==2){ /* entrando: desliza do lado pro lugar */
-   float q=(endingTimer-i*7)/70.0f;
-   if(q<0)q=0;if(q>1)q=1;
-   float suave=1-(1-q)*(1-q)*(1-q);
-   float iniX=slot<480?-70:1030;
+ int elenco[11],n=elencoEnding(elenco);
+ float xs[11],alts[11],pess[11];int venc[11];
+ for(int i=0;i<n;i++){
+  float slot=n>=11?slots11[i]:slots10[i];
+  venc[i]=elenco[i]==endingQuem;xs[i]=slot;
+  if(cena==2){
+   float entra=venc[i]?1.0f:
+    (endingTimer-9-i*10)/114.0f;
+   if(entra<0)entra=0;if(entra>1)entra=1;
+   float suave=1-(1-entra)*(1-entra)*(1-entra);
+   float iniX=slot<480?-95:1055;
    xs[i]=iniX+(slot-iniX)*suave;
-   alts[i]=238;pess[i]=462;
-   poses[i]=q<1?cycAndar[(endingTimer/6+i)%4]:
-    frameIdleClip(i,i*11);}
-  else{ /* comemorando: taunt/idle alternando, quique seco */
-   alts[i]=238;
-   pess[i]=448-(((endingTimer/9+i)%4==1)?7:0);
-   poses[i]=((endingTimer/22+i)%2==0)?
-    ((endingTimer/11+i)%2?FR_TAUNT:FR_TAUNT2):
-    frameIdleClip(i,i*11);}}
- /* sombras primeiro, sprites depois (rosto livre) */
- for(int i=0;i<6;i++)if(i!=endingQuem)
-  elipseM(xs[i]-46,(cena==2?462:448)-5,92,13,
-   CORA(0,0,0,135));
- for(int i=0;i<6;i++)if(i!=endingQuem)
-  spriteT(i,0,poses[i],xs[i],pess[i],alts[i],virs[i],0,1,1,
-   COL_WHITE,0,0);
- if(cena==2){ /* campeao ja no lugar dele na fileira */
-  float cx=(endingQuem==IDX_ASSOMBRADO||endingQuem>=7)?
-   480:slots[endingQuem]; /* campeao novo no centro */
-  float alt=endingQuem==IDX_ASSOMBRADO?312:300;
-  elipseM(cx-52,465,104,14,CORA(0,0,0,145));
-  vencedorEndingM(cx,470,alt,cx<480?1:-1,
-   frameVitoriaEnding(endingQuem,(endingTimer/24)%2));}
- else{ /* campeao na frente, no centro da comemoracao */
-  elipseM(480-58,467,116,15,CORA(0,0,0,150));
-  vencedorEndingM(480,472,338,1,
-   frameVitoriaEnding(endingQuem,(endingTimer/20)%2));}}
+   alts[i]=venc[i]?248:202;
+   pess[i]=venc[i]?474:472-(i%2)*7;}
+  else{
+   float pula=fabsf(senoT(endingTimer/60.0f*4.6f+i*1.1f))*
+    (venc[i]?10:7);
+   alts[i]=venc[i]?258:208;
+   pess[i]=(venc[i]?476:472-(i%2)*7)-pula;}}
+ for(int i=0;i<n;i++)
+  elipseM(xs[i]-46,(cena==2?pess[i]:
+   (venc[i]?476:472))-5,92,13,CORA(0,0,0,135));
+ for(int i=0;i<n;i++){
+  int quem=elenco[i];
+  int virado=venc[i]?1:(xs[i]>480?-1:1);
+  if(cena==2&&!venc[i]){
+   float entra=(endingTimer-9-i*10)/114.0f;
+   if(entra<1){ /* chegando: ciclo de andar */
+    spriteT(quem,0,cycAndar[(endingTimer/9+i)%4],
+     xs[i],pess[i],alts[i],virado,0,1,1,COL_WHITE,0,0);
+    continue;}}
+  desenhaClipCenaM(quem,venc[i]?CENA_VITORIA:CENA_TAUNT,
+   endingTimer+i*22,xs[i],pess[i],alts[i],virado);}}
 /* 0.47.0 CUTSCENE DO FINAL DO ARCADE (4 cenas, 20,5s):
  * 1 Usina/chefao caido, 2 praca/baloes, 3 comemoracao/
  * confete atras, 4 lua/logo/VOCE VENCEU; 0.210.0 depois
@@ -33565,8 +33752,7 @@ static void desenharEndingTopo(void){
     CORA(235,60,60,(int)(170*(1-q*0.5f))):
     CORA(168,85,247,(int)(180*(1-q*0.5f))));}
   elipseM(305-52,451,104,14,CORA(0,0,0,145));
-  vencedorEndingM(305,456,315,1,
-   frameVitoriaEnding(endingQuem,(t/24)%2)); /* comemorando */
+  desenhaClipCenaM(endingQuem,CENA_VITORIA,t,305,456,315,1);
   placaMenuM(230,18,500,54,0);
   textoContornoM("O CHEFÃO CAIU!",480,56,34,
    COR(250,204,21),COR(90,40,0));
@@ -33578,9 +33764,7 @@ static void desenharEndingTopo(void){
   if(t>=ENDING_BALAO1){ /* 0.210.0 quem fala manda no balao */
    const FalaEnding*f=&ENDING_FALAS[endingQuem]
     [t>=ENDING_BALAO2?1:0];
-   float cx=(f->quem==endingQuem&&
-     (endingQuem==IDX_ASSOMBRADO||endingQuem>=7))?480:
-    (85.0f+f->quem*150.0f+(f->quem>=3?40:0));
+   float cx=slotEnding(f->quem);
    balaoEndingM(cx,40,f->quem,f->linha[0],f->linha[1]);}
   legendaEnding2M(ENDING_TXT[endingQuem][1],ENDING_TXT[endingQuem][2]);}
  else if(endingCena==2){ /* cena 3: comemoracao + confete */
@@ -33595,8 +33779,7 @@ static void desenharEndingTopo(void){
   fundoMenuM(); /* lua roxa da Opcao 1 a esquerda */
   raiosVitoriaM(205,320,300,18);
   elipseM(205-54,473,108,14,CORA(0,0,0,145));
-  vencedorEndingM(205,478,310,1,
-   frameVitoriaEnding(endingQuem,(t/24)%2));
+  desenhaClipCenaM(endingQuem,CENA_VITORIA,t,205,478,310,1);
   logoEmM(625,148,205); /* logo Opcao 1 aprovada */
   corteDiagonalM(292,80);
   textoContornoM("VOCÊ VENCEU!",625,318,52,
@@ -33625,8 +33808,7 @@ static void desenharEndingTopo(void){
   fundoMenuM();
   rectM(0,0,960,540,CORA(5,3,16,110));
   elipseM(238-88,486,176,16,CORA(0,0,0,140));
-  vencedorEndingM(238,492,338,1,
-   frameVitoriaEnding(endingQuem,(t/20)%2));
+  desenhaClipCenaM(endingQuem,CENA_VITORIA,t,238,492,338,1);
   placaMenuM(416,44,516,394,0);
   textoContornoM("FINAL",674,96,42,
    COR(250,204,21),COR(90,40,0));
@@ -33693,16 +33875,16 @@ static void desenharHistoriaInicioTopo(void){
   /* lider a esquerda, proximo adversario a direita */
   elipseM(220-52,447,104,14,CORA(0,0,0,145));
   elipseM(740-52,447,104,14,CORA(0,0,0,145));
-  if(quem==IDX_ASSOMBRADO){
-   elipseM(220-63,452-272,126,272,CORA(109,40,217,52));
-   sombraChefaoM(220,452,272,1,1,1,0,0,0,255);}
-  else spriteT(quem,0,frameIdleClip(quem,0),220,452,272,
-   1,0,1,1,COL_WHITE,0,0);
-  if(prox==IDX_ASSOMBRADO){
-   elipseM(740-63,452-272,126,272,CORA(109,40,217,52));
-   sombraChefaoM(740,452,272,1,1,1,0,0,0,255);}
-  else spriteT(prox,0,frameIdleClip(prox,0),740,452,272,
-   -1,0,1,1,COL_WHITE,0,0);
+  /* 0.231.0 lider respira no idle dele; proximo se
+   * apresenta com a entrada dele e depois fica no idle,
+   * igual Mobile (os 11, Jhonatan fora) */
+  desenhaClipCenaM(quem,CENA_IDLE,historiaInicioTimer,
+   220,452,272,1);
+  if(historiaInicioTimer<66)
+   desenhaClipCenaM(prox,CENA_ENTRADA,historiaInicioTimer,
+    740,452,272,-1);
+  else desenhaClipCenaM(prox,CENA_IDLE,
+   historiaInicioTimer-66,740,452,272,-1);
   textoM(FICHAS[quem].nome,220,140,20,COR(255,255,255),0);
   placaMenuM(250,282,460,64,0);
   textoM("PRÓXIMO ADVERSÁRIO",480,306,16,
@@ -33719,11 +33901,13 @@ static void desenharHistoriaInicioTopo(void){
    COR(216,180,254),0);
   return;}
  elipseM(250-52,465,104,14,CORA(0,0,0,145));
- if(quem==IDX_ASSOMBRADO){
-  elipseM(250-72,470-312,144,312,CORA(109,40,217,52));
-  sombraChefaoM(250,470,312,1,1,1,0,0,0,255);}
- else spriteT(quem,0,frameIdleClip(quem,0),250,470,300,
-  1,0,1,1,COL_WHITE,0,0);
+ /* 0.231.0 entrada do lutador quadro a quadro, depois o
+  * idle dele, igual Mobile (os 11, Jhonatan fora) */
+ if(historiaInicioTimer<66)
+  desenhaClipCenaM(quem,CENA_ENTRADA,historiaInicioTimer,
+   250,470,302,1);
+ else desenhaClipCenaM(quem,CENA_IDLE,
+  historiaInicioTimer-66,250,470,302,1);
  placaMenuM(470,296,460,56,0); /* nome fora do letreiro */
  textoM(FICHAS[quem].completo,640,332,28,
   COR(255,255,255),0);
@@ -36332,6 +36516,7 @@ int main(void){
  if(piu3)C2D_SpriteSheetFree(piu3);
  if(mushi3)C2D_SpriteSheetFree(mushi3);
  if(sombra)C2D_SpriteSheetFree(sombra);
+ if(cardSheet)C2D_SpriteSheetFree(cardSheet);
  if(fundos)C2D_SpriteSheetFree(fundos);
  if(cenarios)C2D_SpriteSheetFree(cenarios);
  if(retratos)C2D_SpriteSheetFree(retratos);
