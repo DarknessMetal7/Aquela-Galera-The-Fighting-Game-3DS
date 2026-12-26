@@ -194,6 +194,12 @@ void audioExit(void);
  * respeita as opcoes Som/Musica na hora (liga/desliga). */
 void audioAtualizar(int musicaDesejada,int somLigado,int musicaLigada);
 void somTocar(int tipo,int quem);
+/* 2026-12-25 narrador de combo com voz TTS pt-BR EMBUTIDA
+ * (data/narrador_combos.bin, mesmo pacote Mobile/R36S;
+ * frases dos marcos 3/5/7/10/.../40 com a emocao do Guigo
+ * no audio). NAO e voz gravada humana. Marco sem frase
+ * (>40) ou pacote invalido cai na chamada sintetizada. */
+void somNarradorCombo(int marco);
 /* 0.4.0 pan estereo: -1 esquerda, 0 centro, +1 direita
  * (posicao do lutador na tela de cima) */
 void somTocarPos(int tipo,int quem,float pan);

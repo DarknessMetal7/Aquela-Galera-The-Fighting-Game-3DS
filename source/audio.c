@@ -102,6 +102,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "audio.h"
+#include "narrador_combos_bin.h" /* voz TTS embutida (bin2o) */
 
 #define TAXA 22050
 #define CANAL_MUSICA 0
@@ -168,6 +169,8 @@ static Som esquivaSom; /* 0.75.0 whoosh subindo do rolo */
 static Som narradorComboSom; /* 2026-12-22 marco 5 */
 static Som narradorCombo3Som; /* marco 3 entediado */
 static Som narradorCombo7Som; /* marco 7+ empolgado */
+static s16 *narradorBuf[2]={NULL,NULL}; /* voz embutida 2026-12-25 */
+static int narradorBufAtual=0,narradorCanal=-1;
 static Som batutaSons[10]; /* 0.96.0 assinatura do Batuta:
  * soco/chute/impacto/defesa/carga/super/sdm/max/
  * entrada/vitoria (rate do perfil dele ao tocar) */
@@ -1761,6 +1764,9 @@ void audioExit(void){
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
  for(int q=0;q<12;q++)for(int i=0;i<6;i++) /* 0.185.0 12 */
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
+ if(narradorBuf[0])linearFree(narradorBuf[0]);
+ if(narradorBuf[1])linearFree(narradorBuf[1]);
+ narradorBuf[0]=narradorBuf[1]=NULL;narradorCanal=-1;
  if(narradorComboSom.buf)linearFree(narradorComboSom.buf);
  if(narradorCombo3Som.buf)linearFree(narradorCombo3Som.buf);
  if(narradorCombo7Som.buf)linearFree(narradorCombo7Som.buf);
@@ -1975,5 +1981,98 @@ void somTocarPos(int tipo,int quem,float pan){
  ndspWaveBuf *w=&waveEfeito[ch-1];
  memset(w,0,sizeof(*w));
  w->data_vaddr=s->buf;w->nsamples=s->n;w->looping=false;
+ ndspChnWaveBufAdd(ch,w);}
+/* ---- 2026-12-25 NARRADOR COM VOZ TTS pt-BR EMBUTIDA ----
+ * Pacote data/narrador_combos.bin (mesmo arquivo do Mobile
+ * assets/narrador/combos.adpcm e do R36S
+ * gamedata/narrador/combos.adpcm): frases sintetizadas por
+ * TTS pt-BR (NAO e voz gravada humana, nao imita ninguem)
+ * dos marcos 3/5/7/10/.../40, emocao do Guigo ja no audio
+ * (3 meio entediado grave/lento/baixo, 5 entusiasmo do
+ * video com sino discreto, 7+ muito empolgado
+ * agudo/rapido/alto com baque+plateia sintetizados por
+ * baixo). Formato: "AGNR" u8 versao u8 qtd u16 taxa;
+ * entradas u8 marco u8 reserva u16 amostras u32 offset
+ * u32 bytes; dados IMA ADPCM 4 bits mono 22050Hz.
+ * Gerador: tools/gerar_narrador_combo_tts.py (raiz do jogo).
+ * Decodifica sob demanda em 2 buffers lineares alternados
+ * (frase nova corta a anterior, sem empilhar); marco sem
+ * frase (>40) ou pacote invalido cai na chamada
+ * sintetizada antiga (silabas abstratas, sem numero). */
+static const short narradorPassos[89]={
+ 7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,
+ 50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,
+ 230,253,279,307,337,371,408,449,494,544,598,658,724,796,
+ 876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,
+ 2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,
+ 7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,
+ 20350,22385,24623,27086,29794,32767};
+static int narradorU16(const unsigned char *d,int o){
+ return d[o]|(d[o+1]<<8);}
+static int narradorU32(const unsigned char *d,int o){
+ return narradorU16(d,o)|(narradorU16(d,o+2)<<16);}
+void somNarradorCombo(int marco){
+ if(!audioOk||!somLigado)return;
+ const unsigned char *d=narrador_combos_bin;
+ int tam=(int)narrador_combos_bin_size,amostras=0,offset=0;
+ if(tam>=8&&d[0]=='A'&&d[1]=='G'&&d[2]=='N'&&d[3]=='R'&&
+    d[4]==1&&narradorU16(d,6)==TAXA){
+  int qtd=d[5];
+  for(int i=0;i<qtd;i++){int e=8+i*12;
+   if(e+12>tam)break;
+   if(d[e]!=marco)continue;
+   amostras=narradorU16(d,e+2);offset=narradorU32(d,e+4);
+   int bytes=narradorU32(d,e+8);
+   if(amostras<=0||offset<0||bytes<0||offset+bytes>tam)
+    amostras=0;
+   break;}}
+ if(!amostras){ /* reserva: chamada sintetizada antiga */
+  somTocarPos(marco>=7?SOM_NARRADOR_COMBO7:
+   marco==5?SOM_NARRADOR_COMBO:SOM_NARRADOR_COMBO3,-1,0);
+  return;}
+ narradorBufAtual^=1;
+ if(!narradorBuf[narradorBufAtual])
+  narradorBuf[narradorBufAtual]=
+   (s16*)linearAlloc(44100*sizeof(s16)); /* teto 2s */
+ s16 *buf=narradorBuf[narradorBufAtual];
+ if(!buf||amostras>44100)return;
+ static const signed char indices[8]={-1,-1,-1,-1,2,4,6,8};
+ int pred=0,idx=0;
+ for(int i=0;i<amostras;i++){
+  int byte=d[offset+i/2];
+  int codigo=(i%2==0)?(byte&0x0F):((byte>>4)&0x0F);
+  int passo=narradorPassos[idx],quant=passo>>3;
+  if(codigo&4)quant+=passo;
+  if(codigo&2)quant+=passo>>1;
+  if(codigo&1)quant+=passo>>2;
+  pred+=(codigo&8)?-quant:quant;
+  if(pred>32767)pred=32767; if(pred<-32768)pred=-32768;
+  idx+=indices[codigo&7];
+  if(idx<0)idx=0; if(idx>88)idx=88;
+  buf[i]=(s16)pred;}
+ DSP_FlushDataCache(buf,amostras*sizeof(s16));
+ /* frase nova corta a anterior; canal livre ou rouba o de
+  * menor prioridade (narrador = prioridade 2, igual antes) */
+ if(narradorCanal>=1){ndspChnWaveBufClear(narradorCanal);
+  canalFim[narradorCanal-1]=0;canalPrio[narradorCanal-1]=0;}
+ u64 agora=svcGetSystemTick();int ch=-1;
+ for(int k=0;k<CANAIS_EFEITO;k++){
+  int cand=1+(proximoCanal-1+k)%CANAIS_EFEITO;
+  if(agora>=canalFim[cand-1]){ch=cand;break;}}
+ if(ch<0){int pior=99;
+  for(int k=0;k<CANAIS_EFEITO;k++)
+   if(canalPrio[k]<pior){pior=canalPrio[k];ch=k+1;}
+  if(2<pior)return;}
+ proximoCanal=1+(ch%CANAIS_EFEITO);
+ ndspChnWaveBufClear(ch);
+ canalPrio[ch-1]=2;narradorCanal=ch;
+ canalFim[ch-1]=agora+(u64)((double)amostras/
+  (double)TAXA*268111856.0);
+ float volume=marco==3?0.72f:marco==5?0.82f:0.88f;
+ float mix[12]={volume,volume,0,0,0,0,0,0,0,0,0,0};
+ ndspChnSetRate(ch,TAXA);ndspChnSetMix(ch,mix);
+ ndspWaveBuf *w=&waveEfeito[ch-1];
+ memset(w,0,sizeof(*w));
+ w->data_vaddr=buf;w->nsamples=amostras;w->looping=false;
  ndspChnWaveBufAdd(ch,w);}
 void somTocar(int tipo,int quem){somTocarPos(tipo,quem,0);}
