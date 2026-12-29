@@ -140,7 +140,7 @@ chk("contagens N1/N2/N4 = .t3s",
                ("darkness", "nuscas", "piu", "mushi") else 0
                for q in LUT]
     and N5 == [len(entradas(q + "5")) if q in
-               ("nuscas", "piu", "alex") else 0
+               ("batuta", "nuscas", "piu", "alex")  # 2026-12-29 batuta5 else 0
                for q in LUT]
     and len(entradas("darkness5")) == 17  # 0.151.0
     and len(entradas("sombra")) == 29)  # 0.151.0

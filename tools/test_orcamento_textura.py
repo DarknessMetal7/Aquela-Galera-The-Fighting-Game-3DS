@@ -152,7 +152,7 @@ sombra_mb = emp_por_atlas["sombra"]
 lut_base = {
     0: ["darkness", "darkness2", "darkness3", "darkness4",
         "darkness5"],
-    1: ["batuta", "batuta2", "batuta3"],
+    1: ["batuta", "batuta2", "batuta3", "batuta5"],  # 2026-12-29
     2: ["nuscas", "nuscas2", "nuscas3", "nuscas4", "nuscas5"],
     3: ["piu", "piu2", "piu3", "piu4", "piu5"],
     4: ["mushi", "mushi2", "mushi3", "mushi4"],

@@ -114,7 +114,7 @@ chk("sombra.t3s 29 frames + f169/f171; resto na folga",
     len(entradas_sombra) == 29
     and entradas_sombra[27:] ==
     ["sombra_f169.png", "sombra_f171.png"])
-for atlas, slots in [("batuta2", [170, 172, 173, 174, 175]),
+for atlas, slots in [("batuta5", [170, 172, 173, 174, 175])  # 2026-12-29 batuta2 dividido,
                      ("alex", [176, 177, 178])]:
     ent = [l.strip() for l in
            (BASE / "gfx" / f"{atlas}.t3s").read_text()

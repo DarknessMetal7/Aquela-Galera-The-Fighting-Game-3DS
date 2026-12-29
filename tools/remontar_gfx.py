@@ -27,9 +27,9 @@ import sys
 import zipfile
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
-TAMANHO_ESPERADO = 84664474
-SHA256_ESPERADO = "63b1c7e97ff8b1f42eea342395af2faa85abaaa1a56417675682a30f113cfd0e"
-ENTRADAS_ESPERADAS = 7878
+TAMANHO_ESPERADO = 84664632
+SHA256_ESPERADO = "119a0cd939c7732de61efba7c15dc2d78493870f21d768a08c9c39c7f95a1c3b"
+ENTRADAS_ESPERADAS = 7879
 
 
 def falhar(msg):
