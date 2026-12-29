@@ -103,6 +103,7 @@
 #include <string.h>
 #include "audio.h"
 #include "narrador_combos_bin.h" /* voz TTS embutida (bin2o) */
+#include "vozes_personagens_bin.h" /* VOZES_2026_12_29 */
 
 #define TAXA 22050
 #define CANAL_MUSICA 0
@@ -2033,9 +2034,9 @@ void somNarradorCombo(int marco){
  narradorBufAtual^=1;
  if(!narradorBuf[narradorBufAtual])
   narradorBuf[narradorBufAtual]=
-   (s16*)linearAlloc(44100*sizeof(s16)); /* teto 2s */
+   (s16*)linearAlloc(80000*sizeof(s16)); /* teto 3,6s VOZES */
  s16 *buf=narradorBuf[narradorBufAtual];
- if(!buf||amostras>44100)return;
+ if(!buf||amostras>80000)return;
  static const signed char indices[8]={-1,-1,-1,-1,2,4,6,8};
  int pred=0,idx=0;
  for(int i=0;i<amostras;i++){
@@ -2076,3 +2077,66 @@ void somNarradorCombo(int marco){
  w->data_vaddr=buf;w->nsamples=amostras;w->looping=false;
  ndspChnWaveBufAdd(ch,w);}
 void somTocar(int tipo,int quem){somTocarPos(tipo,quem,0);}
+
+/* VOZES_2026_12_29: fala do personagem do pacote AGVZ
+ * (entradas 16 bytes, id=quem*3+tipo). Decodifica num dos
+ * 2 buffers alternados e toca em canal livre com pan do
+ * lado; nao corta a fala do outro lado nem o narrador. */
+void somVozPersonagem(int quem,int tipo,float pan){
+ if(!audioOk||!somLigado)return;
+ if(quem<0||quem>11||quem==7||tipo<0||tipo>2)return;
+ const unsigned char *d=vozes_personagens_bin;
+ int tam=(int)vozes_personagens_bin_size,amostras=0,offset=0;
+ int id=quem*3+tipo;
+ if(tam<8||d[0]!='A'||d[1]!='G'||d[2]!='V'||d[3]!='Z'||
+    d[4]!=1||narradorU16(d,6)!=TAXA)return;
+ int qtd=d[5];
+ for(int i=0;i<qtd;i++){int e=8+i*16;
+  if(e+16>tam)break;
+  if(d[e]!=id)continue;
+  amostras=narradorU32(d,e+4);offset=narradorU32(d,e+8);
+  int bytes=narradorU32(d,e+12);
+  if(amostras<=0||offset<0||bytes<0||offset+bytes>tam)
+   amostras=0;
+  break;}
+ if(!amostras||amostras>80000)return;
+ narradorBufAtual^=1;
+ if(!narradorBuf[narradorBufAtual])
+  narradorBuf[narradorBufAtual]=
+   (s16*)linearAlloc(80000*sizeof(s16));
+ s16 *buf=narradorBuf[narradorBufAtual];
+ if(!buf)return;
+ static const signed char indices[8]={-1,-1,-1,-1,2,4,6,8};
+ int pred=0,idx=0;
+ for(int i=0;i<amostras;i++){
+  int byte=d[offset+i/2];
+  int codigo=(i%2==0)?(byte&0x0F):((byte>>4)&0x0F);
+  int passo=narradorPassos[idx],quant=passo>>3;
+  if(codigo&4)quant+=passo;
+  if(codigo&2)quant+=passo>>1;
+  if(codigo&1)quant+=passo>>2;
+  pred+=(codigo&8)?-quant:quant;
+  if(pred>32767)pred=32767; if(pred<-32768)pred=-32768;
+  idx+=indices[codigo&7];
+  if(idx<0)idx=0; if(idx>88)idx=88;
+  buf[i]=(s16)pred;}
+ DSP_FlushDataCache(buf,amostras*sizeof(s16));
+ u64 agora=svcGetSystemTick();int ch=-1;
+ for(int k=0;k<CANAIS_EFEITO;k++){
+  int cand=1+(proximoCanal-1+k)%CANAIS_EFEITO;
+  if(agora>=canalFim[cand-1]){ch=cand;break;}}
+ if(ch<0)return; /* sem canal livre: nao rouba voz alheia */
+ proximoCanal=1+(ch%CANAIS_EFEITO);
+ ndspChnWaveBufClear(ch);
+ canalPrio[ch-1]=2;
+ canalFim[ch-1]=agora+(u64)((double)amostras/
+  (double)TAXA*268111856.0);
+ float vol=0.85f;
+ float gl=vol*(pan<0?1.0f:1.0f-pan*0.6f);
+ float gr=vol*(pan>0?1.0f:1.0f+pan*0.6f);
+ float mix[12]={gl,gr,0,0,0,0,0,0,0,0,0,0};
+ ndspChnSetRate(ch,TAXA);ndspChnSetMix(ch,mix);
+ ndspWaveBuf *w=&waveEfeito[ch-1];
+ memset(w,0,sizeof(*w));
+ w->data_vaddr=buf;w->nsamples=amostras;w->looping=false;
+ ndspChnWaveBufAdd(ch,w);}

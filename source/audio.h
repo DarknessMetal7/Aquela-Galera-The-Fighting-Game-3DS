@@ -200,6 +200,11 @@ void somTocar(int tipo,int quem);
  * no audio). NAO e voz gravada humana. Marco sem frase
  * (>40) ou pacote invalido cai na chamada sintetizada. */
 void somNarradorCombo(int marco);
+/* VOZES_2026_12_29 falas entrada/taunt/vitoria dos 11
+ * (data/vozes_personagens.bin, AGVZ; quem 0..11, 7 sem
+ * fala, tipo 0 entrada 1 taunt 2 vitoria, pan do lado).
+ * Vozes sinteticas originais pt-BR, nao imitacao. */
+void somVozPersonagem(int quem,int tipo,float pan);
 /* 0.4.0 pan estereo: -1 esquerda, 0 centro, +1 direita
  * (posicao do lutador na tela de cima) */
 void somTocarPos(int tipo,int quem,float pan);
