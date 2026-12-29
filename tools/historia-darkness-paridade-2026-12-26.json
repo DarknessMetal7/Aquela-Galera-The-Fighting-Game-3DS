@@ -1,0 +1,442 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.264.0 h_* Darkness historia (24 poses de cena)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "guigo/darkness_f159": {
+   "antes": "067db342831a3e9066ff34c63dd1aa0e",
+   "arquivo": "darkness_f159.png",
+   "canvas_antes": [
+    172,
+    168
+   ],
+   "canvas_depois": [
+    172,
+    168
+   ],
+   "depois": "309a0620da26732841572a2770ce8fa1",
+   "fator_largura": 1.0,
+   "pose": "h_respira_fundo",
+   "ressalva": "DERIVADO: respira em correr retorno",
+   "slot": "darkness_f159",
+   "token": "FR_CORRER_RETORNO"
+  },
+  "guigo/darkness_f162": {
+   "antes": "44d06145eaf52352c0e56e967c135de4",
+   "arquivo": "darkness_f162.png",
+   "canvas_antes": [
+    130,
+    168
+   ],
+   "canvas_depois": [
+    130,
+    168
+   ],
+   "depois": "0275a60ffdc8b5b03d378e9ead03c27f",
+   "fator_largura": 1.0,
+   "pose": "h_garra_escuridao",
+   "ressalva": "garra estendida em bloquear inicio",
+   "slot": "darkness_f162",
+   "token": "FR_BLOQUEAR_INICIO"
+  },
+  "guigo/darkness_f163": {
+   "antes": "ab40ea1d24f4dad43979421241085a9f",
+   "arquivo": "darkness_f163.png",
+   "canvas_antes": [
+    136,
+    168
+   ],
+   "canvas_depois": [
+    136,
+    168
+   ],
+   "depois": "d953066010b217adbfb10b44a2131dd6",
+   "fator_largura": 1.0,
+   "pose": "h_comemora_garra_alta",
+   "ressalva": "DERIVADO: comemora em bloquear retorno",
+   "slot": "darkness_f163",
+   "token": "FR_BLOQUEAR_RETORNO"
+  },
+  "guigo/darkness_f164": {
+   "antes": "f0bbc1e5cbfea1564f8f953b41511b0c",
+   "arquivo": "darkness_f164.png",
+   "canvas_antes": [
+    137,
+    168
+   ],
+   "canvas_depois": [
+    137,
+    168
+   ],
+   "depois": "852d342bba1f2e706337d7aef8de1404",
+   "fator_largura": 1.0,
+   "pose": "h_garra_levantada",
+   "ressalva": "garra alta em pular preparo",
+   "slot": "darkness_f164",
+   "token": "FR_PULAR_PREPARO"
+  },
+  "guigo/darkness_f165": {
+   "antes": "c36bcc71d2c8197227a34011daea4072",
+   "arquivo": "darkness_f165.png",
+   "canvas_antes": [
+    142,
+    168
+   ],
+   "canvas_depois": [
+    142,
+    168
+   ],
+   "depois": "99b7483ead9ea64f136d7aecc2542e26",
+   "fator_largura": 1.0,
+   "pose": "h_cruzado_perfeito",
+   "ressalva": "DERIVADO: cruzado em pouso meio",
+   "slot": "darkness_f165",
+   "token": "FR_POUSO_MEIO"
+  },
+  "guigo/darkness_f167": {
+   "antes": "99e7be0f9bc581338809b62fae81adbd",
+   "arquivo": "darkness_f167.png",
+   "canvas_antes": [
+    170,
+    168
+   ],
+   "canvas_depois": [
+    217,
+    168
+   ],
+   "depois": "09252e55ae5fe8630066bca98714ab57",
+   "fator_largura": 1.278,
+   "pose": "h_avanca_garra",
+   "ressalva": "DERIVADO: avanco em cair tombando",
+   "slot": "darkness_f167",
+   "token": "FR_CAIR_TOMBANDO"
+  },
+  "guigo/darkness_f168": {
+   "antes": "2e71eeb1fdf3a3f794b820fee604191f",
+   "arquivo": "darkness_f168.png",
+   "canvas_antes": [
+    184,
+    168
+   ],
+   "canvas_depois": [
+    184,
+    168
+   ],
+   "depois": "28cd7ee4af3f8f0007e0c2677e28eeae",
+   "fator_largura": 1.0,
+   "pose": "h_estala_ansioso",
+   "ressalva": "DERIVADO: estala em levantar meio",
+   "slot": "darkness_f168",
+   "token": "FR_LEVANTAR_MEIO2"
+  },
+  "guigo/darkness_f179": {
+   "antes": "e6c77862ec9256a463f249d1f09c479e",
+   "arquivo": "darkness_f179.png",
+   "canvas_antes": [
+    258,
+    168
+   ],
+   "canvas_depois": [
+    258,
+    168
+   ],
+   "depois": "e95492b6765246a9035e7c039514884f",
+   "fator_largura": 1.0,
+   "pose": "h_guarda_rival",
+   "ressalva": "",
+   "slot": "darkness_f179",
+   "token": "FR_D_AVANCO_MEIO"
+  },
+  "guigo/darkness_f180": {
+   "antes": "5b680a11e2c112bc36c29347253eb9da",
+   "arquivo": "darkness_f180.png",
+   "canvas_antes": [
+    258,
+    168
+   ],
+   "canvas_depois": [
+    258,
+    168
+   ],
+   "depois": "cffbabbe7610e22999dc57632b5259dc",
+   "fator_largura": 1.0,
+   "pose": "h_aponta_garra",
+   "ressalva": "aponta em avanco sustentado",
+   "slot": "darkness_f180",
+   "token": "FR_D_AVANCO_SUSTENTADO"
+  },
+  "guigo/darkness_f181": {
+   "antes": "46f6757f48a45fbd3f231387743ca821",
+   "arquivo": "darkness_f181.png",
+   "canvas_antes": [
+    148,
+    168
+   ],
+   "canvas_depois": [
+    175,
+    168
+   ],
+   "depois": "2dc0716723b5d33d2381341b6b26ddb4",
+   "fator_largura": 1.18,
+   "pose": "h_vira_guarda",
+   "ressalva": "guarda em garras baixando",
+   "slot": "darkness_f181",
+   "token": "FR_D_GARRAS_BAIXANDO"
+  },
+  "guigo/darkness_f183": {
+   "antes": "9aa7671b69b817f6ed3f2de00b6b72f3",
+   "arquivo": "darkness_f183.png",
+   "canvas_antes": [
+    114,
+    168
+   ],
+   "canvas_depois": [
+    114,
+    168
+   ],
+   "depois": "6a0995d1a1117dffc8dffca177acb635",
+   "fator_largura": 1.0,
+   "pose": "h_olha_lua",
+   "ressalva": "",
+   "slot": "darkness_f183",
+   "token": "FR_D_CRUZADO_RESPIRO"
+  },
+  "guigo/darkness_f184": {
+   "antes": "75ba30a466f2a017e1436eb7b566838f",
+   "arquivo": "darkness_f184.png",
+   "canvas_antes": [
+    133,
+    168
+   ],
+   "canvas_depois": [
+    133,
+    168
+   ],
+   "depois": "3dca60663d9dbd2d5c9821575f44fac4",
+   "fator_largura": 1.0,
+   "pose": "h_garras_abrem",
+   "ressalva": "",
+   "slot": "darkness_f184",
+   "token": "FR_D_ABRINDO_MEIO"
+  },
+  "guigo/darkness_f185": {
+   "antes": "f331605b04750d78cde878c17c3ff415",
+   "arquivo": "darkness_f185.png",
+   "canvas_antes": [
+    199,
+    168
+   ],
+   "canvas_depois": [
+    199,
+    168
+   ],
+   "depois": "315bf18f5ab4eda2397df83596a37009",
+   "fator_largura": 1.0,
+   "pose": "h_guarda_baixa",
+   "ressalva": "",
+   "slot": "darkness_f185",
+   "token": "FR_D_CHAO_ASSENTA"
+  },
+  "guigo/darkness_f186": {
+   "antes": "a84010c469af78b2e11076054930fca7",
+   "arquivo": "darkness_f186.png",
+   "canvas_antes": [
+    203,
+    168
+   ],
+   "canvas_depois": [
+    203,
+    168
+   ],
+   "depois": "483adb3b5c8ea14b28c27ea251459761",
+   "fator_largura": 1.0,
+   "pose": "h_recua_susto",
+   "ressalva": "",
+   "slot": "darkness_f186",
+   "token": "FR_D_TOMBANDO_MEIO"
+  },
+  "guigo/darkness_f187": {
+   "antes": "49cf11b71acc8608c8d975b51839d38e",
+   "arquivo": "darkness_f187.png",
+   "canvas_antes": [
+    114,
+    168
+   ],
+   "canvas_depois": [
+    114,
+    168
+   ],
+   "depois": "fb3e53dc7a7387c8f40183b570f38655",
+   "fator_largura": 1.0,
+   "pose": "h_bracos_cruzados",
+   "ressalva": "",
+   "slot": "darkness_f187",
+   "token": "FR_D_CRUZADO_RESPIRO2"
+  },
+  "guigo/darkness_f188": {
+   "antes": "0f02b6ad931569147b88b49fd76a04e8",
+   "arquivo": "darkness_f188.png",
+   "canvas_antes": [
+    147,
+    168
+   ],
+   "canvas_depois": [
+    147,
+    168
+   ],
+   "depois": "79169179e6cdee14fe4a43f8290a3649",
+   "fator_largura": 1.0,
+   "pose": "h_passo_frente",
+   "ressalva": "",
+   "slot": "darkness_f188",
+   "token": "FR_D_ANDAR_PASSAGEM_MEIO"
+  },
+  "guigo/darkness_f190": {
+   "antes": "8288b94216213eb52997580c75df03e5",
+   "arquivo": "darkness_f190.png",
+   "canvas_antes": [
+    143,
+    168
+   ],
+   "canvas_depois": [
+    143,
+    168
+   ],
+   "depois": "66893f37b1ed2a55c1eed131ad7a5e8f",
+   "fator_largura": 1.0,
+   "pose": "h_acena_turma",
+   "ressalva": "DERIVADO: aceno em bloquear impacto; mao aberta de aceno",
+   "slot": "darkness_f190",
+   "token": "FR_D_BLOQUEAR_IMPACTO_MEIO"
+  },
+  "guigo/darkness_f192": {
+   "antes": "4c5ff5a24709699975c34b11d8758142",
+   "arquivo": "darkness_f192.png",
+   "canvas_antes": [
+    158,
+    168
+   ],
+   "canvas_depois": [
+    158,
+    168
+   ],
+   "depois": "08d7fab88ece61cef27203c54f39327e",
+   "fator_largura": 1.0,
+   "pose": "h_cabeca_baixa_pensa",
+   "ressalva": "cabeca baixa em tonto meio",
+   "slot": "darkness_f192",
+   "token": "FR_D_TONTO_BALANCO_MEIO"
+  },
+  "guigo/darkness_f193": {
+   "antes": "aa1a129e6f80b7c5f5b9e1d741183c95",
+   "arquivo": "darkness_f193.png",
+   "canvas_antes": [
+    199,
+    168
+   ],
+   "canvas_depois": [
+    199,
+    168
+   ],
+   "depois": "6f99553d915f54c968d137001522d205",
+   "fator_largura": 1.0,
+   "pose": "h_olhar_lateral",
+   "ressalva": "costas parciais em rolamento meio",
+   "slot": "darkness_f193",
+   "token": "FR_D_ROLAMENTO_GIRO_MEIO"
+  },
+  "guigo/darkness_f194": {
+   "antes": "0572b15154d9c1e8aa3d019ef530a5f2",
+   "arquivo": "darkness_f194.png",
+   "canvas_antes": [
+    184,
+    168
+   ],
+   "canvas_depois": [
+    184,
+    168
+   ],
+   "depois": "30ba322756fbb303d0f4534bf1e46ac4",
+   "fator_largura": 1.0,
+   "pose": "h_alivio_cruzado",
+   "ressalva": "DERIVADO: alivio em levantar impulso",
+   "slot": "darkness_f194",
+   "token": "FR_D_LEVANTAR_IMPULSO_MEIO"
+  },
+  "guigo/darkness_f46": {
+   "antes": "55efdddf8de1c1fadc4170f1ac6be0fe",
+   "arquivo": "darkness_f46.png",
+   "canvas_antes": [
+    126,
+    168
+   ],
+   "canvas_depois": [
+    126,
+    168
+   ],
+   "depois": "e5fcf673c20fd7710a989c8ede2158f4",
+   "fator_largura": 1.0,
+   "pose": "h_espera_cruzado",
+   "ressalva": "",
+   "slot": "darkness_f46",
+   "token": "FR_IDLE_MEIO"
+  },
+  "guigo/darkness_f47": {
+   "antes": "481b65852cdc1144b42229e9723f91e3",
+   "arquivo": "darkness_f47.png",
+   "canvas_antes": [
+    141,
+    168
+   ],
+   "canvas_depois": [
+    141,
+    168
+   ],
+   "depois": "d681f7860e1e98d2d448bf0bfaca808f",
+   "fator_largura": 1.0,
+   "pose": "h_chega_passo",
+   "ressalva": "",
+   "slot": "darkness_f47",
+   "token": "FR_ANDAR_MEIO"
+  },
+  "guigo/darkness_f57": {
+   "antes": "6cdbacdb9db574f26e3109b7fb7a24f3",
+   "arquivo": "darkness_f57.png",
+   "canvas_antes": [
+    150,
+    208
+   ],
+   "canvas_depois": [
+    150,
+    208
+   ],
+   "depois": "b428ff97911e6d9423bfc342f8cc8b73",
+   "fator_largura": 1.0,
+   "pose": "h_estala_dedos",
+   "ressalva": "",
+   "slot": "darkness_f57",
+   "token": "FR_TAUNT_MEIO"
+  },
+  "guigo/darkness_f58": {
+   "antes": "eb3ec43f8b95c69bb7e29fe65b36395a",
+   "arquivo": "darkness_f58.png",
+   "canvas_antes": [
+    134,
+    208
+   ],
+   "canvas_depois": [
+    134,
+    208
+   ],
+   "depois": "f9d6b77809ff4f52a5bef62533b0bb2e",
+   "fator_largura": 1.0,
+   "pose": "h_garra_peito",
+   "ressalva": "",
+   "slot": "darkness_f58",
+   "token": "FR_VITORIA_MEIO"
+  }
+ },
+ "total": 24
+}

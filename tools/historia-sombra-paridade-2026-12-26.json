@@ -1,0 +1,442 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.278.0 hs_* Sombra historia (24 poses de cena)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "sombra/meio_sombra_15": {
+   "antes": "5b1e0fe8880b4d4ea3a04c77d169e5dd",
+   "arquivo": "meio_sombra_15.png",
+   "canvas_antes": [
+    159,
+    147
+   ],
+   "canvas_depois": [
+    159,
+    147
+   ],
+   "depois": "96b74ba7c01f2e9c03b681c795a46634",
+   "fator_largura": 1.0,
+   "pose": "hs_alivio_cruzado",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "meio_sombra_15",
+   "token": "FR_SD_LEVANTAR2"
+  },
+  "sombra/meio_sombra_16": {
+   "antes": "2fe47c3beb1f2277a87c134e87cdcae5",
+   "arquivo": "meio_sombra_16.png",
+   "canvas_antes": [
+    157,
+    147
+   ],
+   "canvas_depois": [
+    157,
+    147
+   ],
+   "depois": "d44c9213aaf8881be1d4c6646dc5a533",
+   "fator_largura": 1.0,
+   "pose": "hs_acena_turma",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "meio_sombra_16",
+   "token": "FR_SD_ANDAR1"
+  },
+  "sombra/sombra_var19": {
+   "antes": "db3e771b4d6874f19b1549f0d1d9261b",
+   "arquivo": "sombra_var19.png",
+   "canvas_antes": [
+    110,
+    97
+   ],
+   "canvas_depois": [
+    110,
+    97
+   ],
+   "depois": "61b1a0460328b3e860bf1614249c3416",
+   "fator_largura": 1.0,
+   "pose": "hs_chega_passo",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var19",
+   "token": "FR_SD_ANDAR2"
+  },
+  "sombra/sombra_var20": {
+   "antes": "a9f54b5f7a4ad77e095a091ed6a188a1",
+   "arquivo": "sombra_var20.png",
+   "canvas_antes": [
+    98,
+    97
+   ],
+   "canvas_depois": [
+    98,
+    97
+   ],
+   "depois": "f4ced4ec2c97a80241d574d24ce22028",
+   "fator_largura": 1.0,
+   "pose": "hs_olha_lua",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var20",
+   "token": "FR_SD_GUARDA2"
+  },
+  "sombra/sombra_var21": {
+   "antes": "b005e21c298320c2ca2ae40b2e4f4af6",
+   "arquivo": "sombra_var21.png",
+   "canvas_antes": [
+    69,
+    97
+   ],
+   "canvas_depois": [
+    69,
+    97
+   ],
+   "depois": "881aa5503bdb241f1afbe628c22f0339",
+   "fator_largura": 1.0,
+   "pose": "hs_bracos_cruzados",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var21",
+   "token": "FR_SD_ASSINATURA"
+  },
+  "sombra/sombra_var22": {
+   "antes": "b657c69ce1931008aa2c52eab48ca530",
+   "arquivo": "sombra_var22.png",
+   "canvas_antes": [
+    87,
+    97
+   ],
+   "canvas_depois": [
+    87,
+    97
+   ],
+   "depois": "47066b987e09ef61121ec686f6dfc2ab",
+   "fator_largura": 1.0,
+   "pose": "hs_capuz_ajeita",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var22",
+   "token": "FR_SD_ASSIN_MEIO"
+  },
+  "sombra/sombra_var24": {
+   "antes": "2bbacc48d6fc38b598380c3d5c82ef53",
+   "arquivo": "sombra_var24.png",
+   "canvas_antes": [
+    60,
+    97
+   ],
+   "canvas_depois": [
+    70,
+    97
+   ],
+   "depois": "4ff9df2057c0e75fa42c3594e581c899",
+   "fator_largura": 1.1684,
+   "pose": "hs_garras_abrem",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var24",
+   "token": "FR_SD_GUARDA"
+  },
+  "sombra/sombra_var25": {
+   "antes": "f23ca4637c925a5ded986eefce8fe71b",
+   "arquivo": "sombra_var25.png",
+   "canvas_antes": [
+    69,
+    97
+   ],
+   "canvas_depois": [
+    87,
+    97
+   ],
+   "depois": "85b7853a429a1a80c65f70fe30392139",
+   "fator_largura": 1.262,
+   "pose": "hs_vira_guarda",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var25",
+   "token": "FR_SD_VIRAR"
+  },
+  "sombra/sombra_var26": {
+   "antes": "79ff514bc5d3fd051f86999d62048eed",
+   "arquivo": "sombra_var26.png",
+   "canvas_antes": [
+    67,
+    97
+   ],
+   "canvas_depois": [
+    89,
+    97
+   ],
+   "depois": "fd700ba9f820ee41de07978079719b58",
+   "fator_largura": 1.3227,
+   "pose": "hs_aponta_garra",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var26",
+   "token": "FR_SD_D_GARRA"
+  },
+  "sombra/sombra_var27": {
+   "antes": "e82b45dcb61e589d8eca19722e536633",
+   "arquivo": "sombra_var27.png",
+   "canvas_antes": [
+    70,
+    97
+   ],
+   "canvas_depois": [
+    70,
+    97
+   ],
+   "depois": "ea047f15c459c7bd6eef6e3a9c94c399",
+   "fator_largura": 1.0,
+   "pose": "hs_garra_chamando",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var27",
+   "token": "FR_SD_D_RETORNO"
+  },
+  "sombra/sombra_var28": {
+   "antes": "e2b9b8e1ff94da2cf733ba2e4adf999c",
+   "arquivo": "sombra_var28.png",
+   "canvas_antes": [
+    56,
+    97
+   ],
+   "canvas_depois": [
+    56,
+    97
+   ],
+   "depois": "5944cf6afe294faa8deca501d63be5c1",
+   "fator_largura": 1.0,
+   "pose": "hs_cabeca_baixa_respira",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var28",
+   "token": "FR_SD_TONTO"
+  },
+  "sombra/sombra_var32": {
+   "antes": "7826348cd36e951715cadff151df5c90",
+   "arquivo": "sombra_var32.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    59,
+    97
+   ],
+   "depois": "8be3e19f87c05ecc295372f2c84b7a6e",
+   "fator_largura": 1.0187,
+   "pose": "hs_garra_peito",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var32",
+   "token": "FR_SD_BLOQUEAR"
+  },
+  "sombra/sombra_var33": {
+   "antes": "c44b266d119611e545dddbe52afe8ff9",
+   "arquivo": "sombra_var33.png",
+   "canvas_antes": [
+    73,
+    97
+   ],
+   "canvas_depois": [
+    73,
+    97
+   ],
+   "depois": "f44dd50f50e761dfa2f36e0b99d12d42",
+   "fator_largura": 1.0,
+   "pose": "hs_olhar_lateral",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var33",
+   "token": "FR_SD_VIRAR_MEIO"
+  },
+  "sombra/sombra_var34": {
+   "antes": "62b830d6b98179da2aa9debd6c53c609",
+   "arquivo": "sombra_var34.png",
+   "canvas_antes": [
+    61,
+    97
+   ],
+   "canvas_depois": [
+    81,
+    97
+   ],
+   "depois": "27c32aa3ea74ae8d29b4fb20e6d9c2cb",
+   "fator_largura": 1.3227,
+   "pose": "hs_guarda_rival",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var34",
+   "token": "FR_SD_BLOQUEAR_RETORNO"
+  },
+  "sombra/sombra_var37": {
+   "antes": "2db781fe76fe4654dd9cf4c8bbc1f5bf",
+   "arquivo": "sombra_var37.png",
+   "canvas_antes": [
+    79,
+    97
+   ],
+   "canvas_depois": [
+    79,
+    97
+   ],
+   "depois": "d07ee9053363b3edc4a812cef6b8e8e7",
+   "fator_largura": 1.0,
+   "pose": "hs_cruzado_respiro",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var37",
+   "token": "FR_SD_BLOQUEAR_INICIO"
+  },
+  "sombra/sombra_var38": {
+   "antes": "cf4e09a54aaf10c159587f7c2cea2373",
+   "arquivo": "sombra_var38.png",
+   "canvas_antes": [
+    70,
+    97
+   ],
+   "canvas_depois": [
+    77,
+    97
+   ],
+   "depois": "f7130a9a207fe3d2076eee845073ef49",
+   "fator_largura": 1.0991,
+   "pose": "hs_transformacao_inicio_cena",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var38",
+   "token": "FR_SD_PULAR_TOPO"
+  },
+  "sombra/sombra_var39": {
+   "antes": "b9834a143da0e82d27490a83056c986f",
+   "arquivo": "sombra_var39.png",
+   "canvas_antes": [
+    71,
+    97
+   ],
+   "canvas_depois": [
+    76,
+    97
+   ],
+   "depois": "14e0cf214d5e13f91bc04fa67d543cea",
+   "fator_largura": 1.0774,
+   "pose": "hs_respira_fundo",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var39",
+   "token": "FR_SD_LEVANTAR"
+  },
+  "sombra/sombra_var41": {
+   "antes": "41894238fe3c644658a8711b8a434700",
+   "arquivo": "sombra_var41.png",
+   "canvas_antes": [
+    122,
+    97
+   ],
+   "canvas_depois": [
+    122,
+    97
+   ],
+   "depois": "9253f84d136ed13c964a21475098b648",
+   "fator_largura": 1.0,
+   "pose": "hs_garra_levantada",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var41",
+   "token": "FR_SD_PULAR_SUB"
+  },
+  "sombra/sombra_var42": {
+   "antes": "515ff555c6deaeb555aec7fb04e3a57f",
+   "arquivo": "sombra_var42.png",
+   "canvas_antes": [
+    112,
+    97
+   ],
+   "canvas_depois": [
+    112,
+    97
+   ],
+   "depois": "a30e5d83b6f8898d23deba110a37dcb4",
+   "fator_largura": 1.0,
+   "pose": "hs_passo_frente",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var42",
+   "token": "FR_SD_ANDAR3"
+  },
+  "sombra/sombra_var47": {
+   "antes": "c08eff81a18ad8442da1585584ffcc24",
+   "arquivo": "sombra_var47.png",
+   "canvas_antes": [
+    84,
+    166
+   ],
+   "canvas_depois": [
+    141,
+    166
+   ],
+   "depois": "d2d65212d77d8b5eee774faa9d8097f9",
+   "fator_largura": 1.6798,
+   "pose": "hs_guarda_baixa",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var47",
+   "token": "FR_SD_AGACHAR"
+  },
+  "sombra/sombra_var48": {
+   "antes": "5cc31dcf11c6d2b0f9b90188412f514a",
+   "arquivo": "sombra_var48.png",
+   "canvas_antes": [
+    102,
+    134
+   ],
+   "canvas_depois": [
+    102,
+    134
+   ],
+   "depois": "e15d0c63d4c8db9f5317b9a8d19a3da3",
+   "fator_largura": 1.0,
+   "pose": "hs_transformacao_meio_cena",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var48",
+   "token": "FR_SD_PULAR_CAI"
+  },
+  "sombra/sombra_var49": {
+   "antes": "ffb6155f05422a54fe07eb2d0adc0bc7",
+   "arquivo": "sombra_var49.png",
+   "canvas_antes": [
+    73,
+    166
+   ],
+   "canvas_depois": [
+    114,
+    166
+   ],
+   "depois": "7ab27bbc4884440cefb082c4eb8ec5c9",
+   "fator_largura": 1.5556,
+   "pose": "hs_recua_susto",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var49",
+   "token": "FR_SD_APANHAR1"
+  },
+  "sombra/sombra_var51": {
+   "antes": "201bfacbbdb7ed2048a52fcbfcbd48b1",
+   "arquivo": "sombra_var51.png",
+   "canvas_antes": [
+    85,
+    166
+   ],
+   "canvas_depois": [
+    156,
+    166
+   ],
+   "depois": "d4636729e0aacc7a2f6b00cc0509452d",
+   "fator_largura": 1.8375,
+   "pose": "hs_avanca_garra",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var51",
+   "token": "FR_SD_CORRER2"
+  },
+  "sombra/sombra_var53": {
+   "antes": "77841cc7ab4eb8ec73229d62ce240b91",
+   "arquivo": "sombra_var53.png",
+   "canvas_antes": [
+    194,
+    158
+   ],
+   "canvas_depois": [
+    194,
+    158
+   ],
+   "depois": "c91b792946df6034dc2448f473a47ce7",
+   "fator_largura": 1.0,
+   "pose": "hs_comemora_garras_altas",
+   "ressalva": "hs em slot derivado; cena FR_SD proprio",
+   "slot": "sombra_var53",
+   "token": "FR_SD_PULAR_PREPARO"
+  }
+ },
+ "total": 24
+}

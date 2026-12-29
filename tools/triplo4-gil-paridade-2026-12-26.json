@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.300.0 gl4_* Gil (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "gil/gil_f36": {
+   "antes": "07068b5559d9f004fd7af4c01a2c6d91",
+   "arquivo": "gil_f36.png",
+   "canvas_antes": [
+    52,
+    74
+   ],
+   "canvas_depois": [
+    52,
+    74
+   ],
+   "depois": "e8c9d3b238e99d1edb47f658ebdb4e85",
+   "fator_largura": 1.0053,
+   "pose": "gl4_super_aura_final",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_f36"
+  },
+  "gil/gil_var18": {
+   "antes": "2ca2ae5ead368a7302e205e88b34d14c",
+   "arquivo": "gil_var18.png",
+   "canvas_antes": [
+    122,
+    97
+   ],
+   "canvas_depois": [
+    122,
+    97
+   ],
+   "depois": "9c04655e4e00c88345265c35211ae43b",
+   "fator_largura": 1.0,
+   "pose": "gl4_entrada_cabelo_voando",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var18"
+  },
+  "gil/gil_var19": {
+   "antes": "2d2d3b386d201b56be6b218ffc083371",
+   "arquivo": "gil_var19.png",
+   "canvas_antes": [
+    110,
+    97
+   ],
+   "canvas_depois": [
+    110,
+    97
+   ],
+   "depois": "62767bff5064de71aee0520f1ad369af",
+   "fator_largura": 1.0,
+   "pose": "gl4_taunt_riso_chamando",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var19"
+  },
+  "gil/gil_var20": {
+   "antes": "9a61b2de5e042e752dbd40b7f6216ac7",
+   "arquivo": "gil_var20.png",
+   "canvas_antes": [
+    98,
+    97
+   ],
+   "canvas_depois": [
+    98,
+    97
+   ],
+   "depois": "3eb37bfaf6f9fd915804aeca44db1c2f",
+   "fator_largura": 1.0,
+   "pose": "gl4_vitoria_bracos_alto",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var20"
+  },
+  "gil/gil_var21": {
+   "antes": "a7a97774514d101d513ad9ae41b0351f",
+   "arquivo": "gil_var21.png",
+   "canvas_antes": [
+    69,
+    97
+   ],
+   "canvas_depois": [
+    69,
+    97
+   ],
+   "depois": "d2326f784fefa061e87f75034a23aaf4",
+   "fator_largura": 1.0,
+   "pose": "gl4_tonto_maos_cabeca",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var21"
+  },
+  "gil/gil_var22": {
+   "antes": "b9a8ac0e10247f4ba7dcfbd1b2e46234",
+   "arquivo": "gil_var22.png",
+   "canvas_antes": [
+    46,
+    97
+   ],
+   "canvas_depois": [
+    46,
+    97
+   ],
+   "depois": "82b83bfe03b51afa6c3ad497b5c5924a",
+   "fator_largura": 1.0,
+   "pose": "gl4_derrota_joelhos",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var22"
+  },
+  "gil/gil_var24": {
+   "antes": "a4aa668a4a4faf213c52c0476091ab48",
+   "arquivo": "gil_var24.png",
+   "canvas_antes": [
+    60,
+    97
+   ],
+   "canvas_depois": [
+    60,
+    97
+   ],
+   "depois": "b2e11ba2b390993cef871f4a900cceb0",
+   "fator_largura": 1.0,
+   "pose": "gl4_andar_passo",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var24"
+  },
+  "gil/gil_var25": {
+   "antes": "8b0a7277d4a4614fde3204ce3d00aaee",
+   "arquivo": "gil_var25.png",
+   "canvas_antes": [
+    50,
+    97
+   ],
+   "canvas_depois": [
+    50,
+    97
+   ],
+   "depois": "c5ea97bf029cd22a13467d36d222417e",
+   "fator_largura": 1.0048,
+   "pose": "gl4_andar_tras_guarda",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var25"
+  },
+  "gil/gil_var26": {
+   "antes": "beb57787a3d9867d086de69bf883269d",
+   "arquivo": "gil_var26.png",
+   "canvas_antes": [
+    48,
+    97
+   ],
+   "canvas_depois": [
+    69,
+    97
+   ],
+   "depois": "0d49e4b168c3d497e95c41ef53fed4f7",
+   "fator_largura": 1.4353,
+   "pose": "gl4_correr_cabelo_voando",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var26"
+  },
+  "gil/gil_var27": {
+   "antes": "6c624447c937bca5061fab960b2bbc2f",
+   "arquivo": "gil_var27.png",
+   "canvas_antes": [
+    70,
+    97
+   ],
+   "canvas_depois": [
+    70,
+    97
+   ],
+   "depois": "e6ca5e0029eec7d42fbcb345e817e9cc",
+   "fator_largura": 1.0,
+   "pose": "gl4_pular_joelhos",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var27"
+  },
+  "gil/gil_var28": {
+   "antes": "83ac9c03bd21186d206addd4dd030813",
+   "arquivo": "gil_var28.png",
+   "canvas_antes": [
+    56,
+    97
+   ],
+   "canvas_depois": [
+    65,
+    97
+   ],
+   "depois": "35b56338563b27b390ce525e5a3c2962",
+   "fator_largura": 1.1577,
+   "pose": "gl4_rolamento_cabeca_baixa",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var28"
+  },
+  "gil/gil_var32": {
+   "antes": "65d792b71cb91c682962d9241e260e0d",
+   "arquivo": "gil_var32.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    62,
+    97
+   ],
+   "depois": "d3f9075263addf0a6638f33f4af5f56c",
+   "fator_largura": 1.0668,
+   "pose": "gl4_esquiva_abaixa",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var32"
+  },
+  "gil/gil_var33": {
+   "antes": "8fb87651ded1d5cf2ae74c287d8b7cc1",
+   "arquivo": "gil_var33.png",
+   "canvas_antes": [
+    73,
+    97
+   ],
+   "canvas_depois": [
+    77,
+    97
+   ],
+   "depois": "4b7d5a7aedbd33c522536600199ae2f5",
+   "fator_largura": 1.0602,
+   "pose": "gl4_cair_de_costas",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var33"
+  },
+  "gil/gil_var34": {
+   "antes": "5ae57effcd3e41bc43e34ab9ff5dc2a9",
+   "arquivo": "gil_var34.png",
+   "canvas_antes": [
+    61,
+    97
+   ],
+   "canvas_depois": [
+    61,
+    97
+   ],
+   "depois": "2120f90183fa36c3b1154ca87f268a6a",
+   "fator_largura": 1.0,
+   "pose": "gl4_levantar_mao_chao",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var34"
+  },
+  "gil/gil_var37": {
+   "antes": "827c70dced67c4c478967e6469c8cc9c",
+   "arquivo": "gil_var37.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    58,
+    97
+   ],
+   "depois": "8931e1e4d9c6cb464579ac50ebf2392f",
+   "fator_largura": 1.0,
+   "pose": "gl4_rec_aerea_giro",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var37"
+  },
+  "gil/gil_var38": {
+   "antes": "57b8710795ffa20d8078c9fa708d0711",
+   "arquivo": "gil_var38.png",
+   "canvas_antes": [
+    70,
+    97
+   ],
+   "canvas_depois": [
+    70,
+    97
+   ],
+   "depois": "af8cd2aa3570850426515bad48bb8ef6",
+   "fator_largura": 1.0,
+   "pose": "gl4_max_aura_roxa",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var38"
+  },
+  "gil/gil_var39": {
+   "antes": "ebda1d2560796df9c0917e3121e4f276",
+   "arquivo": "gil_var39.png",
+   "canvas_antes": [
+    71,
+    97
+   ],
+   "canvas_depois": [
+    77,
+    97
+   ],
+   "depois": "ab07acf3aff933aaf43e3c4587a6e841",
+   "fator_largura": 1.0822,
+   "pose": "gl4_chute_frente",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var39"
+  },
+  "gil/gil_var41": {
+   "antes": "7bf0d93fb9c5921d91af26ad0ca1f614",
+   "arquivo": "gil_var41.png",
+   "canvas_antes": [
+    122,
+    97
+   ],
+   "canvas_depois": [
+    122,
+    97
+   ],
+   "depois": "26b509d175dd95b6580d1fbf628fbcb1",
+   "fator_largura": 1.0,
+   "pose": "gl4_rasteira_baixa",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var41"
+  },
+  "gil/gil_var42": {
+   "antes": "1a818606fcde8cdde3a926ec4473317a",
+   "arquivo": "gil_var42.png",
+   "canvas_antes": [
+    112,
+    97
+   ],
+   "canvas_depois": [
+    112,
+    97
+   ],
+   "depois": "32148b652a6474a1746d1dae9885bac1",
+   "fator_largura": 1.0,
+   "pose": "gl4_empurrao_palmas",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var42"
+  },
+  "gil/gil_var47": {
+   "antes": "4b105cba0551804b27e8c258c93f4327",
+   "arquivo": "gil_var47.png",
+   "canvas_antes": [
+    54,
+    166
+   ],
+   "canvas_depois": [
+    103,
+    166
+   ],
+   "depois": "90baae68d8dfff7558a53414df55f32d",
+   "fator_largura": 1.9083,
+   "pose": "gl4_especial_giro_cabelo",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var47"
+  },
+  "gil/gil_var48": {
+   "antes": "216e5552126bbcff195cc479398e1227",
+   "arquivo": "gil_var48.png",
+   "canvas_antes": [
+    76,
+    134
+   ],
+   "canvas_depois": [
+    94,
+    134
+   ],
+   "depois": "358fe5f62ad3f97d054bce0b9a608039",
+   "fator_largura": 1.2389,
+   "pose": "gl4_forte_soco_avanco",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var48"
+  },
+  "gil/gil_var49": {
+   "antes": "4dea98330f4a93d707bf1d39a5bc650e",
+   "arquivo": "gil_var49.png",
+   "canvas_antes": [
+    73,
+    166
+   ],
+   "canvas_depois": [
+    119,
+    166
+   ],
+   "depois": "8f3d49cc77357be7092a923d2c51eb36",
+   "fator_largura": 1.6281,
+   "pose": "gl4_unico_chute_alto",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var49"
+  },
+  "gil/gil_var51": {
+   "antes": "d454030f5c0600dd6adf21501e2b19e1",
+   "arquivo": "gil_var51.png",
+   "canvas_antes": [
+    85,
+    166
+   ],
+   "canvas_depois": [
+    85,
+    166
+   ],
+   "depois": "c14482d419b1ec9ea1688ab9cdb836c1",
+   "fator_largura": 1.0,
+   "pose": "gl4_frente_avanco_guarda",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var51"
+  },
+  "gil/gil_var53": {
+   "antes": "8dd1cb33c55ac80abe5d5cc5ba518bb2",
+   "arquivo": "gil_var53.png",
+   "canvas_antes": [
+    143,
+    158
+   ],
+   "canvas_depois": [
+    143,
+    158
+   ],
+   "depois": "5d8aae8dc1293e93fe94e31647f076f2",
+   "fator_largura": 1.0,
+   "pose": "gl4_recuo_guarda",
+   "ressalva": "slot var/derivado livre; semantica aproximada",
+   "slot": "gil_var53"
+  }
+ },
+ "total": 24
+}

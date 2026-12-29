@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.266.0 a2_* Alex (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "alex/alex_var07": {
+   "antes": "b1c935973bfdeedf6bee2fd17dbe9444",
+   "arquivo": "alex_var07.png",
+   "canvas_antes": [
+    96,
+    97
+   ],
+   "canvas_depois": [
+    96,
+    97
+   ],
+   "depois": "aa6e3f663420571357cf640de2a2539b",
+   "fator_largura": 1.0,
+   "pose": "a2_cair_girando_costas",
+   "ressalva": "",
+   "slot": "alex_var07"
+  },
+  "alex/alex_var08": {
+   "antes": "fc2fe6d53c7e7adb52b222ba6994772c",
+   "arquivo": "alex_var08.png",
+   "canvas_antes": [
+    54,
+    97
+   ],
+   "canvas_depois": [
+    71,
+    97
+   ],
+   "depois": "bbbe74890fdea43c5ac3edaaed9b0362",
+   "fator_largura": 1.3096,
+   "pose": "a2_rec_aerea_virando",
+   "ressalva": "",
+   "slot": "alex_var08"
+  },
+  "alex/alex_var09": {
+   "antes": "e7bba08d4073996e8d54699eec80dd76",
+   "arquivo": "alex_var09.png",
+   "canvas_antes": [
+    89,
+    97
+   ],
+   "canvas_depois": [
+    89,
+    97
+   ],
+   "depois": "1b56767570a8866c2a21a54e9356d8a6",
+   "fator_largura": 1.0,
+   "pose": "a2_levantar_giro_guarda",
+   "ressalva": "",
+   "slot": "alex_var09"
+  },
+  "alex/alex_var12": {
+   "antes": "1d6e39ee761e8b7d7a524577ceefb0f0",
+   "arquivo": "alex_var12.png",
+   "canvas_antes": [
+    52,
+    97
+   ],
+   "canvas_depois": [
+    88,
+    97
+   ],
+   "depois": "8dcd5a29b5795ad1a237b6248bfd38a8",
+   "fator_largura": 1.6865,
+   "pose": "a2_rasteira_giro_baixo",
+   "ressalva": "varrida baixa em agachar variante",
+   "slot": "alex_var12"
+  },
+  "alex/alex_var18": {
+   "antes": "beac157d117e5647a757f9aecfdf8c76",
+   "arquivo": "alex_var18.png",
+   "canvas_antes": [
+    133,
+    97
+   ],
+   "canvas_depois": [
+    133,
+    97
+   ],
+   "depois": "9aa84b58236c00e1a55404ec1b8974e8",
+   "fator_largura": 1.0,
+   "pose": "a2_avanco_baixo_forte_meio",
+   "ressalva": "avanco forte em dedicada variante",
+   "slot": "alex_var18"
+  },
+  "alex/alex_var19": {
+   "antes": "6eb7b2c122622958439e21396a9b3af2",
+   "arquivo": "alex_var19.png",
+   "canvas_antes": [
+    98,
+    97
+   ],
+   "canvas_depois": [
+    98,
+    97
+   ],
+   "depois": "04db0e26b532d7fac5bd300b98cb8a6e",
+   "fator_largura": 1.0,
+   "pose": "a2_max_carga_corte",
+   "ressalva": "aura grande",
+   "slot": "alex_var19"
+  },
+  "alex/alex_var22": {
+   "antes": "b5ac04b8022420ad368e676c5ccc4a1c",
+   "arquivo": "alex_var22.png",
+   "canvas_antes": [
+    56,
+    97
+   ],
+   "canvas_depois": [
+    75,
+    97
+   ],
+   "depois": "66487fb2c0d6b2f0f38d1bd10fe32b89",
+   "fator_largura": 1.3319,
+   "pose": "a2_soco_aereo_descendente",
+   "ressalva": "sem soco livre; soco descendente em pular variante",
+   "slot": "alex_var22"
+  },
+  "alex/alex_var24": {
+   "antes": "429b6ac1818fe92511ccad72172466ee",
+   "arquivo": "alex_var24.png",
+   "canvas_antes": [
+    56,
+    97
+   ],
+   "canvas_depois": [
+    66,
+    97
+   ],
+   "depois": "c567e36fe64eff383b03a7de72e44646",
+   "fator_largura": 1.1707,
+   "pose": "a2_soco_baixo_prep",
+   "ressalva": "sem soco livre; prep do soco baixo em idle variante",
+   "slot": "alex_var24"
+  },
+  "alex/alex_var26": {
+   "antes": "b48c19cb3016eabbcc66359989745966",
+   "arquivo": "alex_var26.png",
+   "canvas_antes": [
+    133,
+    97
+   ],
+   "canvas_depois": [
+    133,
+    97
+   ],
+   "depois": "582209ff5ca7ff31ca9449a6f28506fe",
+   "fator_largura": 1.0,
+   "pose": "a2_tonto_cambaleio_lateral",
+   "ressalva": "",
+   "slot": "alex_var26"
+  },
+  "alex/alex_var27": {
+   "antes": "e170e190fe30006064966f0571e0e7b4",
+   "arquivo": "alex_var27.png",
+   "canvas_antes": [
+    67,
+    97
+   ],
+   "canvas_depois": [
+    72,
+    97
+   ],
+   "depois": "b32b1ffe15e1736ae1a10b5bf42a468d",
+   "fator_largura": 1.0747,
+   "pose": "a2_avanco_baixo_meio",
+   "ressalva": "avanco baixo em andar variante",
+   "slot": "alex_var27"
+  },
+  "alex/alex_var38": {
+   "antes": "b3c530d83556202f7b4d2b8dbcaaa56e",
+   "arquivo": "alex_var38.png",
+   "canvas_antes": [
+    82,
+    97
+   ],
+   "canvas_depois": [
+    82,
+    97
+   ],
+   "depois": "81146e5d3506c02542ed8288a1b46c80",
+   "fator_largura": 1.0,
+   "pose": "a2_taunt_apontando",
+   "ressalva": "aponta em vez de chamar com o dedo",
+   "slot": "alex_var38"
+  },
+  "alex/alex_var39": {
+   "antes": "6eabe435a367e813ab21f854a74e6cdf",
+   "arquivo": "alex_var39.png",
+   "canvas_antes": [
+    103,
+    97
+   ],
+   "canvas_depois": [
+    103,
+    97
+   ],
+   "depois": "548550943dcb5b29fdd67762c215af79",
+   "fator_largura": 1.0,
+   "pose": "a2_sumico_curto_meio",
+   "ressalva": "sumico em dedicada prep variante; fantasmas afterimage desenhados",
+   "slot": "alex_var39"
+  },
+  "alex/alex_var41": {
+   "antes": "fcebf7da56a3fb73f0081c31139177c8",
+   "arquivo": "alex_var41.png",
+   "canvas_antes": [
+    123,
+    97
+   ],
+   "canvas_depois": [
+    123,
+    97
+   ],
+   "depois": "7fa195dd277efd6e923d2cbc25bafcef",
+   "fator_largura": 1.0,
+   "pose": "a2_corte_costas_meio",
+   "ressalva": "corte costas em super variante; de costas pra camera",
+   "slot": "alex_var41"
+  },
+  "alex/alex_var53": {
+   "antes": "a04765b6162be83148760586e5f6017f",
+   "arquivo": "alex_var53.png",
+   "canvas_antes": [
+    116,
+    158
+   ],
+   "canvas_depois": [
+    116,
+    158
+   ],
+   "depois": "4c44fed346c97f52914d126536a7b58c",
+   "fator_largura": 1.0,
+   "pose": "a2_chute_aereo_mergulho",
+   "ressalva": "",
+   "slot": "alex_var53"
+  },
+  "alex/meio_alex_09": {
+   "antes": "cafa23433b7d9ff8806807182f559f49",
+   "arquivo": "meio_alex_09.png",
+   "canvas_antes": [
+    217,
+    120
+   ],
+   "canvas_depois": [
+    217,
+    120
+   ],
+   "depois": "2a2dcd7d5bd3209604dc5a0cf497777c",
+   "fator_largura": 1.0,
+   "pose": "a2_andartras_guarda_alta",
+   "ressalva": "passo pra tras em andar variante; direcao so no jogo",
+   "slot": "meio_alex_09"
+  },
+  "alex/meio_alex_10": {
+   "antes": "eed400d42eec036f9e748b81a6dbfae5",
+   "arquivo": "meio_alex_10.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "60d20780639aeacb740a097f7f5d3461",
+   "fator_largura": 1.0,
+   "pose": "a2_esquiva_desvio_baixo",
+   "ressalva": "sem esquiva livre; desvio baixo em idle variante",
+   "slot": "meio_alex_10"
+  },
+  "alex/meio_alex_11": {
+   "antes": "c942a3aca0518b935c9def1b0c64499e",
+   "arquivo": "meio_alex_11.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "4222a99b07b212dc0c05f12e6759fa2b",
+   "fator_largura": 1.0,
+   "pose": "a2_empurrao_palmas",
+   "ressalva": "sem empurrao livre; palmas em taunt variante",
+   "slot": "meio_alex_11"
+  },
+  "alex/meio_alex_12": {
+   "antes": "f0302e8c23dcb5f8165e8ceb77a42ebc",
+   "arquivo": "meio_alex_12.png",
+   "canvas_antes": [
+    97,
+    120
+   ],
+   "canvas_depois": [
+    97,
+    120
+   ],
+   "depois": "85d70db73145044fc835990910c9b4f6",
+   "fator_largura": 1.0,
+   "pose": "a2_chute_baixo_prep",
+   "ressalva": "prep do chute baixo em agachar variante; joelho armado generico",
+   "slot": "meio_alex_12"
+  },
+  "alex/meio_alex_14": {
+   "antes": "eab72ae49c927762eb6ee39599577881",
+   "arquivo": "meio_alex_14.png",
+   "canvas_antes": [
+    147,
+    120
+   ],
+   "canvas_depois": [
+    147,
+    120
+   ],
+   "depois": "421e2937f30d502d80f2fcdea3b6ce8e",
+   "fator_largura": 1.0,
+   "pose": "a2_derrota_joelhos_caindo",
+   "ressalva": "joelhos caindo em cair variante",
+   "slot": "meio_alex_14"
+  },
+  "alex/meio_alex_17": {
+   "antes": "6bbc16d278d9717b50611e6f53dfd18d",
+   "arquivo": "meio_alex_17.png",
+   "canvas_antes": [
+    193,
+    120
+   ],
+   "canvas_depois": [
+    193,
+    120
+   ],
+   "depois": "5428ec8c1e4df1c00286792295c67d3f",
+   "fator_largura": 1.0,
+   "pose": "a2_sumico_costas_meio",
+   "ressalva": "sem dedicada livre; sumico costas em taunt variante; fantasmas afterimage",
+   "slot": "meio_alex_17"
+  },
+  "alex/meio_alex_18": {
+   "antes": "f3fc1562c65c3173cc6e37d82e0b6a3b",
+   "arquivo": "meio_alex_18.png",
+   "canvas_antes": [
+    159,
+    120
+   ],
+   "canvas_depois": [
+    159,
+    120
+   ],
+   "depois": "e8e1d4e75cd5b8acac3546e378fe8e32",
+   "fator_largura": 1.0,
+   "pose": "a2_vitoria_aponta_ceu",
+   "ressalva": "",
+   "slot": "meio_alex_18"
+  },
+  "alex/meio_alex_20": {
+   "antes": "dc3ae7419f074cfc136180214daefc87",
+   "arquivo": "meio_alex_20.png",
+   "canvas_antes": [
+    164,
+    120
+   ],
+   "canvas_depois": [
+    164,
+    120
+   ],
+   "depois": "dab3e69bd7cf4310b811ff4321746067",
+   "fator_largura": 1.0,
+   "pose": "a2_entrada_passo_dramatico",
+   "ressalva": "sem entrada livre; passo dramatico em andar variante",
+   "slot": "meio_alex_20"
+  },
+  "alex/meio_alex_25": {
+   "antes": "ea5635ba350f67593bfa12a3ba3c9dfd",
+   "arquivo": "meio_alex_25.png",
+   "canvas_antes": [
+    92,
+    120
+   ],
+   "canvas_depois": [
+    92,
+    120
+   ],
+   "depois": "4e5f754ea5a9fe98584f6f87abbec067",
+   "fator_largura": 1.0,
+   "pose": "a2_rolamento_saida_guarda",
+   "ressalva": "saida do rolamento em levantar variante",
+   "slot": "meio_alex_25"
+  },
+  "alex/meio_alex_26": {
+   "antes": "69bddf6749fa02a08c8fc0b50972fd9f",
+   "arquivo": "meio_alex_26.png",
+   "canvas_antes": [
+    129,
+    120
+   ],
+   "canvas_depois": [
+    129,
+    120
+   ],
+   "depois": "98dc5c2430158996ec6651e26b7bf67b",
+   "fator_largura": 1.0,
+   "pose": "a2_correr_impulso_baixo",
+   "ressalva": "",
+   "slot": "meio_alex_26"
+  }
+ },
+ "total": 24
+}

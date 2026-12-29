@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.288.0 mu3_* Mushi (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "mushi/meio_mushi_00": {
+   "antes": "359f9c1e859946a70b97b2fdf0de8299",
+   "arquivo": "meio_mushi_00.png",
+   "canvas_antes": [
+    164,
+    120
+   ],
+   "canvas_depois": [
+    164,
+    120
+   ],
+   "depois": "91a5fc4d28acfb6190fbe4bf63bbf17c",
+   "fator_largura": 1.0,
+   "pose": "mu3_chute_judo_retorno",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_00"
+  },
+  "mushi/meio_mushi_01": {
+   "antes": "dddbe279a8b4c22f8233f47f6feb9f4a",
+   "arquivo": "meio_mushi_01.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "ec7e1c11b4fbb588d94eac53032a35a5",
+   "fator_largura": 1.0,
+   "pose": "mu3_andar_passo_longo",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_01"
+  },
+  "mushi/meio_mushi_04": {
+   "antes": "abb8b841353167c231b5419bba146b93",
+   "arquivo": "meio_mushi_04.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "2f6d2879f03c2ad13635382447365f0f",
+   "fator_largura": 1.0,
+   "pose": "mu3_rolamento_entrada",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_04"
+  },
+  "mushi/meio_mushi_05": {
+   "antes": "1725605e3b24499569d8a522c2882b8c",
+   "arquivo": "meio_mushi_05.png",
+   "canvas_antes": [
+    116,
+    120
+   ],
+   "canvas_depois": [
+    116,
+    120
+   ],
+   "depois": "d7e21d42c5118a2b31ce23304b50b67c",
+   "fator_largura": 1.0,
+   "pose": "mu3_rasteira_retorno",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_05"
+  },
+  "mushi/meio_mushi_06": {
+   "antes": "5f97f0b286dd28c4ca67b2110baea331",
+   "arquivo": "meio_mushi_06.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "38f33df99c3190f2f59510dc0c46a819",
+   "fator_largura": 1.0,
+   "pose": "mu3_chute_aereo_descendo",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_06"
+  },
+  "mushi/meio_mushi_15": {
+   "antes": "c7b59502358ccf7f706465caba7cc93d",
+   "arquivo": "meio_mushi_15.png",
+   "canvas_antes": [
+    164,
+    120
+   ],
+   "canvas_depois": [
+    164,
+    120
+   ],
+   "depois": "b9676288e00ff3613344d73d9ee3632f",
+   "fator_largura": 1.0,
+   "pose": "mu3_derrota_sentado",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_15"
+  },
+  "mushi/meio_mushi_16": {
+   "antes": "16fc30cc3a902396f2ebb0faa8e0d453",
+   "arquivo": "meio_mushi_16.png",
+   "canvas_antes": [
+    159,
+    120
+   ],
+   "canvas_depois": [
+    159,
+    120
+   ],
+   "depois": "c8b2dcf28b2a20860ef8a816ef2df9fe",
+   "fator_largura": 1.0,
+   "pose": "mu3_queda_pesada_levantando",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_16"
+  },
+  "mushi/meio_mushi_17": {
+   "antes": "4751008dd26a10501cef2096c73910cc",
+   "arquivo": "meio_mushi_17.png",
+   "canvas_antes": [
+    159,
+    120
+   ],
+   "canvas_depois": [
+    159,
+    120
+   ],
+   "depois": "e098e985b4ffa6516f78b2260ddf8458",
+   "fator_largura": 1.0,
+   "pose": "mu3_bloquear_agachado_impacto",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_17"
+  },
+  "mushi/meio_mushi_21": {
+   "antes": "31ad068a960a6e8c1305e01fbb9e2ce2",
+   "arquivo": "meio_mushi_21.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "d37977596a1b1ee3f248a65441642dc0",
+   "fator_largura": 1.0,
+   "pose": "mu3_palma_baixa_retorno",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_21"
+  },
+  "mushi/meio_mushi_22": {
+   "antes": "831d96bc139e8586065032ebdaa089fc",
+   "arquivo": "meio_mushi_22.png",
+   "canvas_antes": [
+    117,
+    120
+   ],
+   "canvas_depois": [
+    117,
+    120
+   ],
+   "depois": "d2d27417ac9eb4ec333124c02ce3d545",
+   "fator_largura": 1.0,
+   "pose": "mu3_contra_ataque_prep",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_22"
+  },
+  "mushi/meio_mushi_23": {
+   "antes": "d79ced81c64ef9c52672124b5fab8745",
+   "arquivo": "meio_mushi_23.png",
+   "canvas_antes": [
+    164,
+    120
+   ],
+   "canvas_depois": [
+    164,
+    120
+   ],
+   "depois": "3216ac5db3d5ea9d329a9f69037ad1fe",
+   "fator_largura": 1.0,
+   "pose": "mu3_agachar_guarda_baixa",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_23"
+  },
+  "mushi/meio_mushi_24": {
+   "antes": "913212bf6e410269c77c21c7413693ba",
+   "arquivo": "meio_mushi_24.png",
+   "canvas_antes": [
+    164,
+    120
+   ],
+   "canvas_depois": [
+    164,
+    120
+   ],
+   "depois": "a624888796520d2610a1d359a6919b98",
+   "fator_largura": 1.0,
+   "pose": "mu3_bloquear_retorno",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_mushi_24"
+  },
+  "mushi/mushi_var00": {
+   "antes": "6d96db8ba6e48e40e3c3cb6dd9ad374b",
+   "arquivo": "mushi_var00.png",
+   "canvas_antes": [
+    110,
+    97
+   ],
+   "canvas_depois": [
+    110,
+    97
+   ],
+   "depois": "3c01636ac691310a5b8171992042cdaa",
+   "fator_largura": 1.0,
+   "pose": "mu3_tonto_passos_lentos",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var00"
+  },
+  "mushi/mushi_var02": {
+   "antes": "2702fc85a2c138241170bc0d0e4d7c1b",
+   "arquivo": "mushi_var02.png",
+   "canvas_antes": [
+    106,
+    97
+   ],
+   "canvas_depois": [
+    106,
+    97
+   ],
+   "depois": "95c0b8ec7e1a5a3d027a4ab2ff7dc581",
+   "fator_largura": 1.0,
+   "pose": "mu3_andartras_passo_cruzado",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var02"
+  },
+  "mushi/mushi_var03": {
+   "antes": "409fb666a80c9eafa4034d33735dfbd3",
+   "arquivo": "mushi_var03.png",
+   "canvas_antes": [
+    110,
+    97
+   ],
+   "canvas_depois": [
+    110,
+    97
+   ],
+   "depois": "12c7646525f077cd98b86cfcc56a0175",
+   "fator_largura": 1.0,
+   "pose": "mu3_cair_rolando_costas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var03"
+  },
+  "mushi/mushi_var05": {
+   "antes": "4968e0c4a5a561732a188696905a77d0",
+   "arquivo": "mushi_var05.png",
+   "canvas_antes": [
+    62,
+    97
+   ],
+   "canvas_depois": [
+    62,
+    97
+   ],
+   "depois": "bd330480cb45b39a341be73edcbd95ca",
+   "fator_largura": 1.0,
+   "pose": "mu3_vitoria_bracos_abertos",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var05"
+  },
+  "mushi/mushi_var06": {
+   "antes": "7a6055750d1562bfe8e8f1ed398cec08",
+   "arquivo": "mushi_var06.png",
+   "canvas_antes": [
+    62,
+    97
+   ],
+   "canvas_depois": [
+    62,
+    97
+   ],
+   "depois": "b24397311008cab90bcaea0b28b74988",
+   "fator_largura": 1.0,
+   "pose": "mu3_entrada_ajusta_gola",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var06"
+  },
+  "mushi/mushi_var10": {
+   "antes": "b718dfb7ce27cdc8caf50c5d848c5e74",
+   "arquivo": "mushi_var10.png",
+   "canvas_antes": [
+    71,
+    97
+   ],
+   "canvas_depois": [
+    71,
+    97
+   ],
+   "depois": "ff1a167eb5639507dcc5aca94a9b9ea4",
+   "fator_largura": 1.0,
+   "pose": "mu3_taunt_chama_mao",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var10"
+  },
+  "mushi/mushi_var16": {
+   "antes": "e15922e364a1062916f53d8feb3f5b7f",
+   "arquivo": "mushi_var16.png",
+   "canvas_antes": [
+    79,
+    97
+   ],
+   "canvas_depois": [
+    79,
+    97
+   ],
+   "depois": "45b3f1893c20c5b37168237fe3d4a74d",
+   "fator_largura": 1.0,
+   "pose": "mu3_max_soltando_energia",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var16"
+  },
+  "mushi/mushi_var17": {
+   "antes": "8a548861d1c7baa18cb25e151136cf0b",
+   "arquivo": "mushi_var17.png",
+   "canvas_antes": [
+    86,
+    97
+   ],
+   "canvas_depois": [
+    86,
+    97
+   ],
+   "depois": "1401f1757d323084dc4ce7dad6bfc7e9",
+   "fator_largura": 1.0,
+   "pose": "mu3_esquiva_giro_lateral",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var17"
+  },
+  "mushi/mushi_var20": {
+   "antes": "72deb2ff2745952bc9401a9fc373c8a7",
+   "arquivo": "mushi_var20.png",
+   "canvas_antes": [
+    97,
+    97
+   ],
+   "canvas_depois": [
+    97,
+    97
+   ],
+   "depois": "bb2c822f531a107aec75ce118aab63d5",
+   "fator_largura": 1.0,
+   "pose": "mu3_levantar_mao_chao",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var20"
+  },
+  "mushi/mushi_var21": {
+   "antes": "cf89602fd70b77635409b96bdd16550e",
+   "arquivo": "mushi_var21.png",
+   "canvas_antes": [
+    78,
+    97
+   ],
+   "canvas_depois": [
+    78,
+    97
+   ],
+   "depois": "696850263b52737dd90bc1fc1abb8a7f",
+   "fator_largura": 1.0,
+   "pose": "mu3_correr_passada_longa",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var21"
+  },
+  "mushi/mushi_var25": {
+   "antes": "98a767d1ee764e27f50382f10c6773d0",
+   "arquivo": "mushi_var25.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    58,
+    97
+   ],
+   "depois": "af3a6cbc795fc8bcfb3cac5f03d9d65d",
+   "fator_largura": 1.0,
+   "pose": "mu3_rec_aerea_giro",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var25"
+  },
+  "mushi/mushi_var32": {
+   "antes": "a9ac649945cf34a70c1b981c9f8369ed",
+   "arquivo": "mushi_var32.png",
+   "canvas_antes": [
+    46,
+    97
+   ],
+   "canvas_depois": [
+    74,
+    97
+   ],
+   "depois": "6f932b18ab3a49383c041ea2d2833133",
+   "fator_largura": 1.6103,
+   "pose": "mu3_empurrao_retorno_palmas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "mushi_var32"
+  }
+ },
+ "total": 24
+}

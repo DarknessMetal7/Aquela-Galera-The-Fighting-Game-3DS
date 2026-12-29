@@ -6,7 +6,16 @@ literal de tela, mantendo ID interno/save/PvP
 partir de 3 golpes (marcos 3/5/7), sem faixa/texto de
 combinacao com 2 golpes, e o painel do treino usa
 contador neutro em 1-2 golpes. Nao substitui build
-verde nem teste no 3DS real."""
+verde nem teste no 3DS real.
+
+Atualizado 2026-12-26 (3 falhas eram teste obsoleto, nao
+defeito): a grade limpa 0.177.0 rotula por nomeCurto[quemSel]
+(nome curto por celula, "SOMBRA" no indice 6, sem sobrepor);
+a ORDEM_SELECAO tem 11 (Jhonatan fora do jogavel aguardando
+foto boa) com o Sombra (6) por ultimo; e o som do narrador
+virou voz TTS embutida via somNarradorCombo(marco), chamada
+so nos marcos 3/5/7/10/13... (local e convidado PvP). As
+assercoes novas travam exatamente esse comportamento."""
 import re
 import sys
 from pathlib import Path
@@ -28,10 +37,14 @@ chk("IDX_ASSOMBRADO continua 6 (save/PvP/replay)",
 chk("ficha do chefao rotula SOMBRA / SOMBRA, O CHEFAO",
     '{"SOMBRA","Copia o Estilo de Todos","O Chefão",'
     '"SOMBRA, O CHEFÃO"' in D)
-chk("grade da selecao rotula pela ficha (FICHAS[quemSel].nome)",
-    "textoM(FICHAS[quemSel].nome,x+19,y0+60,9," in D)
-chk("Sombra por ultimo na grade (ORDEM_SELECAO ...11,6)",
-    "0,1,2,3,4,5,7,8,9,10,11,6};" in D)
+chk("grade rotula por nomeCurto[quemSel], SOMBRA no idx 6",
+    '"DARKNESS","BATUTA","NUSCAS","PIU","MUSHI","ALEX",'
+    in D
+    and '"SOMBRA","JÃO","JHONATAN","RAFAEL","GIL","PV"};'
+    in D
+    and "textoM(nomeCurto[quemSel],x+29,y0+84,12," in D)
+chk("Sombra por ultimo na grade de 11 (sem Jhonatan=8)",
+    "0,1,2,3,4,5,7,9,10,11,6};" in D)
 sem_comentario = re.sub(
     r"/\*.*?\*/",
     lambda m: "\n" * m.group(0).count("\n"), D, flags=re.S)
@@ -54,11 +67,16 @@ chk("textos do narrador 3 entediado/5 video/7+ empolgado",
     '"combinação de %d golpes..."' in D
     and '"COMBINAÇÃO DE %d GOLPES!"' in D
     and '"COMBINAÇÃO DE %d GOLPES!!!"' in D)
-chk("som do narrador so nos marcos 3/5/7+",
-    "if(comboHits==3)somTocar(SOM_NARRADOR_COMBO3,-1);" in D
-    and "else if(comboHits==5)somTocar(SOM_NARRADOR_COMBO,-1);"
-    in D
-    and "else if(comboHits>=7&&(comboHits-7)%3==0)" in D)
+chk("som do narrador so nos marcos 3/5/7+ (voz embutida)",
+    "if(comboHits==3||comboHits==5||" in D
+    and "(comboHits>=7&&(comboHits-7)%3==0))" in D
+    and "somNarradorCombo(comboHits);" in D
+    and "SOM_NARRADOR_COMBO" not in D)
+chk("convidado PvP ouve so o maior marco cruzado 3/5/7+",
+    "int marcoN=comboHits>=7?7+(comboHits-7)/3*3:" in D
+    and "comboHits>=5?5:comboHits>=3?3:0;" in D
+    and "if(marcoN>marcoA)" in D
+    and "somNarradorCombo(marcoN);" in D)
 chk("treino: combinacao so >=3, 1-2 contador neutro",
     "if(treinoUltimoHits>=3)snprintf" in D
     and '"Última sequência: %d golpe%s' in D)

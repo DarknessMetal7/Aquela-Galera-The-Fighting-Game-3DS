@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.289.0 so3_* Sombra (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "sombra/meio_sombra_17": {
+   "antes": "2a8815030055b9df82376e2de2fe1387",
+   "arquivo": "meio_sombra_17.png",
+   "canvas_antes": [
+    146,
+    143
+   ],
+   "canvas_depois": [
+    146,
+    143
+   ],
+   "depois": "39f66c9409dbd99ae27aaf217c7c2156",
+   "fator_largura": 1.0,
+   "pose": "so3_vitoria_manto_aberto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_sombra_17"
+  },
+  "sombra/meio_sombra_18": {
+   "antes": "9be1d3f128e2482d393a863b641718a3",
+   "arquivo": "meio_sombra_18.png",
+   "canvas_antes": [
+    115,
+    147
+   ],
+   "canvas_depois": [
+    115,
+    147
+   ],
+   "depois": "6c95a1100b21d8c06c3d1c5ca31747e8",
+   "fator_largura": 1.0,
+   "pose": "so3_esquiva_recuo_baixo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_sombra_18"
+  },
+  "sombra/meio_sombra_20": {
+   "antes": "64356d37ab3134b4bdac4809ae5b624f",
+   "arquivo": "meio_sombra_20.png",
+   "canvas_antes": [
+    114,
+    148
+   ],
+   "canvas_depois": [
+    114,
+    148
+   ],
+   "depois": "3a538e465bd51ad3953c55fe0641d242",
+   "fator_largura": 1.0,
+   "pose": "so3_cair_rolando_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_sombra_20"
+  },
+  "sombra/meio_sombra_21": {
+   "antes": "c78c34e90b619d826400c87ad30b5be1",
+   "arquivo": "meio_sombra_21.png",
+   "canvas_antes": [
+    127,
+    147
+   ],
+   "canvas_depois": [
+    127,
+    147
+   ],
+   "depois": "6d68306fe5d3402e8b1f130cf0c8d52e",
+   "fator_largura": 1.0,
+   "pose": "so3_levantar_apoio_garra",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_sombra_21"
+  },
+  "sombra/sombra_f132": {
+   "antes": "ebaf9335efd1c0db5ad94e107bd4615b",
+   "arquivo": "sombra_f132.png",
+   "canvas_antes": [
+    129,
+    168
+   ],
+   "canvas_depois": [
+    129,
+    168
+   ],
+   "depois": "7520f12b8463dd647210d1669dcc8ed1",
+   "fator_largura": 1.0,
+   "pose": "so3_rolamento_meio_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f132"
+  },
+  "sombra/sombra_f133": {
+   "antes": "e785dff419c88331100b2a36d5e7e155",
+   "arquivo": "sombra_f133.png",
+   "canvas_antes": [
+    172,
+    168
+   ],
+   "canvas_depois": [
+    172,
+    168
+   ],
+   "depois": "6a4b15b63e67eaf6d7f8f8355368947f",
+   "fator_largura": 1.0,
+   "pose": "so3_max_energia_subindo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f133"
+  },
+  "sombra/sombra_f134": {
+   "antes": "53ba28a0036558091aeac7303f115772",
+   "arquivo": "sombra_f134.png",
+   "canvas_antes": [
+    167,
+    177
+   ],
+   "canvas_depois": [
+    167,
+    177
+   ],
+   "depois": "f23c84d1c7999cd9a958fd79d058c588",
+   "fator_largura": 1.0,
+   "pose": "so3_taunt_garra_levantada",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f134"
+  },
+  "sombra/sombra_f135": {
+   "antes": "5831c9a3cf126e5b796d6583ac0e6011",
+   "arquivo": "sombra_f135.png",
+   "canvas_antes": [
+    147,
+    166
+   ],
+   "canvas_depois": [
+    147,
+    166
+   ],
+   "depois": "e3515a2c26795c77408730d93dc1503b",
+   "fator_largura": 1.0,
+   "pose": "so3_derrota_ajoelhado_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f135"
+  },
+  "sombra/sombra_f136": {
+   "antes": "50aa4baccef076ab43dbbadb00733ffd",
+   "arquivo": "sombra_f136.png",
+   "canvas_antes": [
+    130,
+    172
+   ],
+   "canvas_depois": [
+    130,
+    172
+   ],
+   "depois": "d4c7006ad076ee0471c800a142448005",
+   "fator_largura": 1.0,
+   "pose": "so3_entrada_manto_vento",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f136"
+  },
+  "sombra/sombra_f137": {
+   "antes": "da7be98356ea24645065e6e08da30a67",
+   "arquivo": "sombra_f137.png",
+   "canvas_antes": [
+    142,
+    173
+   ],
+   "canvas_depois": [
+    142,
+    173
+   ],
+   "depois": "b3524649965b04edb19e9ca6c075e9e1",
+   "fator_largura": 1.0,
+   "pose": "so3_andar_passo_cruzado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f137"
+  },
+  "sombra/sombra_f138": {
+   "antes": "fe72dbc3200d6b30eb9ad62a4156530b",
+   "arquivo": "sombra_f138.png",
+   "canvas_antes": [
+    142,
+    172
+   ],
+   "canvas_depois": [
+    142,
+    172
+   ],
+   "depois": "1c2315ec7b735f7e5468aca95eac6b43",
+   "fator_largura": 1.0,
+   "pose": "so3_correr_passada_baixa",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f138"
+  },
+  "sombra/sombra_f139": {
+   "antes": "1bca04d93932ba52652e6a39686de633",
+   "arquivo": "sombra_f139.png",
+   "canvas_antes": [
+    167,
+    163
+   ],
+   "canvas_depois": [
+    167,
+    163
+   ],
+   "depois": "65ade74cd7c494d003f18e310b0619c3",
+   "fator_largura": 1.0,
+   "pose": "so3_apanhar_aereo_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f139"
+  },
+  "sombra/sombra_f140": {
+   "antes": "0619b6b1e420a0fb6f85adb671e076e9",
+   "arquivo": "sombra_f140.png",
+   "canvas_antes": [
+    188,
+    161
+   ],
+   "canvas_depois": [
+    188,
+    161
+   ],
+   "depois": "5a78de2b8270cbf45b9ed43bc21a7483",
+   "fator_largura": 1.0,
+   "pose": "so3_rec_aerea_giro_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f140"
+  },
+  "sombra/sombra_f141": {
+   "antes": "cda400dc7b3ed01088a2a3e6725ea86d",
+   "arquivo": "sombra_f141.png",
+   "canvas_antes": [
+    163,
+    161
+   ],
+   "canvas_depois": [
+    163,
+    161
+   ],
+   "depois": "8dc8ca5b4f229d97858ff25dd3fbca7e",
+   "fator_largura": 1.0,
+   "pose": "so3_apanhar_costas_curvado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f141"
+  },
+  "sombra/sombra_f142": {
+   "antes": "cde0a9e7eb53bc8ce12a3f0613a5874d",
+   "arquivo": "sombra_f142.png",
+   "canvas_antes": [
+    170,
+    177
+   ],
+   "canvas_depois": [
+    170,
+    177
+   ],
+   "depois": "d6313ec855e139d8542de566cec880f0",
+   "fator_largura": 1.0,
+   "pose": "so3_bloquear_manto_frente",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f142"
+  },
+  "sombra/sombra_f143": {
+   "antes": "d1da3aaa7539f4fc105631281bb38d91",
+   "arquivo": "sombra_f143.png",
+   "canvas_antes": [
+    148,
+    151
+   ],
+   "canvas_depois": [
+    148,
+    151
+   ],
+   "depois": "41efdf981881bfd85c4330256d743c03",
+   "fator_largura": 1.0,
+   "pose": "so3_bloquear_agachado_baixo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f143"
+  },
+  "sombra/sombra_f144": {
+   "antes": "dd47b5c9fc3b1c158864cb50680e95a3",
+   "arquivo": "sombra_f144.png",
+   "canvas_antes": [
+    166,
+    160
+   ],
+   "canvas_depois": [
+    166,
+    160
+   ],
+   "depois": "506f151417e1958750e617fe023c6a7c",
+   "fator_largura": 1.0,
+   "pose": "so3_pular_subida_garra",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f144"
+  },
+  "sombra/sombra_f145": {
+   "antes": "1663b59f9e75385ee50dae4ce7454ccc",
+   "arquivo": "sombra_f145.png",
+   "canvas_antes": [
+    177,
+    163
+   ],
+   "canvas_depois": [
+    177,
+    163
+   ],
+   "depois": "0630a7ebbac259f0feb93d0ab4a01b57",
+   "fator_largura": 1.0,
+   "pose": "so3_agachar_manto_chao",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f145"
+  },
+  "sombra/sombra_f146": {
+   "antes": "f971dfc70a80d5b09809a3934370834c",
+   "arquivo": "sombra_f146.png",
+   "canvas_antes": [
+    148,
+    151
+   ],
+   "canvas_depois": [
+    148,
+    151
+   ],
+   "depois": "647ab3d750e434e40db8cf9b38ef715e",
+   "fator_largura": 1.0,
+   "pose": "so3_pouso_agachado_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f146"
+  },
+  "sombra/sombra_f147": {
+   "antes": "faad1c98878ec420f7bdac5cc81ef74b",
+   "arquivo": "sombra_f147.png",
+   "canvas_antes": [
+    166,
+    135
+   ],
+   "canvas_depois": [
+    166,
+    135
+   ],
+   "depois": "4be0f4992d79cf1e6f014680f41fc1aa",
+   "fator_largura": 1.0,
+   "pose": "so3_impacto_guarda_agachado_recua",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f147"
+  },
+  "sombra/sombra_f148": {
+   "antes": "e84043479455f9aa543be815b23d7532",
+   "arquivo": "sombra_f148.png",
+   "canvas_antes": [
+    161,
+    129
+   ],
+   "canvas_depois": [
+    161,
+    129
+   ],
+   "depois": "80fea1a2ae61daca9f7041ec3b8fe624",
+   "fator_largura": 1.0,
+   "pose": "so3_sair_guarda_passo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f148"
+  },
+  "sombra/sombra_f149": {
+   "antes": "700c680b3044d2a0390628b5edc5755a",
+   "arquivo": "sombra_f149.png",
+   "canvas_antes": [
+    174,
+    89
+   ],
+   "canvas_depois": [
+    174,
+    89
+   ],
+   "depois": "4814b1842f78f2b437ccaf4615b34f9e",
+   "fator_largura": 1.0,
+   "pose": "so3_entrar_guarda_agachado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f149"
+  },
+  "sombra/sombra_f150": {
+   "antes": "2c5d91f33451a8f12169ef27561522c8",
+   "arquivo": "sombra_f150.png",
+   "canvas_antes": [
+    195,
+    53
+   ],
+   "canvas_depois": [
+    195,
+    53
+   ],
+   "depois": "b575f295f0d8bd02c2b28ffa30f1d3bc",
+   "fator_largura": 1.0,
+   "pose": "so3_dash_tras_manto",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f150"
+  },
+  "sombra/sombra_f151": {
+   "antes": "6945da9596dd5e76660ea3b1f03e85ac",
+   "arquivo": "sombra_f151.png",
+   "canvas_antes": [
+    183,
+    120
+   ],
+   "canvas_depois": [
+    183,
+    120
+   ],
+   "depois": "fa0694fb0ffba29e53c9861f9ed64b84",
+   "fator_largura": 1.0,
+   "pose": "so3_virar_olhar_ombro",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "sombra_f151"
+  }
+ },
+ "total": 24
+}

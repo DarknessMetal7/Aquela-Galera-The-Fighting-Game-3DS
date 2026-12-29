@@ -1,0 +1,442 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.265.0 hb_* Batuta historia (24 poses de cena)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rodolpho/batuta_f159": {
+   "antes": "d91957357418090bcdf53240f25fdec5",
+   "arquivo": "batuta_f159.png",
+   "canvas_antes": [
+    143,
+    168
+   ],
+   "canvas_depois": [
+    143,
+    168
+   ],
+   "depois": "8bec9b10684904094b875e0d52ecae75",
+   "fator_largura": 1.0,
+   "pose": "hb_sismico_prep_cena",
+   "ressalva": "DERIVADO: prep sismico em correr retorno",
+   "slot": "batuta_f159",
+   "token": "FR_CORRER_RETORNO"
+  },
+  "rodolpho/batuta_f160": {
+   "antes": "539b587c240ab45ff4850ce92d19978a",
+   "arquivo": "batuta_f160.png",
+   "canvas_antes": [
+    91,
+    168
+   ],
+   "canvas_depois": [
+    91,
+    168
+   ],
+   "depois": "fb052001bb7d9afc2956d9cfe816f13b",
+   "fator_largura": 1.0,
+   "pose": "hb_cruzado_respiro",
+   "ressalva": "DERIVADO: cruzado em agachar inicio",
+   "slot": "batuta_f160",
+   "token": "FR_AGACHAR_INICIO"
+  },
+  "rodolpho/batuta_f161": {
+   "antes": "80bf9404b472f867de9d84d5bcc72cd8",
+   "arquivo": "batuta_f161.png",
+   "canvas_antes": [
+    96,
+    168
+   ],
+   "canvas_depois": [
+    96,
+    168
+   ],
+   "depois": "57cafcedea3d994696c36764362a5aad",
+   "fator_largura": 1.0,
+   "pose": "hb_olhar_lateral",
+   "ressalva": "DERIVADO: costas em agachar retorno",
+   "slot": "batuta_f161",
+   "token": "FR_AGACHAR_RETORNO"
+  },
+  "rodolpho/batuta_f163": {
+   "antes": "1b58d67ac247597cbe78084d6eb65d0f",
+   "arquivo": "batuta_f163.png",
+   "canvas_antes": [
+    97,
+    168
+   ],
+   "canvas_depois": [
+    97,
+    168
+   ],
+   "depois": "86fe2e9de5819f5c8564dcdd899c885d",
+   "fator_largura": 1.0004,
+   "pose": "hb_guarda_rival",
+   "ressalva": "guarda em bloquear retorno",
+   "slot": "batuta_f163",
+   "token": "FR_BLOQUEAR_RETORNO"
+  },
+  "rodolpho/batuta_f164": {
+   "antes": "2282711be37ee172d44d736970a6f087",
+   "arquivo": "batuta_f164.png",
+   "canvas_antes": [
+    83,
+    168
+   ],
+   "canvas_depois": [
+    97,
+    168
+   ],
+   "depois": "d3086eeda4826b265ba678a51c330e2c",
+   "fator_largura": 1.1734,
+   "pose": "hb_respira_fundo",
+   "ressalva": "DERIVADO: respira em pular preparo",
+   "slot": "batuta_f164",
+   "token": "FR_PULAR_PREPARO"
+  },
+  "rodolpho/batuta_f165": {
+   "antes": "e68c81dc754176b7fb5f1cd830f217e8",
+   "arquivo": "batuta_f165.png",
+   "canvas_antes": [
+    85,
+    168
+   ],
+   "canvas_depois": [
+    92,
+    168
+   ],
+   "depois": "32d0610e2b3d3cfb25f26a962a9f955a",
+   "fator_largura": 1.0798,
+   "pose": "hb_guarda_baixa",
+   "ressalva": "DERIVADO: guarda baixa em pouso meio",
+   "slot": "batuta_f165",
+   "token": "FR_POUSO_MEIO"
+  },
+  "rodolpho/batuta_f166": {
+   "antes": "38d1d0e334c557005520340f5a686573",
+   "arquivo": "batuta_f166.png",
+   "canvas_antes": [
+    100,
+    168
+   ],
+   "canvas_depois": [
+    101,
+    168
+   ],
+   "depois": "6975ac0b16499a856c8bf17182270208",
+   "fator_largura": 1.0124,
+   "pose": "hb_recua_susto",
+   "ressalva": "",
+   "slot": "batuta_f166",
+   "token": "FR_APANHAR_FUNDO"
+  },
+  "rodolpho/batuta_f167": {
+   "antes": "4cc43e8d4d2a9e8ce89ff7259a259986",
+   "arquivo": "batuta_f167.png",
+   "canvas_antes": [
+    157,
+    168
+   ],
+   "canvas_depois": [
+    157,
+    168
+   ],
+   "depois": "7a10cf2b7279a45cd9bc40ae8fc6e42c",
+   "fator_largura": 1.0,
+   "pose": "hb_avanca_punho",
+   "ressalva": "DERIVADO: avanco em cair tombando",
+   "slot": "batuta_f167",
+   "token": "FR_CAIR_TOMBANDO"
+  },
+  "rodolpho/batuta_f168": {
+   "antes": "d820cd465cbda960aee1884c376f5e2c",
+   "arquivo": "batuta_f168.png",
+   "canvas_antes": [
+    164,
+    168
+   ],
+   "canvas_depois": [
+    164,
+    168
+   ],
+   "depois": "7a04514d6e219a2661fc75d33832e31c",
+   "fator_largura": 1.0,
+   "pose": "hb_punho_levantado",
+   "ressalva": "DERIVADO: punho alto em levantar meio; braco sem tatuagem",
+   "slot": "batuta_f168",
+   "token": "FR_LEVANTAR_MEIO2"
+  },
+  "rodolpho/batuta_f30": {
+   "antes": "381b70ac4d8956cca2f562e9563ddbf1",
+   "arquivo": "batuta_f30.png",
+   "canvas_antes": [
+    100,
+    168
+   ],
+   "canvas_depois": [
+    100,
+    168
+   ],
+   "depois": "f4287c9986e570da87a4eec252836ee9",
+   "fator_largura": 1.0,
+   "pose": "hb_vira_guarda",
+   "ressalva": "",
+   "slot": "batuta_f30",
+   "token": "FR_IDLE2"
+  },
+  "rodolpho/batuta_f31": {
+   "antes": "ff61b57e6a9d29dc3875c539b476e4f4",
+   "arquivo": "batuta_f31.png",
+   "canvas_antes": [
+    104,
+    168
+   ],
+   "canvas_depois": [
+    104,
+    168
+   ],
+   "depois": "9b992225e12b1fbb8a04d6fe6ac830ae",
+   "fator_largura": 1.0,
+   "pose": "hb_olha_cima",
+   "ressalva": "",
+   "slot": "batuta_f31",
+   "token": "FR_IDLE3"
+  },
+  "rodolpho/batuta_f32": {
+   "antes": "425214ac5fdf6ad21e74d33c56918b00",
+   "arquivo": "batuta_f32.png",
+   "canvas_antes": [
+    87,
+    168
+   ],
+   "canvas_depois": [
+    87,
+    168
+   ],
+   "depois": "3ba0bc6ca7843c901e2036b202ef4143",
+   "fator_largura": 1.0,
+   "pose": "hb_chega_passo",
+   "ressalva": "",
+   "slot": "batuta_f32",
+   "token": "FR_ANDAR2"
+  },
+  "rodolpho/batuta_f34": {
+   "antes": "2c8b2c13844c50097566bf0bc3115e75",
+   "arquivo": "batuta_f34.png",
+   "canvas_antes": [
+    131,
+    168
+   ],
+   "canvas_depois": [
+    131,
+    168
+   ],
+   "depois": "c07f4955ffbe7caf8e963090ad4d79ac",
+   "fator_largura": 1.0,
+   "pose": "hb_passo_frente",
+   "ressalva": "passo em correr variante",
+   "slot": "batuta_f34",
+   "token": "FR_CORRER2"
+  },
+  "rodolpho/batuta_f37": {
+   "antes": "4b95c368dd1858480aec24594c13a060",
+   "arquivo": "batuta_f37.png",
+   "canvas_antes": [
+    116,
+    208
+   ],
+   "canvas_depois": [
+    165,
+    208
+   ],
+   "depois": "2fde62529bf31f8db0d56352c19aaecb",
+   "fator_largura": 1.4209,
+   "pose": "hb_aponta_rival",
+   "ressalva": "DERIVADO: aponta em soco variante",
+   "slot": "batuta_f37",
+   "token": "FR_SOCO2"
+  },
+  "rodolpho/batuta_f39": {
+   "antes": "2619698eb5913574a0fdc619b00d6719",
+   "arquivo": "batuta_f39.png",
+   "canvas_antes": [
+    102,
+    208
+   ],
+   "canvas_depois": [
+    113,
+    208
+   ],
+   "depois": "86869c8c9625fe97ec72e22d8c70608c",
+   "fator_largura": 1.1056,
+   "pose": "hb_mao_chamando",
+   "ressalva": "DERIVADO: chamando em especial variante",
+   "slot": "batuta_f39",
+   "token": "FR_ESP2"
+  },
+  "rodolpho/batuta_f40": {
+   "antes": "e5dd3d93dc24b10cec2992083bfb2f7b",
+   "arquivo": "batuta_f40.png",
+   "canvas_antes": [
+    97,
+    168
+   ],
+   "canvas_depois": [
+    97,
+    168
+   ],
+   "depois": "d2c5a716110f9778e92d00f65b1dd786",
+   "fator_largura": 1.0,
+   "pose": "hb_acena_turma",
+   "ressalva": "DERIVADO: aceno em hit variante; mao aberta",
+   "slot": "batuta_f40",
+   "token": "FR_HIT3"
+  },
+  "rodolpho/batuta_f43": {
+   "antes": "4b8e24a599b8154c2fa27ee998071c56",
+   "arquivo": "batuta_f43.png",
+   "canvas_antes": [
+    169,
+    168
+   ],
+   "canvas_depois": [
+    169,
+    168
+   ],
+   "depois": "c0b740e54d4f5149fb2f5c4b2b4e41b9",
+   "fator_largura": 1.0,
+   "pose": "hb_alivio_maos_joelhos",
+   "ressalva": "DERIVADO: alivio em cair variante",
+   "slot": "batuta_f43",
+   "token": "FR_CAIR2"
+  },
+  "rodolpho/batuta_f44": {
+   "antes": "b214666e5f90de253515417361d36fc3",
+   "arquivo": "batuta_f44.png",
+   "canvas_antes": [
+    99,
+    208
+   ],
+   "canvas_depois": [
+    99,
+    208
+   ],
+   "depois": "2b626c292949ba3b6c0722c5d8706a1b",
+   "fator_largura": 1.0,
+   "pose": "hb_punhos_batem",
+   "ressalva": "vizinho da guarda",
+   "slot": "batuta_f44",
+   "token": "FR_TAUNT2"
+  },
+  "rodolpho/batuta_f45": {
+   "antes": "e9310200dc15f1fe76a5d3289d88f5b5",
+   "arquivo": "batuta_f45.png",
+   "canvas_antes": [
+    91,
+    208
+   ],
+   "canvas_depois": [
+    91,
+    208
+   ],
+   "depois": "9d71743b69c5e52a3f1687972990396b",
+   "fator_largura": 1.0,
+   "pose": "hb_punho_peito",
+   "ressalva": "",
+   "slot": "batuta_f45",
+   "token": "FR_VITORIA2"
+  },
+  "rodolpho/batuta_f46": {
+   "antes": "5087793758f589ea6ccfb939eef391c3",
+   "arquivo": "batuta_f46.png",
+   "canvas_antes": [
+    106,
+    168
+   ],
+   "canvas_depois": [
+    106,
+    168
+   ],
+   "depois": "bbe6fcb5d1533347dcf1d61d68e91bf7",
+   "fator_largura": 1.0,
+   "pose": "hb_bracos_cruzados",
+   "ressalva": "",
+   "slot": "batuta_f46",
+   "token": "FR_IDLE_MEIO"
+  },
+  "rodolpho/batuta_f54": {
+   "antes": "b90c5a395c8948cd6e326bf7e72a17f2",
+   "arquivo": "batuta_f54.png",
+   "canvas_antes": [
+    186,
+    168
+   ],
+   "canvas_depois": [
+    186,
+    168
+   ],
+   "depois": "88a1c244618408f8ee5d43dffbccb4eb",
+   "fator_largura": 1.0,
+   "pose": "hb_esfrega_punhos",
+   "ressalva": "DERIVADO: esfrega em cair meio",
+   "slot": "batuta_f54",
+   "token": "FR_CAIR_MEIO"
+  },
+  "rodolpho/batuta_f57": {
+   "antes": "178e621d86dcebee9c84d28a1617362f",
+   "arquivo": "batuta_f57.png",
+   "canvas_antes": [
+    103,
+    208
+   ],
+   "canvas_depois": [
+    103,
+    208
+   ],
+   "depois": "f873c02b3b9762155e84d47e2df58923",
+   "fator_largura": 1.0,
+   "pose": "hb_estala_pescoco",
+   "ressalva": "",
+   "slot": "batuta_f57",
+   "token": "FR_TAUNT_MEIO"
+  },
+  "rodolpho/batuta_f58": {
+   "antes": "1abf1a7693bf33ad6ea76fd1c8118e29",
+   "arquivo": "batuta_f58.png",
+   "canvas_antes": [
+    95,
+    208
+   ],
+   "canvas_depois": [
+    118,
+    208
+   ],
+   "depois": "3bb403c2aef219b5d9715c147ac7412a",
+   "fator_largura": 1.2419,
+   "pose": "hb_comemora_punhos_altos",
+   "ressalva": "",
+   "slot": "batuta_f58",
+   "token": "FR_VITORIA_MEIO"
+  },
+  "rodolpho/batuta_f59": {
+   "antes": "de3ec6bbf49e1d9c4afcb19fbb961896",
+   "arquivo": "batuta_f59.png",
+   "canvas_antes": [
+    83,
+    168
+   ],
+   "canvas_depois": [
+    83,
+    168
+   ],
+   "depois": "126680b804415406846f39f46aca9a78",
+   "fator_largura": 1.0,
+   "pose": "hb_cabeca_baixa_respira",
+   "ressalva": "cabeca baixa em tonto meio",
+   "slot": "batuta_f59",
+   "token": "FR_TONTO_MEIO"
+  }
+ },
+ "total": 24
+}

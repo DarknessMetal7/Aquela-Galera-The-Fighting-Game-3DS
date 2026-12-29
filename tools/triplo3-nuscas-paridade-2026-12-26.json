@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.285.0 n3_* Nuscas (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "nuscas/meio_nuscas_00": {
+   "antes": "7405ae7b7fd7875a83c839891899539e",
+   "arquivo": "meio_nuscas_00.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "adae3a40470e26c1f625d4d9498517de",
+   "fator_largura": 1.0,
+   "pose": "n3_super_giro_prep_baixo",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_00"
+  },
+  "nuscas/meio_nuscas_01": {
+   "antes": "19474d6b50e362b2d0cb81f685d056e0",
+   "arquivo": "meio_nuscas_01.png",
+   "canvas_antes": [
+    146,
+    120
+   ],
+   "canvas_depois": [
+    146,
+    120
+   ],
+   "depois": "358f671e0642b5e34715d7f02bf95d2a",
+   "fator_largura": 1.0,
+   "pose": "n3_super_giro_extensao_folhas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_01"
+  },
+  "nuscas/meio_nuscas_04": {
+   "antes": "f526ba5118057129659f076306c4f4e1",
+   "arquivo": "meio_nuscas_04.png",
+   "canvas_antes": [
+    104,
+    120
+   ],
+   "canvas_depois": [
+    104,
+    120
+   ],
+   "depois": "78d9ab0a48961d6492ffeb95fb61301c",
+   "fator_largura": 1.0,
+   "pose": "n3_vitoria_bracos_abertos",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_04"
+  },
+  "nuscas/meio_nuscas_05": {
+   "antes": "c39df70a6f955234b8f9c54bef8acb17",
+   "arquivo": "meio_nuscas_05.png",
+   "canvas_antes": [
+    99,
+    120
+   ],
+   "canvas_depois": [
+    99,
+    120
+   ],
+   "depois": "31bec26166938e4c26205db084e4f10f",
+   "fator_largura": 1.0,
+   "pose": "n3_vitoria_ajoelhado_mao_chao",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_05"
+  },
+  "nuscas/meio_nuscas_06": {
+   "antes": "c14cae3cf24ced6d4ca38f03e6cac721",
+   "arquivo": "meio_nuscas_06.png",
+   "canvas_antes": [
+    97,
+    120
+   ],
+   "canvas_depois": [
+    97,
+    120
+   ],
+   "depois": "e40e312bbdb62b11d2cfe8c998f2dc30",
+   "fator_largura": 1.0,
+   "pose": "n3_levantar_apoio_mao",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_06"
+  },
+  "nuscas/meio_nuscas_11": {
+   "antes": "92e7b24704c2468deae79e1948bf353a",
+   "arquivo": "meio_nuscas_11.png",
+   "canvas_antes": [
+    95,
+    120
+   ],
+   "canvas_depois": [
+    95,
+    120
+   ],
+   "depois": "f997c8c37aa996191b48d035adb1808b",
+   "fator_largura": 1.0,
+   "pose": "n3_derrota_joelhos_cabeca_baixa",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_11"
+  },
+  "nuscas/meio_nuscas_13": {
+   "antes": "080fe2790a5054afbae08ed8b104a6e2",
+   "arquivo": "meio_nuscas_13.png",
+   "canvas_antes": [
+    158,
+    120
+   ],
+   "canvas_depois": [
+    158,
+    120
+   ],
+   "depois": "297d5b92e8bb84bc4b8db9f3df3d66f5",
+   "fator_largura": 1.0,
+   "pose": "n3_entrada_caminhando",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_13"
+  },
+  "nuscas/meio_nuscas_15": {
+   "antes": "85ef71573ba9b3793b2b020f90481005",
+   "arquivo": "meio_nuscas_15.png",
+   "canvas_antes": [
+    152,
+    120
+   ],
+   "canvas_depois": [
+    152,
+    120
+   ],
+   "depois": "042746a2b725b81051d4165710db0511",
+   "fator_largura": 1.0,
+   "pose": "n3_entrada_bracos_cruzados",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_15"
+  },
+  "nuscas/meio_nuscas_16": {
+   "antes": "af6b7c7c03fe0ffb9f0b28834693547f",
+   "arquivo": "meio_nuscas_16.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "2049fdd168ddda10061b7c8126cb9263",
+   "fator_largura": 1.0,
+   "pose": "n3_virar_meio_perfil",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_16"
+  },
+  "nuscas/meio_nuscas_17": {
+   "antes": "b74fc12f76edcbd693fd24a6c4eaa5a8",
+   "arquivo": "meio_nuscas_17.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "d6427d03206f40ed83d4bf4b8e0f5ff8",
+   "fator_largura": 1.0,
+   "pose": "n3_virar_completa_guarda",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_17"
+  },
+  "nuscas/meio_nuscas_21": {
+   "antes": "365f3825454b99ecad8cea5b3ca7d190",
+   "arquivo": "meio_nuscas_21.png",
+   "canvas_antes": [
+    188,
+    120
+   ],
+   "canvas_depois": [
+    188,
+    120
+   ],
+   "depois": "416c9160f7532d7464a4526435edcac3",
+   "fator_largura": 1.0,
+   "pose": "n3_giro_recuo_meio_costas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_21"
+  },
+  "nuscas/meio_nuscas_22": {
+   "antes": "0bbf3e8b484b861135338c2d4f3c54ee",
+   "arquivo": "meio_nuscas_22.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "98004bae042a60b662ed3a3df8edeba0",
+   "fator_largura": 1.0,
+   "pose": "n3_chute_rodado_forte_prep",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "meio_nuscas_22"
+  },
+  "nuscas/nuscas_var00": {
+   "antes": "e4604934b50962296e87afb3fc8fa0bd",
+   "arquivo": "nuscas_var00.png",
+   "canvas_antes": [
+    105,
+    97
+   ],
+   "canvas_depois": [
+    105,
+    97
+   ],
+   "depois": "878a4648e8654b835de35441fbfed3d1",
+   "fator_largura": 1.0,
+   "pose": "n3_esquiva_entrada_baixa",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var00"
+  },
+  "nuscas/nuscas_var02": {
+   "antes": "8cae5d3a7d770164ca454a7af6a3a952",
+   "arquivo": "nuscas_var02.png",
+   "canvas_antes": [
+    100,
+    97
+   ],
+   "canvas_depois": [
+    100,
+    97
+   ],
+   "depois": "a796178c9c267833efb4ef9360583532",
+   "fator_largura": 1.0,
+   "pose": "n3_esquiva_saida_guarda",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var02"
+  },
+  "nuscas/nuscas_var03": {
+   "antes": "93e01a9262265663d089fd4c596ca9d6",
+   "arquivo": "nuscas_var03.png",
+   "canvas_antes": [
+    98,
+    97
+   ],
+   "canvas_depois": [
+    98,
+    97
+   ],
+   "depois": "b88ea8c6e7969602841d2aec7c3b630a",
+   "fator_largura": 1.0,
+   "pose": "n3_tonto_balanco_frente",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var03"
+  },
+  "nuscas/nuscas_var05": {
+   "antes": "6811084ca246b9a77d12eb9e5479627f",
+   "arquivo": "nuscas_var05.png",
+   "canvas_antes": [
+    55,
+    97
+   ],
+   "canvas_depois": [
+    55,
+    97
+   ],
+   "depois": "9144594cb5d1408989a3b07f381b64fa",
+   "fator_largura": 1.0,
+   "pose": "n3_tonto_balanco_tras",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var05"
+  },
+  "nuscas/nuscas_var06": {
+   "antes": "b21d1a94fb5b56872806be12a5c53da1",
+   "arquivo": "nuscas_var06.png",
+   "canvas_antes": [
+    61,
+    97
+   ],
+   "canvas_depois": [
+    79,
+    97
+   ],
+   "depois": "a75bff3c24eaed546d413b4be97bbd64",
+   "fator_largura": 1.295,
+   "pose": "n3_cair_impacto_costas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var06"
+  },
+  "nuscas/nuscas_var10": {
+   "antes": "25bc1f072c2ac0547f4129ec6314cf91",
+   "arquivo": "nuscas_var10.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    76,
+    97
+   ],
+   "depois": "4248e04034a5b5b86b5e7bdbb275a198",
+   "fator_largura": 1.3177,
+   "pose": "n3_cair_quique_lado",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var10"
+  },
+  "nuscas/nuscas_var11": {
+   "antes": "7c3d10fc887a4b783100c686f8bbaeff",
+   "arquivo": "nuscas_var11.png",
+   "canvas_antes": [
+    54,
+    97
+   ],
+   "canvas_depois": [
+    55,
+    97
+   ],
+   "depois": "9da1e16f14015b1243fcbc4d9b315cea",
+   "fator_largura": 1.024,
+   "pose": "n3_rolamento_entrada_ombro",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var11"
+  },
+  "nuscas/nuscas_var16": {
+   "antes": "df197b7cc145cef414ac01e3bc44d426",
+   "arquivo": "nuscas_var16.png",
+   "canvas_antes": [
+    60,
+    97
+   ],
+   "canvas_depois": [
+    60,
+    97
+   ],
+   "depois": "40155ef18148b5eabb4ce0fc5bbfb5ec",
+   "fator_largura": 1.0,
+   "pose": "n3_rolamento_meio_costas",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var16"
+  },
+  "nuscas/nuscas_var20": {
+   "antes": "39a7fa1bc144dcc7796a97fbe392c2e9",
+   "arquivo": "nuscas_var20.png",
+   "canvas_antes": [
+    129,
+    97
+   ],
+   "canvas_depois": [
+    129,
+    97
+   ],
+   "depois": "747fe7c3cc7ed948a48e63daf2aa543e",
+   "fator_largura": 1.0,
+   "pose": "n3_andartras_passo_cruzado",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var20"
+  },
+  "nuscas/nuscas_var21": {
+   "antes": "0bc3df1f737a87d6d3fcdb2351e9a652",
+   "arquivo": "nuscas_var21.png",
+   "canvas_antes": [
+    58,
+    97
+   ],
+   "canvas_depois": [
+    58,
+    97
+   ],
+   "depois": "32c5089a6ecf1832b208db07539ba9b7",
+   "fator_largura": 1.0,
+   "pose": "n3_andartras_guarda_baixa",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var21"
+  },
+  "nuscas/nuscas_var25": {
+   "antes": "9d5bf66aedaaa98869dc6a42ab234c11",
+   "arquivo": "nuscas_var25.png",
+   "canvas_antes": [
+    63,
+    97
+   ],
+   "canvas_depois": [
+    63,
+    97
+   ],
+   "depois": "0cadf4ff6380facf847e887a236bcabf",
+   "fator_largura": 1.0,
+   "pose": "n3_taunt_riso_mao_barriga",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var25"
+  },
+  "nuscas/nuscas_var32": {
+   "antes": "3faf732b4049fbb598fe624c1860933c",
+   "arquivo": "nuscas_var32.png",
+   "canvas_antes": [
+    54,
+    97
+   ],
+   "canvas_depois": [
+    54,
+    97
+   ],
+   "depois": "a3b1d0de940760137edbe57715793069",
+   "fator_largura": 1.0,
+   "pose": "n3_taunt_chamando_desafia",
+   "ressalva": "slot var/meio livre; semantica aproximada",
+   "slot": "nuscas_var32"
+  }
+ },
+ "total": 24
+}

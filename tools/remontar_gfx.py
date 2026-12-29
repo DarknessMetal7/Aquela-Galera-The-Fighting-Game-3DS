@@ -6,14 +6,14 @@ Aquela Galera - The Fighting Game (0.177.0).
 Copyright (c) 2026 Guilherme Ferreira (Guigo / DarknessMetal7).
 Todos os direitos reservados (ver DIREITOS-RESERVADOS.txt).
 
-Por que existe: o gfx.zip inteiro tem 30.755.533 bytes, acima do
+Por que existe: o gfx.zip inteiro tem 29676241 bytes, acima do
 limite de 25 MB da subida pela web do GitHub. Ele vai ao repositorio
-partido byte a byte em tools/gfx.zip.parte1 e tools/gfx.zip.parte2
+partido byte a byte em tools/gfx.zip.parte1..4
 (cada uma abaixo de 25 MB); o gfx.zip inteiro NAO sobe. No CI (e
 localmente, pra conferir) este script junta as partes na ordem,
 confere tamanho e sha256 do arquivo remontado contra os valores
 esperados abaixo, confere a integridade do zip (testzip) e a
-contagem de entradas (1961, todas dentro de gfx/). Qualquer
+contagem de entradas (1962, todas dentro de gfx/). Qualquer
 divergencia para com erro: nada de compilar com gfx errado.
 
 Uso: python3 tools/remontar_gfx.py [--saida gfx.zip]
@@ -26,10 +26,10 @@ import os
 import sys
 import zipfile
 
-PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2"]
-TAMANHO_ESPERADO = 30755533
-SHA256_ESPERADO = "ea5419a0ee2443e0d24e3eb2838f2f82b925bdcda9d892e640efcdcb8f0ce405"
-ENTRADAS_ESPERADAS = 1961
+PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
+TAMANHO_ESPERADO = 84664474
+SHA256_ESPERADO = "63b1c7e97ff8b1f42eea342395af2faa85abaaa1a56417675682a30f113cfd0e"
+ENTRADAS_ESPERADAS = 7878
 
 
 def falhar(msg):

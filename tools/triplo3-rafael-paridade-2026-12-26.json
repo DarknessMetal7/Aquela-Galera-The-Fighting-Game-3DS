@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.290.0 rf3_* Rafael (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rafael/meio_rafael_16": {
+   "antes": "89526794c96b78e9a6b5c67edea266b3",
+   "arquivo": "meio_rafael_16.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "a3b64aadd805e9a36cf48673d4816ccc",
+   "fator_largura": 1.0,
+   "pose": "rf3_chute_aereo_giro",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_16"
+  },
+  "rafael/meio_rafael_17": {
+   "antes": "75e127f5dbd6e99c300ecf9cffe2f5b2",
+   "arquivo": "meio_rafael_17.png",
+   "canvas_antes": [
+    142,
+    120
+   ],
+   "canvas_depois": [
+    142,
+    120
+   ],
+   "depois": "9acbb742be64f3e0d736253af846d10c",
+   "fator_largura": 1.0,
+   "pose": "rf3_apanhar_aereo_curvado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_17"
+  },
+  "rafael/meio_rafael_18": {
+   "antes": "a3816db7bfb88d69a89d125c7dbe3869",
+   "arquivo": "meio_rafael_18.png",
+   "canvas_antes": [
+    149,
+    120
+   ],
+   "canvas_depois": [
+    149,
+    120
+   ],
+   "depois": "404d9f3dffa76ba9509ba5553fd229a3",
+   "fator_largura": 1.0,
+   "pose": "rf3_apanhar_recuo_bebado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_18"
+  },
+  "rafael/meio_rafael_20": {
+   "antes": "a08de8191c0226b8d5bf2d5831cdfd7e",
+   "arquivo": "meio_rafael_20.png",
+   "canvas_antes": [
+    160,
+    120
+   ],
+   "canvas_depois": [
+    160,
+    120
+   ],
+   "depois": "9d1e3d0de17543ab78ce1db1a0f7ee91",
+   "fator_largura": 1.0,
+   "pose": "rf3_agachar_cambaleando",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_20"
+  },
+  "rafael/meio_rafael_21": {
+   "antes": "19edc7e3cbbbb1331c7a0084665f016e",
+   "arquivo": "meio_rafael_21.png",
+   "canvas_antes": [
+    160,
+    120
+   ],
+   "canvas_depois": [
+    160,
+    120
+   ],
+   "depois": "4f44861abec327567abde61ddd6cbbc6",
+   "fator_largura": 1.0,
+   "pose": "rf3_impacto_guarda_agachado_recua",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_21"
+  },
+  "rafael/meio_rafael_22": {
+   "antes": "2ab05d155b951e704efb79cc8a733950",
+   "arquivo": "meio_rafael_22.png",
+   "canvas_antes": [
+    102,
+    120
+   ],
+   "canvas_depois": [
+    102,
+    120
+   ],
+   "depois": "62492ea24c0c7a0717567d945907127c",
+   "fator_largura": 1.0,
+   "pose": "rf3_bloquear_bracos_cruzados",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_22"
+  },
+  "rafael/meio_rafael_23": {
+   "antes": "db7517233a17befa885f6145db4855b4",
+   "arquivo": "meio_rafael_23.png",
+   "canvas_antes": [
+    102,
+    120
+   ],
+   "canvas_depois": [
+    102,
+    120
+   ],
+   "depois": "401783ab1194b7b899bc3e42fa0055ac",
+   "fator_largura": 1.0,
+   "pose": "rf3_bloquear_agachado_baixo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_23"
+  },
+  "rafael/meio_rafael_24": {
+   "antes": "05ea39177b8672f07f9eb8fceba2934c",
+   "arquivo": "meio_rafael_24.png",
+   "canvas_antes": [
+    107,
+    120
+   ],
+   "canvas_depois": [
+    107,
+    120
+   ],
+   "depois": "d748f00fbd0467badb97a50b8bb04fc0",
+   "fator_largura": 1.0,
+   "pose": "rf3_soco_baixo_esticado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_24"
+  },
+  "rafael/meio_rafael_25": {
+   "antes": "c756a10194f944b4d30a679d68fcfc40",
+   "arquivo": "meio_rafael_25.png",
+   "canvas_antes": [
+    126,
+    120
+   ],
+   "canvas_depois": [
+    126,
+    120
+   ],
+   "depois": "e27e65e584f028e794a5dad95fa4dc35",
+   "fator_largura": 1.0,
+   "pose": "rf3_impacto_guarda_recua",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "meio_rafael_25"
+  },
+  "rafael/rafael_f162": {
+   "antes": "ae13bc2163220cbf831402149da27887",
+   "arquivo": "rafael_f162.png",
+   "canvas_antes": [
+    81,
+    74
+   ],
+   "canvas_depois": [
+    81,
+    74
+   ],
+   "depois": "ec6b17f09ab0cf074da35b9b650b2857",
+   "fator_largura": 1.0,
+   "pose": "rf3_dash_frente_cabecada",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f162"
+  },
+  "rafael/rafael_f33": {
+   "antes": "5f2b52ca69fd3cea6c0303a9d5397bbb",
+   "arquivo": "rafael_f33.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    47,
+    74
+   ],
+   "depois": "8a614b366ab61524288db19ac556400c",
+   "fator_largura": 1.0,
+   "pose": "rf3_pre_pulo_agachado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f33"
+  },
+  "rafael/rafael_f35": {
+   "antes": "07c0430c66ca7781a689c260a3ba8b06",
+   "arquivo": "rafael_f35.png",
+   "canvas_antes": [
+    59,
+    74
+   ],
+   "canvas_depois": [
+    59,
+    74
+   ],
+   "depois": "83f7c02cd09e5765ca6473a33eb9ab86",
+   "fator_largura": 1.0,
+   "pose": "rf3_idle_bebado_balancando",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f35"
+  },
+  "rafael/rafael_f60": {
+   "antes": "6949b3735051350d54f2e5fa677c3b14",
+   "arquivo": "rafael_f60.png",
+   "canvas_antes": [
+    61,
+    74
+   ],
+   "canvas_depois": [
+    61,
+    74
+   ],
+   "depois": "082534f383ee02e64b845154d5bb2102",
+   "fator_largura": 1.0,
+   "pose": "rf3_pouso_agachado_mao_chao",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f60"
+  },
+  "rafael/rafael_f61": {
+   "antes": "bf47b856dcefd33e80da1cb5c6178ed9",
+   "arquivo": "rafael_f61.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    61,
+    74
+   ],
+   "depois": "d0cb78b88677835a5cfb9f0e3d502076",
+   "fator_largura": 1.2927,
+   "pose": "rf3_soco_aereo_descendo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f61"
+  },
+  "rafael/rafael_f62": {
+   "antes": "a597afd68b1adce8a7d5a752285a1d67",
+   "arquivo": "rafael_f62.png",
+   "canvas_antes": [
+    77,
+    74
+   ],
+   "canvas_depois": [
+    77,
+    74
+   ],
+   "depois": "a3f9e2aa3f1b8bceaba954ac94c9440c",
+   "fator_largura": 1.0,
+   "pose": "rf3_soco_cambaleando",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f62"
+  },
+  "rafael/rafael_f63": {
+   "antes": "51917a634b3dfd3fc83fd865d1a2e56b",
+   "arquivo": "rafael_f63.png",
+   "canvas_antes": [
+    74,
+    74
+   ],
+   "canvas_depois": [
+    74,
+    74
+   ],
+   "depois": "6e56c3010e67335d847b381d9a31b822",
+   "fator_largura": 1.0,
+   "pose": "rf3_dash_tras_escorregando",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f63"
+  },
+  "rafael/rafael_f64": {
+   "antes": "4eefa47064299b2eb64c8eb2b673afc2",
+   "arquivo": "rafael_f64.png",
+   "canvas_antes": [
+    59,
+    74
+   ],
+   "canvas_depois": [
+    59,
+    74
+   ],
+   "depois": "dcfdea0b27c15fbd4af0aa4da9d4e16c",
+   "fator_largura": 1.0,
+   "pose": "rf3_virar_olhar_ombro",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f64"
+  },
+  "rafael/rafael_f65": {
+   "antes": "6045a9989a11cffe1f40e578070d9990",
+   "arquivo": "rafael_f65.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    47,
+    74
+   ],
+   "depois": "7e54790b8772f0a81878c561a332142f",
+   "fator_largura": 1.0,
+   "pose": "rf3_virar_agachado_giro",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f65"
+  },
+  "rafael/rafael_f66": {
+   "antes": "8604f6af022478e13d96f1abbdc909fc",
+   "arquivo": "rafael_f66.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    47,
+    74
+   ],
+   "depois": "9c0063fa606804a01f22f6179c408497",
+   "fator_largura": 1.0,
+   "pose": "rf3_sair_guarda_agachado_passo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f66"
+  },
+  "rafael/rafael_f67": {
+   "antes": "7b3d3cd2b911d06388d4ec2292e79afb",
+   "arquivo": "rafael_f67.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "c20468fbdeb1d6a7e9882d984eae4c36",
+   "fator_largura": 1.0,
+   "pose": "rf3_pouso_joelho_dobrado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f67"
+  },
+  "rafael/rafael_f68": {
+   "antes": "f7a4a4ca0bcbbed4544316503b1e143f",
+   "arquivo": "rafael_f68.png",
+   "canvas_antes": [
+    84,
+    74
+   ],
+   "canvas_depois": [
+    84,
+    74
+   ],
+   "depois": "33c38a5436bdc96c64c1229656edb943",
+   "fator_largura": 1.0,
+   "pose": "rf3_virar_corrida_freio",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f68"
+  },
+  "rafael/rafael_f69": {
+   "antes": "6a25089ba92c7c2e7778470b11b37273",
+   "arquivo": "rafael_f69.png",
+   "canvas_antes": [
+    74,
+    74
+   ],
+   "canvas_depois": [
+    74,
+    74
+   ],
+   "depois": "d9705988eed9ccd792216b7662536363",
+   "fator_largura": 1.0,
+   "pose": "rf3_subir_guarda_passo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f69"
+  },
+  "rafael/rafael_f70": {
+   "antes": "6298a0bd5e30bd1358e9964e6b3df670",
+   "arquivo": "rafael_f70.png",
+   "canvas_antes": [
+    67,
+    74
+   ],
+   "canvas_depois": [
+    67,
+    74
+   ],
+   "depois": "ce78472e97239e96533aab323d8d6c00",
+   "fator_largura": 1.0,
+   "pose": "rf3_entrar_guarda_agachado",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f70"
+  },
+  "rafael/rafael_f71": {
+   "antes": "4e9094e5571d71b89d42eb9cbff7c89d",
+   "arquivo": "rafael_f71.png",
+   "canvas_antes": [
+    63,
+    74
+   ],
+   "canvas_depois": [
+    63,
+    74
+   ],
+   "depois": "b4db4a0efed387243a1cbbb373cc23c3",
+   "fator_largura": 1.0,
+   "pose": "rf3_descer_guarda_passo",
+   "ressalva": "slot meio/derivado livre; semantica aproximada",
+   "slot": "rafael_f71"
+  }
+ },
+ "total": 24
+}
