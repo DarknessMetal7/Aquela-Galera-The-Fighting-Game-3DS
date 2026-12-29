@@ -1,0 +1,350 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.304.0 bt6_* Batuta (24 poses; 3DS 20/24 atlas esgotado)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rodolpho/batuta_f25": {
+   "antes": "9afa807f4a716c51538336500d903ee0",
+   "arquivo": "batuta_f25.png",
+   "canvas_antes": [
+    171,
+    168
+   ],
+   "canvas_depois": [
+    171,
+    168
+   ],
+   "depois": "ff6d42ef0b220fa30c68d397b812c38a",
+   "fator_largura": 1.0,
+   "pose": "bt6_bloquear_punhos_cruzados",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f25"
+  },
+  "rodolpho/batuta_f26": {
+   "antes": "4ac4b6c1e53b2e686e4c55959a11f346",
+   "arquivo": "batuta_f26.png",
+   "canvas_antes": [
+    137,
+    168
+   ],
+   "canvas_depois": [
+    137,
+    168
+   ],
+   "depois": "ab377a394ad17073acb74e6ad0422c1e",
+   "fator_largura": 1.0,
+   "pose": "bt6_bloquear_agachado_punhos",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f26"
+  },
+  "rodolpho/batuta_f27": {
+   "antes": "eae5c2cdb4ce1c6719613e3033939ac4",
+   "arquivo": "batuta_f27.png",
+   "canvas_antes": [
+    115,
+    204
+   ],
+   "canvas_depois": [
+    117,
+    204
+   ],
+   "depois": "40aa4d90f8d6baea84aca02494e29054",
+   "fator_largura": 1.0136,
+   "pose": "bt6_agachar_descendo_mao_chao",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f27"
+  },
+  "rodolpho/batuta_f28": {
+   "antes": "f1786e9aa7bc3ffa4898ee88883436d4",
+   "arquivo": "batuta_f28.png",
+   "canvas_antes": [
+    99,
+    208
+   ],
+   "canvas_depois": [
+    123,
+    208
+   ],
+   "depois": "04c1639cbb74fd9467e7df29184eaa42",
+   "fator_largura": 1.2443,
+   "pose": "bt6_impacto_guarda_recua",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f28"
+  },
+  "rodolpho/batuta_f29": {
+   "antes": "67f8b5ff7e6e99d070e3c865d87cf8c2",
+   "arquivo": "batuta_f29.png",
+   "canvas_antes": [
+    95,
+    208
+   ],
+   "canvas_depois": [
+    117,
+    208
+   ],
+   "depois": "c05d966e91960781325076dcd8514908",
+   "fator_largura": 1.2327,
+   "pose": "bt6_impacto_guarda_agachado_recua",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f29"
+  },
+  "rodolpho/batuta_f33": {
+   "antes": "4ffc0c6254be69cfdbc0d27cd094694c",
+   "arquivo": "batuta_f33.png",
+   "canvas_antes": [
+    127,
+    168
+   ],
+   "canvas_depois": [
+    127,
+    168
+   ],
+   "depois": "a3e024e93bfdcee17f68ba1d039b3007",
+   "fator_largura": 1.0,
+   "pose": "bt6_apanhar_cabeca_tras",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f33"
+  },
+  "rodolpho/batuta_f35": {
+   "antes": "01df431233408c29110fb845816a8259",
+   "arquivo": "batuta_f35.png",
+   "canvas_antes": [
+    152,
+    168
+   ],
+   "canvas_depois": [
+    152,
+    168
+   ],
+   "depois": "d0870fa0689751bff9470c9b7814c8d9",
+   "fator_largura": 1.0,
+   "pose": "bt6_apanhar_aereo_arqueado",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f35"
+  },
+  "rodolpho/batuta_f38": {
+   "antes": "c4f316717bcaf8fdf767ee32fab7fc5b",
+   "arquivo": "batuta_f38.png",
+   "canvas_antes": [
+    67,
+    208
+   ],
+   "canvas_depois": [
+    147,
+    208
+   ],
+   "depois": "4ecf470b5bbaf7c7bbe507d5cc208fb0",
+   "fator_largura": 2.2,
+   "pose": "bt6_esquiva_deslize_baixo",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f38"
+  },
+  "rodolpho/batuta_f60": {
+   "antes": "ec4fa273a2ead8022e1cbcab304a44f6",
+   "arquivo": "batuta_f60.png",
+   "canvas_antes": [
+    120,
+    168
+   ],
+   "canvas_depois": [
+    120,
+    168
+   ],
+   "depois": "abbddf96321117c0542695142ead631d",
+   "fator_largura": 1.0,
+   "pose": "bt6_rec_aerea_giro",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f60"
+  },
+  "rodolpho/batuta_f61": {
+   "antes": "d86e3689631e8e6f537c1835a7227159",
+   "arquivo": "batuta_f61.png",
+   "canvas_antes": [
+    123,
+    168
+   ],
+   "canvas_depois": [
+    125,
+    168
+   ],
+   "depois": "32348fe883780fff3e62bfcba646e177",
+   "fator_largura": 1.014,
+   "pose": "bt6_dash_tras_passo",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f61"
+  },
+  "rodolpho/batuta_f62": {
+   "antes": "1871f76ad54e290a510e1cb4daf4fa62",
+   "arquivo": "batuta_f62.png",
+   "canvas_antes": [
+    171,
+    168
+   ],
+   "canvas_depois": [
+    171,
+    168
+   ],
+   "depois": "bc360c689f0fbba9b56c157fcffb7d12",
+   "fator_largura": 1.0,
+   "pose": "bt6_pouso_agachado_mao_chao",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f62"
+  },
+  "rodolpho/batuta_f63": {
+   "antes": "5436db543c283310efb46ecf95f8c4bb",
+   "arquivo": "batuta_f63.png",
+   "canvas_antes": [
+    211,
+    168
+   ],
+   "canvas_depois": [
+    211,
+    168
+   ],
+   "depois": "8a87c80984665e9e5a88bc48dfaf8fa8",
+   "fator_largura": 1.0,
+   "pose": "bt6_pouso_joelhos_dobrados",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f63"
+  },
+  "rodolpho/batuta_f64": {
+   "antes": "91c19ec7a795d6a78655e61c676f7721",
+   "arquivo": "batuta_f64.png",
+   "canvas_antes": [
+    191,
+    168
+   ],
+   "canvas_depois": [
+    191,
+    168
+   ],
+   "depois": "c03c950cdf0285d3a21873a6abbfb21f",
+   "fator_largura": 1.0,
+   "pose": "bt6_entrar_guarda_passo",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f64"
+  },
+  "rodolpho/batuta_f65": {
+   "antes": "bd6d102a95f332953cdd958911de60ab",
+   "arquivo": "batuta_f65.png",
+   "canvas_antes": [
+    117,
+    168
+   ],
+   "canvas_depois": [
+    117,
+    168
+   ],
+   "depois": "1c6b461576c05eaaf90355bb48a52659",
+   "fator_largura": 1.0,
+   "pose": "bt6_sair_guarda_relaxa",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f65"
+  },
+  "rodolpho/batuta_f66": {
+   "antes": "f1872802027045a7720e87bd41c8e0cc",
+   "arquivo": "batuta_f66.png",
+   "canvas_antes": [
+    121,
+    168
+   ],
+   "canvas_depois": [
+    121,
+    168
+   ],
+   "depois": "d1760cd4839c1d4a26af77b526011884",
+   "fator_largura": 1.0,
+   "pose": "bt6_entrar_guarda_agachado",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f66"
+  },
+  "rodolpho/batuta_f67": {
+   "antes": "4642be7042abcf5e73aa2b659815c48b",
+   "arquivo": "batuta_f67.png",
+   "canvas_antes": [
+    124,
+    168
+   ],
+   "canvas_depois": [
+    124,
+    168
+   ],
+   "depois": "4325ac5f46267a7f14c4ce44c9681fff",
+   "fator_largura": 1.0,
+   "pose": "bt6_sair_guarda_agachado_sobe",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f67"
+  },
+  "rodolpho/batuta_f68": {
+   "antes": "c6f279e77d25ce8f2dc0cde033a10769",
+   "arquivo": "batuta_f68.png",
+   "canvas_antes": [
+    170,
+    168
+   ],
+   "canvas_depois": [
+    170,
+    168
+   ],
+   "depois": "dd06774c78087ce35486346bca138dfc",
+   "fator_largura": 1.0,
+   "pose": "bt6_subir_agachado_pe",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f68"
+  },
+  "rodolpho/batuta_f69": {
+   "antes": "6ee7dfd95608565238be567206e296fa",
+   "arquivo": "batuta_f69.png",
+   "canvas_antes": [
+    212,
+    168
+   ],
+   "canvas_depois": [
+    212,
+    168
+   ],
+   "depois": "eb29b622dcde4e9c2e174a226ac1a71d",
+   "fator_largura": 1.0,
+   "pose": "bt6_descer_pe_agachado",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f69"
+  },
+  "rodolpho/batuta_f70": {
+   "antes": "410a5c87c1b87209da2de6ecb1211d91",
+   "arquivo": "batuta_f70.png",
+   "canvas_antes": [
+    195,
+    168
+   ],
+   "canvas_depois": [
+    195,
+    168
+   ],
+   "depois": "5e62c8d2e775643736fad766ebe71317",
+   "fator_largura": 1.0,
+   "pose": "bt6_pre_pulo_enrolado",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f70"
+  },
+  "rodolpho/batuta_f71": {
+   "antes": "f2071003f83fb96a0df3ed0c0fca242a",
+   "arquivo": "batuta_f71.png",
+   "canvas_antes": [
+    118,
+    168
+   ],
+   "canvas_depois": [
+    118,
+    168
+   ],
+   "depois": "da0950f48c9a6aeaf7685947f551ef9d",
+   "fator_largura": 1.0,
+   "pose": "bt6_idle_respira_punhos",
+   "ressalva": "DERIVADO f_* livre; semantica aproximada",
+   "slot": "batuta_f71"
+  }
+ },
+ "total": 20
+}

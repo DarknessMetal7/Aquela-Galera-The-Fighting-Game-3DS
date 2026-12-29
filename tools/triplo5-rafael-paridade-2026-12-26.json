@@ -1,0 +1,418 @@
+{
+ "data": "2026-12-26",
+ "fonte": "Mobile 0.310.0 rf5_* Rafael (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "rafael/rafael_f00": {
+   "antes": "802eaadc0781422ac1267ef9fbe2b547",
+   "arquivo": "rafael_f00.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "47e18e421909404a552b1f90c8a83186",
+   "fator_largura": 1.0,
+   "pose": "rf5_bloquear_cambaleando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f00"
+  },
+  "rafael/rafael_f01": {
+   "antes": "357c340eb5e940ee8221c971c1397516",
+   "arquivo": "rafael_f01.png",
+   "canvas_antes": [
+    45,
+    74
+   ],
+   "canvas_depois": [
+    45,
+    74
+   ],
+   "depois": "a2c7d4e825e8fdd3c2f1fe7582fea22f",
+   "fator_largura": 1.0,
+   "pose": "rf5_bloquear_agachado",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f01"
+  },
+  "rafael/rafael_f02": {
+   "antes": "59ff05a6312d88a79faf0eb0345f03d2",
+   "arquivo": "rafael_f02.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "788d8c6dd5b48253f0766e63305e34c9",
+   "fator_largura": 1.0,
+   "pose": "rf5_agachar_descendo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f02"
+  },
+  "rafael/rafael_f03": {
+   "antes": "2137451446b8949e414028b220a22c1f",
+   "arquivo": "rafael_f03.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "b6c4072edc461d57486aa46e96419514",
+   "fator_largura": 1.0,
+   "pose": "rf5_impacto_guarda_recua",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f03"
+  },
+  "rafael/rafael_f04": {
+   "antes": "48fc3eccbfadedca0a1d732d7ccec52a",
+   "arquivo": "rafael_f04.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "852f432ad37a3630fb701e65dc838c13",
+   "fator_largura": 1.0,
+   "pose": "rf5_impacto_guarda_agachado",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f04"
+  },
+  "rafael/rafael_f05": {
+   "antes": "6a09acd1785dc60b5609855b6f0c59d9",
+   "arquivo": "rafael_f05.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "e0c5d96dea3c1748319e12b2b79f7d8a",
+   "fator_largura": 1.0,
+   "pose": "rf5_apanhar_cambaleando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f05"
+  },
+  "rafael/rafael_f06": {
+   "antes": "d00100e55c367ed663288723197daaf9",
+   "arquivo": "rafael_f06.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    47,
+    74
+   ],
+   "depois": "1882253e76ddebffcb64a36c49fd6edc",
+   "fator_largura": 1.011,
+   "pose": "rf5_apanhar_aereo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f06"
+  },
+  "rafael/rafael_f07": {
+   "antes": "01fa7e058d450db65a7da494dac14107",
+   "arquivo": "rafael_f07.png",
+   "canvas_antes": [
+    67,
+    74
+   ],
+   "canvas_depois": [
+    75,
+    74
+   ],
+   "depois": "1874b712e3a44c417d9988da82a183c8",
+   "fator_largura": 1.1195,
+   "pose": "rf5_soco_baixo_cambaleando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f07"
+  },
+  "rafael/rafael_f08": {
+   "antes": "127be76638291afed9a24177c2a6691e",
+   "arquivo": "rafael_f08.png",
+   "canvas_antes": [
+    49,
+    74
+   ],
+   "canvas_depois": [
+    65,
+    74
+   ],
+   "depois": "5e5dd5ec74465db0be262c4827eeb5cf",
+   "fator_largura": 1.3219,
+   "pose": "rf5_soco_aereo_descendo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f08"
+  },
+  "rafael/rafael_f09": {
+   "antes": "cb7778fcc878ab4fd73620711a4ac6bc",
+   "arquivo": "rafael_f09.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    64,
+    74
+   ],
+   "depois": "0fc4552fb05e5d7ab85d5c7c24fce74e",
+   "fator_largura": 1.3533,
+   "pose": "rf5_chute_aereo_descendo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f09"
+  },
+  "rafael/rafael_f10": {
+   "antes": "2c949bf704008bad7e084b7cba21a2e1",
+   "arquivo": "rafael_f10.png",
+   "canvas_antes": [
+    47,
+    74
+   ],
+   "canvas_depois": [
+    69,
+    74
+   ],
+   "depois": "5370cb03c572676c1f30bfc68abe67b1",
+   "fator_largura": 1.4719,
+   "pose": "rf5_dash_tras_cambaleando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f10"
+  },
+  "rafael/rafael_f11": {
+   "antes": "c4bf4e72826d63212bb81ca54084008a",
+   "arquivo": "rafael_f11.png",
+   "canvas_antes": [
+    72,
+    74
+   ],
+   "canvas_depois": [
+    72,
+    74
+   ],
+   "depois": "23e41db82700eaa141aebf0ea30b0023",
+   "fator_largura": 1.0,
+   "pose": "rf5_dash_frente_cambaleando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f11"
+  },
+  "rafael/rafael_f12": {
+   "antes": "536ea3fa1bd00482bf76545d64a33f00",
+   "arquivo": "rafael_f12.png",
+   "canvas_antes": [
+    40,
+    74
+   ],
+   "canvas_depois": [
+    40,
+    74
+   ],
+   "depois": "23168dfc32d31a61ca539b87950c1292",
+   "fator_largura": 1.0,
+   "pose": "rf5_virar_giro",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f12"
+  },
+  "rafael/rafael_f13": {
+   "antes": "7e9a5d7a3eda457aafb50e3df1c03237",
+   "arquivo": "rafael_f13.png",
+   "canvas_antes": [
+    36,
+    74
+   ],
+   "canvas_depois": [
+    42,
+    74
+   ],
+   "depois": "af21cdfb6339dd7b7725fabce8f16efe",
+   "fator_largura": 1.1551,
+   "pose": "rf5_virar_agachado_giro",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f13"
+  },
+  "rafael/rafael_f14": {
+   "antes": "8ff4235c78a971393f76e28d85cd2742",
+   "arquivo": "rafael_f14.png",
+   "canvas_antes": [
+    56,
+    90
+   ],
+   "canvas_depois": [
+    57,
+    90
+   ],
+   "depois": "aec81443a6b7773bc1287e62d979c93b",
+   "fator_largura": 1.0185,
+   "pose": "rf5_pouso_mao_chao",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f14"
+  },
+  "rafael/rafael_f15": {
+   "antes": "2311872e0e7f929c09f6c8cb8f5208ed",
+   "arquivo": "rafael_f15.png",
+   "canvas_antes": [
+    59,
+    84
+   ],
+   "canvas_depois": [
+    59,
+    84
+   ],
+   "depois": "55035ae1ee9a90a72f6755c25a8f3e2c",
+   "fator_largura": 1.0,
+   "pose": "rf5_pouso_agachado",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f15"
+  },
+  "rafael/rafael_f16": {
+   "antes": "4308979c942401a92af0204b750ea60c",
+   "arquivo": "rafael_f16.png",
+   "canvas_antes": [
+    91,
+    86
+   ],
+   "canvas_depois": [
+    91,
+    86
+   ],
+   "depois": "6d8fbc3c921fdf717b9251a70fe95a01",
+   "fator_largura": 1.0,
+   "pose": "rf5_entrar_guarda_passo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f16"
+  },
+  "rafael/rafael_f17": {
+   "antes": "a08f8412c713cf71dc3f4d6092167f59",
+   "arquivo": "rafael_f17.png",
+   "canvas_antes": [
+    96,
+    88
+   ],
+   "canvas_depois": [
+    96,
+    88
+   ],
+   "depois": "1c1ae8872a2903883e62f3476e243392",
+   "fator_largura": 1.0,
+   "pose": "rf5_sair_guarda_passo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f17"
+  },
+  "rafael/rafael_f18": {
+   "antes": "1cf95e6933f16a37d04fc01b943debb4",
+   "arquivo": "rafael_f18.png",
+   "canvas_antes": [
+    56,
+    87
+   ],
+   "canvas_depois": [
+    56,
+    87
+   ],
+   "depois": "eec949d0f98feb394879fef32841ddba",
+   "fator_largura": 1.0,
+   "pose": "rf5_subir_guarda_passo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f18"
+  },
+  "rafael/rafael_f19": {
+   "antes": "9c2c0b489bc97ba7e986cabf671006d2",
+   "arquivo": "rafael_f19.png",
+   "canvas_antes": [
+    104,
+    89
+   ],
+   "canvas_depois": [
+    104,
+    89
+   ],
+   "depois": "4fdfa1c9ceb1a04c08e092317ad60204",
+   "fator_largura": 1.0,
+   "pose": "rf5_descer_guarda_passo",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f19"
+  },
+  "rafael/rafael_f20": {
+   "antes": "555e37ab054d94bd4c1e13f8cd4a7caf",
+   "arquivo": "rafael_f20.png",
+   "canvas_antes": [
+    58,
+    74
+   ],
+   "canvas_depois": [
+    58,
+    74
+   ],
+   "depois": "674ce048c7c016185af65e6de5f85007",
+   "fator_largura": 1.0,
+   "pose": "rf5_pre_pulo_agachado",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f20"
+  },
+  "rafael/rafael_f21": {
+   "antes": "8c32fd7c86f8e3683e807c4133c76509",
+   "arquivo": "rafael_f21.png",
+   "canvas_antes": [
+    38,
+    74
+   ],
+   "canvas_depois": [
+    38,
+    74
+   ],
+   "depois": "6dab23f1ac8934a5d2cd51d76e72ac38",
+   "fator_largura": 1.0,
+   "pose": "rf5_idle_quicando_bebado",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f21"
+  },
+  "rafael/rafael_f22": {
+   "antes": "1f09369109676917928d7a8f848f6d99",
+   "arquivo": "rafael_f22.png",
+   "canvas_antes": [
+    46,
+    74
+   ],
+   "canvas_depois": [
+    54,
+    74
+   ],
+   "depois": "a9585b5a5dad13ee10a5bc7b022a5dbc",
+   "fator_largura": 1.1744,
+   "pose": "rf5_freada_escorregando",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f22"
+  },
+  "rafael/rafael_f23": {
+   "antes": "daedc84323f950e7ddb4e65036d9f008",
+   "arquivo": "rafael_f23.png",
+   "canvas_antes": [
+    44,
+    74
+   ],
+   "canvas_depois": [
+    46,
+    74
+   ],
+   "depois": "c70544600be4e841923a635579dead4a",
+   "fator_largura": 1.054,
+   "pose": "rf5_apanhar_giro_costas",
+   "ressalva": "slot derivado livre; semantica aproximada",
+   "slot": "rafael_f23"
+  }
+ },
+ "total": 24
+}

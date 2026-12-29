@@ -1,0 +1,367 @@
+{
+ "data": "2026-12-27",
+ "fonte": "Mobile 0.318.0 p6_* Piu (24 poses)",
+ "lutadores": 1,
+ "plataforma": "3ds",
+ "poses_por_lutador": 24,
+ "slots": {
+  "piu/piu_f162": {
+   "antes": "ab74e80637d7f9dbe883d42509761cfa",
+   "arquivo": "piu_f162.png",
+   "canvas_antes": [
+    92,
+    168
+   ],
+   "canvas_depois": [
+    138,
+    168
+   ],
+   "depois": "7bb009cd1806fa13c96aeb5176f22670",
+   "fator_largura": 1.504,
+   "pose": "p6_dash_frente_avanco",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f162"
+  },
+  "piu/piu_f24": {
+   "antes": "f68ba60f934a7cc3759cd54b7395c06e",
+   "arquivo": "piu_f24.png",
+   "canvas_antes": [
+    161,
+    168
+   ],
+   "canvas_depois": [
+    161,
+    168
+   ],
+   "depois": "29c23c7c70f4471ca73cd6ee9933ee11",
+   "fator_largura": 1.0,
+   "pose": "p6_idle_quicando_guarda",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f24"
+  },
+  "piu/piu_f25": {
+   "antes": "4217dca594f57afd5c69414cd647fc58",
+   "arquivo": "piu_f25.png",
+   "canvas_antes": [
+    192,
+    168
+   ],
+   "canvas_depois": [
+    192,
+    168
+   ],
+   "depois": "35084686f4671815373bd5d35f81db47",
+   "fator_largura": 1.0,
+   "pose": "p6_bloquear_antebracos_cruzados",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f25"
+  },
+  "piu/piu_f26": {
+   "antes": "d35acb4a6f205fb3e34d95295d26cf8b",
+   "arquivo": "piu_f26.png",
+   "canvas_antes": [
+    148,
+    168
+   ],
+   "canvas_depois": [
+    148,
+    168
+   ],
+   "depois": "ab3dd47b83a4ea90e3ce11b2468d34fb",
+   "fator_largura": 1.0,
+   "pose": "p6_bloquear_agachado_guarda_baixa",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f26"
+  },
+  "piu/piu_f27": {
+   "antes": "1879297b630c87606e91d35d12100d2b",
+   "arquivo": "piu_f27.png",
+   "canvas_antes": [
+    119,
+    204
+   ],
+   "canvas_depois": [
+    119,
+    204
+   ],
+   "depois": "632ed598a38026e1a9836901464aa906",
+   "fator_largura": 1.0,
+   "pose": "p6_agachar_descendo_maos",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f27"
+  },
+  "piu/piu_f28": {
+   "antes": "66fea1967acbaeae708b07c1f86bfa50",
+   "arquivo": "piu_f28.png",
+   "canvas_antes": [
+    94,
+    208
+   ],
+   "canvas_depois": [
+    94,
+    208
+   ],
+   "depois": "ac06985a707dde8f4d7a6dcd4e0012e5",
+   "fator_largura": 1.0,
+   "pose": "p6_impacto_guarda_recuo_bracos_altos",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f28"
+  },
+  "piu/piu_f29": {
+   "antes": "8c938e4b660488f50402bebfe865c5c3",
+   "arquivo": "piu_f29.png",
+   "canvas_antes": [
+    95,
+    208
+   ],
+   "canvas_depois": [
+    95,
+    208
+   ],
+   "depois": "f68e7814656a1987ccd0678ef9e6c343",
+   "fator_largura": 1.0,
+   "pose": "p6_impacto_guarda_agachado_cabeca",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f29"
+  },
+  "piu/piu_f33": {
+   "antes": "3ca1a87715b2dc1be0f055ccd9999176",
+   "arquivo": "piu_f33.png",
+   "canvas_antes": [
+    119,
+    168
+   ],
+   "canvas_depois": [
+    119,
+    168
+   ],
+   "depois": "145f6b6c558aaca91134e5f6f295f207",
+   "fator_largura": 1.0,
+   "pose": "p6_apanhar_barriga_recuo",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f33"
+  },
+  "piu/piu_f35": {
+   "antes": "1004d38d80578d2942e0dd2ec00d64e7",
+   "arquivo": "piu_f35.png",
+   "canvas_antes": [
+    180,
+    168
+   ],
+   "canvas_depois": [
+    180,
+    168
+   ],
+   "depois": "a7b0dec0ab83ddacd3d868430a07f5ba",
+   "fator_largura": 1.0,
+   "pose": "p6_apanhar_aereo_arqueado_costas",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f35"
+  },
+  "piu/piu_f36": {
+   "antes": "2bc945d8b3f60551929800334359d2d7",
+   "arquivo": "piu_f36.png",
+   "canvas_antes": [
+    98,
+    168
+   ],
+   "canvas_depois": [
+    122,
+    168
+   ],
+   "depois": "7e0d0cb1fb8bc2b04df0bfe5604c7bc1",
+   "fator_largura": 1.2468,
+   "pose": "p6_soco_baixo_esticado",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f36"
+  },
+  "piu/piu_f38": {
+   "antes": "9874dee6a00cc011a2852a2732109729",
+   "arquivo": "piu_f38.png",
+   "canvas_antes": [
+    200,
+    208
+   ],
+   "canvas_depois": [
+    200,
+    208
+   ],
+   "depois": "659bb984dd38a907745509cefd69443f",
+   "fator_largura": 1.0,
+   "pose": "p6_soco_aereo_descendo",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f38"
+  },
+  "piu/piu_f41": {
+   "antes": "940d45ba989f9fd7c42c7025dc2ef0bc",
+   "arquivo": "piu_f41.png",
+   "canvas_antes": [
+    98,
+    168
+   ],
+   "canvas_depois": [
+    144,
+    168
+   ],
+   "depois": "e0b2cf2b04ffdef23afaf76a4f761a50",
+   "fator_largura": 1.4712,
+   "pose": "p6_chute_aereo_esticado",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f41"
+  },
+  "piu/piu_f42": {
+   "antes": "211ca87f09b3f3a25c0cab4c6edde846",
+   "arquivo": "piu_f42.png",
+   "canvas_antes": [
+    110,
+    168
+   ],
+   "canvas_depois": [
+    140,
+    168
+   ],
+   "depois": "a66e9b7a8df46918f891bb03c2368034",
+   "fator_largura": 1.269,
+   "pose": "p6_dash_tras_passo_rapido",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f42"
+  },
+  "piu/piu_f47": {
+   "antes": "e5ef39026467865dc2692c48c8bb6806",
+   "arquivo": "piu_f47.png",
+   "canvas_antes": [
+    118,
+    168
+   ],
+   "canvas_depois": [
+    118,
+    168
+   ],
+   "depois": "ce21f06223b0724295d92461bbbe2f51",
+   "fator_largura": 1.0,
+   "pose": "p6_virar_passo_torcendo",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f47"
+  },
+  "piu/piu_f48": {
+   "antes": "f1e18d5048505cb18896eb5490dfc4c2",
+   "arquivo": "piu_f48.png",
+   "canvas_antes": [
+    103,
+    208
+   ],
+   "canvas_depois": [
+    103,
+    208
+   ],
+   "depois": "9c8cbcc0a6d142f3ac982fe4d655d7d5",
+   "fator_largura": 1.0,
+   "pose": "p6_virar_agachado_passo",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f48"
+  },
+  "piu/piu_f49": {
+   "antes": "688d8c1a4a2832801f9e5dfd2232a3f5",
+   "arquivo": "piu_f49.png",
+   "canvas_antes": [
+    103,
+    208
+   ],
+   "canvas_depois": [
+    127,
+    208
+   ],
+   "depois": "f825a6c05237996713249bbb5e924dcd",
+   "fator_largura": 1.2337,
+   "pose": "p6_pouso_joelhos_dobrados",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f49"
+  },
+  "piu/piu_f50": {
+   "antes": "d485ab5100ce49254f55b262121199a8",
+   "arquivo": "piu_f50.png",
+   "canvas_antes": [
+    118,
+    208
+   ],
+   "canvas_depois": [
+    120,
+    208
+   ],
+   "depois": "ea1e2d95f54aebea582a01bca944be2f",
+   "fator_largura": 1.0128,
+   "pose": "p6_pouso_agachado_mao_chao",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f50"
+  },
+  "piu/piu_f51": {
+   "antes": "b2b1fe4b20b79eb40609d3c20454d09f",
+   "arquivo": "piu_f51.png",
+   "canvas_antes": [
+    98,
+    168
+   ],
+   "canvas_depois": [
+    98,
+    168
+   ],
+   "depois": "3524e39691fd4ae8cb7a9ed2d9273671",
+   "fator_largura": 1.0,
+   "pose": "p6_entrar_guarda_passo",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f51"
+  },
+  "piu/piu_f52": {
+   "antes": "d9a895185e86f34a323f71a816a60f99",
+   "arquivo": "piu_f52.png",
+   "canvas_antes": [
+    124,
+    168
+   ],
+   "canvas_depois": [
+    124,
+    168
+   ],
+   "depois": "75cfd9f0f1b4fbd39360c817be45a8cb",
+   "fator_largura": 1.0,
+   "pose": "p6_sair_guarda_relaxado",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f52"
+  },
+  "piu/piu_f53": {
+   "antes": "27822d834e69a26e098742f304c09586",
+   "arquivo": "piu_f53.png",
+   "canvas_antes": [
+    107,
+    168
+   ],
+   "canvas_depois": [
+    107,
+    168
+   ],
+   "depois": "8bf9c4cc80460a7ed90cf87cdba26c87",
+   "fator_largura": 1.0,
+   "pose": "p6_subir_agachar_joelho",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f53"
+  },
+  "piu/piu_f56": {
+   "antes": "ff5873078109ee6247ac27093a8be1db",
+   "arquivo": "piu_f56.png",
+   "canvas_antes": [
+    109,
+    168
+   ],
+   "canvas_depois": [
+    109,
+    168
+   ],
+   "depois": "105eb04003250a7b67b41a140e9db33a",
+   "fator_largura": 1.0,
+   "pose": "p6_descer_agachar_inclinado",
+   "ressalva": "slot derivado f livre; semantica aproximada",
+   "slot": "piu_f56"
+  }
+ },
+ "total": 21
+}
