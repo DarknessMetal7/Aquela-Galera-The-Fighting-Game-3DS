@@ -24981,7 +24981,7 @@ static const signed char ATLAS_CORTE1[6]={16,99,20,21,20,99};
 #define ATLAS_MUSHI3_N 17 /* 0.151.0 */ /* 0.143.0 f60-f71 desenho E Mushi */
 #define ATLAS_SOMBRA_N 29 /* 0.151.0 +f169/f171 */ /* 0.150.0 f132-f158 Sombra D */
 #define ATLAS_FUNDOS_N 2 /* 0.142.0 so o logo (8888) */
-#define ATLAS_CENARIOS_N 4 /* CENARIOS_2026_12_26 bar/terror/treino/praca (5551) */
+#define ATLAS_CENARIOS_N 7 /* +praca_noite Gil (2026-12-29) */ /* CENARIOS_2026_12_26 bar/terror/treino/praca (5551) */
 #define ATLAS_RETRATOS_N 12 /* 0.176.0: 12, com o Sombra */
 #define ATLAS_DARK6_N 16 /* 2026-12-21 expansao+corpo */
 #define ATLAS_NOVO_N 82 /* atlas unico dos novos f00-71+f159-168 */
@@ -33729,7 +33729,10 @@ static int ehChefaoAtual(void){ /* o lut[1] de agora e o chefao */
  * preservados pro save/PvP/replay nao quebrarem) */
 static const char*nomeCenario(int idx){
  return idx==1?"USINA DO METAL":idx==2?
-  "CORREDOR DO TERROR":idx==4?"PRAÇA DA ROLDÃO":"PRÁTICA";} /* 0.153.0 nome visivel; ID 4 igual */
+  "CHATUBA DE MESQUITA":idx==4?"PRAÇA DA ROLDÃO (TARDE)":
+  idx==5?"BAR AMARELINHO":idx==6?"GARAGE GRINDHOUSE":
+   idx==7?"PRAÇA DA ROLDÃO (NOITE)":
+  "PRAÇA DA ROLDÃO (MANHÃ)";} /* 0.153.0 nome visivel; ID 4 igual */
 /* 0.156.3 decisao central do cenario (decisoes do
  * Guigo 2026-12-20, paridade Mobile 0.161.3): a
  * luta do chefao Sombra -- etapa final do Arcade
@@ -33751,19 +33754,32 @@ static int escolherCenario(void){
  if(arcadeEtapaFinal())return 2; /* chefao: Terror */
  if(sobrevivenciaAtivo&&sobrevivenciaOponente()==
     IDX_ASSOMBRADO)return 2; /* onda do Sombra */
- if(optCenario==1||optCenario==3||optCenario==4)
+ /* CENARIOS_POR_PERSONAGEM_2026_12_29: Darkness=Usina,
+  * Mushi=Praca manha (ID 3, ex-Pratica remapeada),
+  * Rafael Magrao=Praca tarde, Sombra=Chatuba (ID 2),
+  * Jao Sequela=Bar Amarelinho (5), Batuta=Garage (6),
+   * Gil Kurtinho=Praca noite (7, ID novo no fim). */
+ if(modo==MODO_ARCADE){
+  if(lut[1].quem==0)return 1;
+  if(lut[1].quem==1)return 6;
+  if(lut[1].quem==4)return 3;
+  if(lut[1].quem==7)return 5;
+  if(lut[1].quem==9)return 4;
+   if(lut[1].quem==10)return 7;}
+ if(optCenario==1||optCenario==3||optCenario==4||
+   optCenario==5||optCenario==6||optCenario==7)
   return optCenario;
  if(sobrevivenciaAtivo){ /* giro praca/usina/pratica */
-  static const int giroSobrev[3]={4,1,3};
-  return giroSobrev[((ondasVencidas%3)+3)%3];}
+  static const int giroSobrev[6]={4,1,3,5,6,7};
+  return giroSobrev[((ondasVencidas%6)+6)%6];}
  if(modo==MODO_ARCADE){ /* gira contando do fim:
    doFim 0 chefao (Terror acima), 1 penultima
    Praca, 2 Pratica, 3 Usina, 4 Praca... */
-  static const int giroArcade[3]={1,4,3};
+  static const int giroArcade[6]={1,4,3,5,6,7};
   int doFim=arcadeTotal-arcadeIdx;
-  return giroArcade[((doFim%3)+3)%3];}
- {static const int comuns[3]={1,3,4};
-  return comuns[rand()%3];} /* VS/Treino sorteia */}
+  return giroArcade[((doFim%6)+6)%6];}
+ {static const int comuns[6]={1,3,4,5,6,7};
+  return comuns[rand()%6];} /* VS/Treino sorteia */}
 /* define o lutador do lado a partir do time; se for o
  * chefao final, aplica vida x1.6 (dano/IA leem chefaoAtivo) */
 static void definirDoTime(int lado){
@@ -34009,8 +34025,8 @@ static void iniciarAttract(void){
  selCpu=pares[attractRodada%10][1];
  skinJogador=0;skinCpu=0;
  vsPendente=1;iniciarLuta();
- {static const int comuns[3]={1,4,3};
-  cenarioAtual=FOCO_VIDEO?1:comuns[attractRodada%3];}
+ {static const int comuns[6]={1,4,3,5,6,7};
+  cenarioAtual=FOCO_VIDEO?1:comuns[attractRodada%6];}
  attractRodada++;
  attractAtivo=1;attractTimer=1680;pausado=0;
  mostrandoComandos=0;roleta=0;
@@ -44257,8 +44273,9 @@ static void desenharOpcoesTopo(void){
    else if(i==3)snprintf(buf,sizeof(buf),"%s",optMusica?"Ligada":"Desligada");
    else if(i==4)snprintf(buf,sizeof(buf),"%s",
     optCenario==0?"Aleatório":optCenario==1?"Usina do Metal":
-    optCenario==3?"Prática":
-    "Praça da Roldão"); /* 0.156.3 Terror fora das opcoes */
+    optCenario==3?"Praça manhã":optCenario==5?"Bar Amarelinho":
+    optCenario==6?"Garage Grindhouse":optCenario==7?"Praça noite":
+    "Praça tarde"); /* 0.156.3 Terror fora das opcoes */
    else if(i==5)snprintf(buf,sizeof(buf),"%s",optHitbox?"Ligada":"Desligada");
    else if(i==6)snprintf(buf,sizeof(buf),"Slot %d",slotEscolhido);
    else snprintf(buf,sizeof(buf),"%d/11 cards",cardsTotal());
@@ -44853,8 +44870,8 @@ static void desenharBibliotecaTopo(void){
    e->modo==MODO_ARCADE?"Arcade":
    e->modo==MODO_PVP?"VS Jogador":"VS CPU",
    e->tam,e->tam, /* nome curto: nao encosta no FIXO */
-   e->cenario==1?"Usina":e->cenario==2?"Terror":
-   e->cenario==4?"Roldão":"Prática", /* 0.153.0 curto */
+   e->cenario==1?"Usina":e->cenario==2?"Chatuba":
+   e->cenario==4?"Roldão tarde":"Roldão manhã", /* 0.153.0 curto */
    e->quadros/3600,(e->quadros/60)%60,
    e->truncado?" (cortado)":"",dataTxt,
    e->tamanho/1048576L,
@@ -46005,7 +46022,7 @@ static void pvpAplicarSnapshot(const u8 *b,int len){
  roundAtual=pvpClamp(get8(b,&p),1,9);
  vencedorRound=get8(b,&p)-1;
  if(vencedorRound<-1||vencedorRound>2)vencedorRound=-1;
- cenarioAtual=get8(b,&p);if(cenarioAtual<1||cenarioAtual>4)cenarioAtual=1; /* 0.73.0 */
+ cenarioAtual=get8(b,&p);if(cenarioAtual<1||cenarioAtual>7)cenarioAtual=1; /* 0.73.0 */
  int pausaNova=get8(b,&p);
  if(pausaNova&&!pausado){pausaSel=0;mostrandoComandos=0;
   limparEntradaPendente();remotoDown=0;} /* 0.129.0 */
@@ -48225,9 +48242,9 @@ int main(void){
     if(d&&optSel==4&&FOCO_VIDEO)optCenario=1; /* foco: Usina */
     else if(d&&optSel==4){ /* 0.156.3 ciclo so dos comuns:
      * Aleatorio/Usina/Pratica/Praca (Terror e do chefao) */
-     static const int ciclo[4]={0,1,3,4};int ci=0;
-     for(int k=0;k<4;k++)if(ciclo[k]==optCenario)ci=k;
-     optCenario=ciclo[(ci+4+d)%4];}
+     static const int ciclo[7]={0,1,3,4,5,6,7};int ci=0;
+     for(int k=0;k<7;k++)if(ciclo[k]==optCenario)ci=k;
+     optCenario=ciclo[(ci+7+d)%7];}
     if(d&&optSel==5)optHitbox=!optHitbox;
     if(d&&optSel==6){ /* 0.148.0 escolhe o slot */
      slotEscolhido=(slotEscolhido-1+3+d)%3+1;
