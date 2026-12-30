@@ -30941,7 +30941,26 @@ static const ClipQuadro*quadroAtual(int idx,int*clipId,int*qi){
  int total=0; for(int i=0;i<CLIPS[cid].n;i++) total+=CLIPS[cid].q[i].ticks;
  if(total<1) total=1;
  long ciclo;
- if(CLIPS[cid].loop) ciclo=frameCena/total;
+ /* TREMIDA_3DS_2026_12_30: andar/correr andam pela
+  * fasePasso (ciclo ~65/41f), mas a variante trocava
+  * pelo relogio a cada total de ticks (30/18f) no
+  * meio do passo = pop/tremida; variante agora troca
+  * so na virada do ciclo do passo, igual ao conceito
+  * de fase do Mobile. Idle/golpe intactos. */
+ if(cid==CLIP_ANDAR||cid==CLIP_CORRER||
+    cid==CLIP_DARK_ANDAR_TICK||cid==CLIP_DARK_CORRER_TICK||
+    cid==CLIP_BATUTA_ANDAR_TICK||cid==CLIP_BATUTA_CORRER_TICK||
+    cid==CLIP_NUSCAS_ANDAR_TICK||cid==CLIP_NUSCAS_CORRER_TICK||
+    cid==CLIP_ALEX_ANDAR_TICK||cid==CLIP_ALEX_CORRER_TICK||
+    cid==CLIP_PIU_ANDAR_TICK||cid==CLIP_PIU_CORRER_TICK||
+    cid==CLIP_MUSHI_ANDAR_TICK||cid==CLIP_MUSHI_CORRER_TICK||
+    cid==CLIP_RAFAEL_ANDAR_TICK||cid==CLIP_RAFAEL_CORRER_TICK||
+    cid==CLIP_JHONATAN_ANDAR_TICK||cid==CLIP_JHONATAN_CORRER_TICK||
+    cid==CLIP_GIL_ANDAR_TICK||cid==CLIP_GIL_CORRER_TICK||
+    cid==CLIP_JAO_ANDAR_TICK||cid==CLIP_JAO_CORRER_TICK||
+    cid==CLIP_PV_ANDAR_TICK||cid==CLIP_PV_CORRER_TICK)
+  ciclo=(long)floorf(lut[idx].fasePasso);
+ else if(CLIPS[cid].loop) ciclo=frameCena/total;
  else if(lut[idx].atkTimer>0&&lut[idx].atkTotal>0)
   ciclo=frameCena-(lut[idx].atkTotal-lut[idx].atkTimer);
  else ciclo=frameCena/total;
@@ -31853,11 +31872,18 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
   int tt=((tempo%total)+total)%total;
   for(int i=0;i<c->n;i++){int tk=c->q[i].ticks*vel/100;
    if(tk<1)tk=1;
-   if(tt<inicio+tk){if(i==qi)*alpha=(float)(tt-inicio)/tk;
+   if(tt<inicio+tk){if(i==qi)
+    /* TREMIDA_3DS_2026_12_30: meio do quadro --
+     * tk=1 dava alpha 0 e o bob/esc/incl do idle
+     * pulava inteiro na troca de quadro */
+    *alpha=((float)(tt-inicio)+0.5f)/tk;
     break;}
    inicio+=tk;}
-  *hold=clipId==CLIP_IDLE?0.25f:0.30f;
-  *fator=0.60f;*curva=3;}
+  /* idle solta o inbetween (hold 0/fator 0,9):
+   * amostragem no meio do tick, passo do bob
+   * entre quadros cai pela metade */
+  *hold=clipId==CLIP_IDLE?0.0f:0.30f;
+  *fator=clipId==CLIP_IDLE?0.90f:0.60f;*curva=3;}
  else if(clipId==CLIP_ANDAR||clipId==CLIP_CORRER){
   int total=0;for(int i=0;i<c->n;i++)total+=c->q[i].ticks;
   float f=l->fasePasso-floorf(l->fasePasso);
@@ -32001,8 +32027,18 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    clipId==CLIP_ALEX_TONTO_TICK||
    clipId==CLIP_PIU_TONTO_TICK||
    clipId==CLIP_MUSHI_TONTO_TICK;
-  *hold=tontoTick?0.40f:0.30f;
-  *fator=tontoTick?0.45f:0.60f;
+  /* TREMIDA_3DS_2026_12_30: idle tick idem ao
+   * generico (alpha 0,5 e o meio do tick; hold
+   * 0,30/fator 0,60 so interpolava ~11% e o resto
+   * pulava na troca). MAX/tonto intactos. */
+  int idleTick=clipId==CLIP_DARK_IDLE_TICK||
+   clipId==CLIP_BATUTA_IDLE_TICK||
+   clipId==CLIP_NUSCAS_IDLE_TICK||
+   clipId==CLIP_ALEX_IDLE_TICK||
+   clipId==CLIP_PIU_IDLE_TICK||
+   clipId==CLIP_MUSHI_IDLE_TICK;
+  *hold=tontoTick?0.40f:idleTick?0.0f:0.30f;
+  *fator=tontoTick?0.45f:idleTick?0.90f:0.60f;
   *curva=tontoTick?0:3;}
  else if((clipId>=CLIP_DARK_ENTRADA_TICK&&
      clipId<=CLIP_DARK_VITORIA_TICK)||
@@ -32696,7 +32732,10 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    /* 0.56.0 alpha dentro do tempo do ciclo de 36 ticks */
    int tt=((frameCena+idx*18)%36+36)%36,inicio=0;
    for(int i=0;i<c->n;i++){int tk=c->q[i].ticks;
-    if(tt<inicio+tk){if(i==qi)*alpha=(float)(tt-inicio)/tk;
+    if(tt<inicio+tk){if(i==qi)
+     /* TREMIDA_3DS_2026_12_30: meio do quadro,
+      * mesmo conceito do idle (sem salto inteiro) */
+     *alpha=((float)(tt-inicio)+0.5f)/tk;
      break;}
     inicio+=tk;}
    *hold=0.40f;*fator=0.45f;*curva=0;}
@@ -42546,10 +42585,15 @@ static void desenharLutaTopo(void){
   float offAlvo=-(meioV-480.0f)*0.42f;
   if(offAlvo>64)offAlvo=64;if(offAlvo<-64)offAlvo=-64;
   float erro=offAlvo-camOffXSuave;
-  if(erro>7||erro<-7)camOffXSuave+=erro*0.07f;
+  /* TREMIDA_3DS_2026_12_30: sem deadzone de 7 nem
+   * quantizacao de 3px virtuais (1,25px de tela) --
+   * a camera andava em degraus contra o lutador
+   * continuo e lia como tremida na movimentacao;
+   * ease continuo igual ao conceito do Mobile */
+  camOffXSuave+=erro*0.07f;
   camZoom=1.0f;camZoomSuave=1.0f;
-  camOffX=(float)((int)((camOffXSuave+sx*2.4f)/3.0f)*3);
-  camOffY=9.0f+(float)((int)(sy*2.25f/3.0f)*3);}
+  camOffX=camOffXSuave+sx*2.4f;
+  camOffY=9.0f+sy*2.25f;}
  C2D_SceneBegin(topTarget);
  desenharCenarioM(cenarioAtual,sx);
  /* sombra de contato estilo SNK: curta, escura, colada nos
@@ -42795,6 +42839,24 @@ static void desenharLutaTopo(void){
    if(prog>0.72f){float a=(prog-0.72f)/0.28f;
     elipseM(cx-70,438,52,16,CORA(198,178,150,(int)(110*a)));
     elipseM(cx+22,440,58,14,CORA(198,178,150,(int)(90*a)));}}
+  /* TREMIDA_3DS_2026_12_30 tamanho estavel igual
+   * ao conceito do Mobile (2026-12-29): escala do
+   * clip/squash uniforme pela media geometrica,
+   * limitada a +-2% -- sem esticar/encolher entre
+   * quadros (correr era 105/96, pular 110/88).
+   * Antes do fator do golpe baixo e do aperto da
+   * troca da Sombra, que sao intencionais e ficam.
+   * So desenho: caixas/dano/fase/save intactos. */
+  {float prod=escX*escY;
+   if(prod<0.96f)prod=0.96f;if(prod>1.04f)prod=1.04f;
+   float escU=sqrtf(prod);
+   if(escU<0.98f)escU=0.98f;if(escU>1.02f)escU=1.02f;
+   escX=escU;escY=escU;
+   float prodG=gEscX*gEscY;
+   if(prodG<0.96f)prodG=0.96f;if(prodG>1.04f)prodG=1.04f;
+   float escUG=sqrtf(prodG);
+   if(escUG<0.98f)escUG=0.98f;if(escUG>1.02f)escUG=1.02f;
+   gEscX=escUG;gEscY=escUG;}
   /* quantiza fino: inbetween em degraus, sem borracha */
   /* 0.19.0 flash so no frame do contato (1 frame) */
   flash=(frame==l->flashFrame)&&acessFlashes<2; /* 0.72.0 */
@@ -42809,10 +42871,11 @@ static void desenharLutaTopo(void){
    * desl 2): o inbetween aparece sem virar deslize suave
    * de borracha -- degraus de meio px, cara de arcade */
   escX=roundf(escX*200)/200.0f;escY=roundf(escY*200)/200.0f;
-  bob=roundf(bob*2)/2.0f;inclinacao=roundf(inclinacao);
+  bob=roundf(bob*2)/2.0f;
+  inclinacao=roundf(inclinacao*2)/2.0f; /* 0,5 igual Mobile */
   deslX=roundf(deslX);
   gEscX=roundf(gEscX*200)/200.0f;gEscY=roundf(gEscY*200)/200.0f;
-  gBob=roundf(gBob*2)/2.0f;gIncl=roundf(gIncl);
+  gBob=roundf(gBob*2)/2.0f;gIncl=roundf(gIncl*2)/2.0f;
   gDesl=roundf(gDesl);
   /* 0.152.0 Sombra troca de estilo: clip de
    * transicao de 18f (R36S v2.32.0) derivado do
@@ -44776,13 +44839,27 @@ static void desenharSplashTopo(void){
   * (fluxo TELA_SPLASH existente, sem travar). */
  C2D_SceneBegin(topTarget);
  C2D_TargetClear(topTarget,COR(0,0,0));
- if(imgAtlasOk(fundos,1,ATLAS_FUNDOS_N)){
-  C2D_Image img=C2D_SpriteSheetGetImage(fundos,1);
-  if(img.subtex&&img.subtex->width>0&&img.subtex->height>0)
-   C2D_DrawImageAt(img,0,0,0.1f,NULL,
-    400.0f/img.subtex->width,240.0f/img.subtex->height);}
- {float q=1.0f-splashTimer/144.0f;float a=0;
-  if(q<0.15f)a=1.0f-q/0.15f;else if(q>0.85f)a=(q-0.85f)/0.15f;
+ /* FLUXO_LOGO_3DS_2026_12_30 igual ao conceito do
+  * Mobile: fade+zoom sutil 0,958->1 em 500ms (30f),
+  * fade-out nos ultimos 400ms (24f), centro firme
+  * sem tremida; total 144f/2,4s intacto. O riff
+  * aprovado ainda nao tem SOM_ proprio no 3DS
+  * (splash em silencio, ver audioTick) -- pendente
+  * de audio.c, fora desta frente de main.c. */
+ {float decorrido=144.0f-splashTimer;
+  float qz=decorrido/30.0f;if(qz>1)qz=1;
+  float suave=qz*qz*(3.0f-2.0f*qz);
+  float zoom=0.958f+0.042f*suave;
+  if(imgAtlasOk(fundos,1,ATLAS_FUNDOS_N)){
+   C2D_Image img=C2D_SpriteSheetGetImage(fundos,1);
+   if(img.subtex&&img.subtex->width>0&&img.subtex->height>0)
+    C2D_DrawImageAt(img,(400.0f-400.0f*zoom)/2,
+     (240.0f-240.0f*zoom)/2,0.1f,NULL,
+     400.0f*zoom/img.subtex->width,
+     240.0f*zoom/img.subtex->height);}
+  float a=0;
+  if(decorrido<30)a=1.0f-decorrido/30.0f;
+  else if(decorrido>120)a=(decorrido-120.0f)/24.0f;
   if(a>0)rectM(0,0,960,540,CORA(0,0,0,(int)(a*255)));}}
 static void desenharPontosTopo(void){
  C2D_SceneBegin(topTarget);fundoMenuM();
@@ -47989,12 +48066,18 @@ int main(void){
      * na pausa (AUDITORIA_PLATEIA_CENARIO_VIVO_2026_12_27:
      * antes cenario/plateia animavam atras do painel,
      * diferente do R36S; particulas ja congelavam) */
-  if(tela==TELA_SPLASH){ /* abertura (botao pula) */
-   if(down||--splashTimer<=0){tela=TELA_INTRO;introTimer=0;
-    if(down)somTocar(SOM_MENU_CONFIRMAR,-1);}}
+  if(tela==TELA_SPLASH){ /* logo (botao pula) */
+   /* FLUXO_LOGO_3DS_2026_12_30: guarda de 0,25s
+    * (15f) igual ao Mobile -- toque do lancamento
+    * nao pula a logo/intro sem querer */
+   int decorrido=144-splashTimer;
+   if(--splashTimer<=0){ /* logo nao pulavel */
+    tela=TELA_INTRO;introTimer=0;
+    if(down&&decorrido>15)somTocar(SOM_MENU_CONFIRMAR,-1);}}
   else if(tela==TELA_INTRO){ /* 6 amigos entram, logo cai */
-   if(down||++introTimer>636){tela=TELA_TITULO;tituloIdle=0;
-    if(down)somTocar(SOM_MENU_CONFIRMAR,-1);}}
+   if((down&&introTimer>15)||++introTimer>636){
+    tela=TELA_TITULO;tituloIdle=0;
+    if(down&&introTimer>15)somTocar(SOM_MENU_CONFIRMAR,-1);}}
   else if(tela==TELA_PONTOS){ /* placar: auto volta ao titulo */
    if(pontosAuto==1){if(down&(KEY_A|KEY_START)){
      somTocar(SOM_MENU_CONFIRMAR,-1);tela=TELA_MENU;}
