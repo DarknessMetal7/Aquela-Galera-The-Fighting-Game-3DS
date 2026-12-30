@@ -22640,7 +22640,8 @@ typedef struct { int startup,active,recovery,hitstun,blockstun;
 /* SFA2_TATICO_2026_12_30: soco startup>=5 recovery>=14,
  * chute startup>=9 recovery>=19 (totais 22-24/31-32):
  * animacao completa ate terminar, sem spam; cancel so
- * na janela do ativo+2 apos hit limpo confirmado. */
+ * na janela do ativo+6 apos hit limpo confirmado
+ * (podeCancelar; comentario antigo dizia +2). */
 static const FrameData FRAMES[N_LUTADORES][6]={
  /* DARKNESS elegante: tempos limpos, ativo generoso */
  {{5,3,14,16,10,6},{9,4,19,22,14,11},{10,3,16,16,11,9},
@@ -24709,6 +24710,23 @@ static float camZoomSuave=1.0f,camOffXSuave=0;
  * simulacao, que le o quadro base) */
 static int virarAntDraw[2]={1,-1};
 static int virarInicioDraw[2]={-99,-99};
+/* AUDITORIA_PROFUNDA_2026_12_30 facing: o giro de 22t
+ * comecava JA espelhado pro lado novo (viradoDraw=
+ * virado logico desde o tick 0) e o gate fechado
+ * (taunt/tonto/MAX/skid/hitstun) sincronizava o ant,
+ * apagando o giro: flip seco. Agora o desenho segura
+ * o lado ANTIGO ate o meio do giro (vt<11, pose de
+ * perfil/frente) e so espelha na segunda metade;
+ * gate fechado nao sincroniza (so fim de round/
+ * intro/VS, que sao reset). Logico/caixas intactos. */
+static int virarDeDraw[2]={1,-1};
+static int viradoDesenho(int idx){
+ Lutador*l=&lut[idx];
+ if(virarAntDraw[idx]!=l->virado)return virarAntDraw[idx];
+ int vt=frameCena-virarInicioDraw[idx];
+ if(vt>=0&&vt<11&&virarDeDraw[idx]!=l->virado)
+  return virarDeDraw[idx];
+ return l->virado;}
 /* 0.82.0 POUSO desenhado: total do pouso atual por
  * lutador, lido da borda de subida do pousoTimer
  * (so desenho/painel, igual ao virar: a simulacao
@@ -31088,9 +31106,22 @@ static const ClipQuadro*quadroAtual(int idx,int*clipId,int*qi){
     cid==CLIP_JAO_ANDAR_TICK||cid==CLIP_JAO_CORRER_TICK||
     cid==CLIP_PV_ANDAR_TICK||cid==CLIP_PV_CORRER_TICK)
   ciclo=(long)floorf(lut[idx].fasePasso);
- else if(CLIPS[cid].loop) ciclo=frameCena/total;
  else if(lut[idx].atkTimer>0&&lut[idx].atkTotal>0)
   ciclo=frameCena-(lut[idx].atkTotal-lut[idx].atkTimer);
+ /* AUDITORIA_PROFUNDA_2026_12_30: variante trocava no
+  * MEIO de hitstun/blockstun/taunt/tonto/pouso/
+  * esquiva/dash/skid/pulo quando frameCena/total
+  * virava (pop de desenho e de canvas/escala, sem
+  * relacao com o inicio do estado). Nesses estados o
+  * ciclo e fixo; idle/vitoria/entrada em loop seguem
+  * variando na virada do ciclo. */
+ else if(lut[idx].hitstun>0||lut[idx].blockstun>0||
+    lut[idx].tauntTimer>0||lut[idx].tonto>0||
+    lut[idx].guardaQuebrada>0||lut[idx].pousoTimer>0||
+    lut[idx].esquivaTimer>0||lut[idx].dashTimer>0||
+    lut[idx].skidTimer>0||lut[idx].y>0||
+    lut[idx].puloTimer>0)ciclo=0;
+ else if(CLIPS[cid].loop) ciclo=frameCena/total;
  else ciclo=frameCena/total;
  long variante=((ciclo%(nVar+1))+nVar+1)%(nVar+1);
  if(variante==nVar) return base;
@@ -31826,7 +31857,7 @@ static const ClipQuadro*quadroVarianteBaseAtual(int idx,int*clipId,
   * ai o virado logico vira e o giro fluido entra.
   * Queda pendente, esquiva, dash, skid, pulo,
   * taunt, MAX e tonto seguem sem giro. */
- int podeVirar=!fimRound&&fase!=FASE_INTRO&&!l->assombrado&&
+ int podeVirar=!fimRound&&fase!=FASE_INTRO&& /* AUDITORIA_PROFUNDA: Sombra gira igual */
   baseId!=CLIP_MAX&& /* virar nao rouba MAX (0.61.0) */
   baseId!=CLIP_TONTO&& /* 0.83.0 tonto nao gira em pe */
   l->esquivaTimer==0&&l->y==0&&(l->atkTimer==0||
@@ -31834,11 +31865,18 @@ static const ClipQuadro*quadroVarianteBaseAtual(int idx,int*clipId,
   l->hitstun==0&&l->quedaTimer==0&&
   !l->quedaPendente&&l->tauntTimer==0&&
   l->puloTimer==0&&l->dashTimer==0&&l->skidTimer==0;
- if(!podeVirar){virarAntDraw[idx]=l->virado;
-  virarInicioDraw[idx]=-99;
+ if(!podeVirar){
+  /* AUDITORIA_PROFUNDA: so reset sincroniza; taunt/
+   * tonto/MAX/skid/hitstun/queda seguram o ant e o
+   * giro fluido comeca no 1o frame livre (o desenho
+   * segura o lado antigo via viradoDesenho). */
+  if(fimRound||fase==FASE_INTRO||fase==FASE_VS){
+   virarAntDraw[idx]=l->virado;virarDeDraw[idx]=l->virado;
+   virarInicioDraw[idx]=-99;}
   return quadroDarkLivre(idx,baseId,baseQi,base,
    clipId,qi);}
  if(l->virado!=virarAntDraw[idx]){
+  virarDeDraw[idx]=virarAntDraw[idx];
   virarAntDraw[idx]=l->virado;
   virarInicioDraw[idx]=frameCena;}
  int vt=frameCena-virarInicioDraw[idx];
@@ -33287,6 +33325,18 @@ static void transformInbetween(int idx,int clipId,int qi,
 static int poseInbetween(int idx,int clipId,int qi,
  int*proxFrame,float*alphaFantasma,float*dx,float*dy,
  float*escX,float*escY,float*incl){
+ /* AUDITORIA_PROFUNDA_2026_12_30: fantasma da proxima
+  * pose DESLIGADO. Ele somava com contorno deslocado,
+  * smear, rastro, reflexo e crossfade: 5 sistemas de
+  * borrao ao mesmo tempo sobre sprite ja ampliado no
+  * LINEAR (canvas extra 128x104 -> ~170px de tela =
+  * 1,63x; novos 74 -> 2,29x). Baixar alpha nao resolvia.
+  * A fluidez fica no transformInbetween (dx/dy/esc
+  * interpolados) e na pose segurada 2 vsync do passo
+  * de 30Hz. Tetos POSE_ALPHA_MAX ficam documentados. */
+ (void)idx;(void)clipId;(void)qi;(void)proxFrame;
+ (void)alphaFantasma;(void)dx;(void)dy;(void)escX;
+ (void)escY;(void)incl;return 0;
  const Clip*c=&CLIPS[clipId];
  float alpha,hold,fator;int proxQi,snap,curva;
  if(hitstop>0)return 0; /* 0.53.0 impacto limpo no
@@ -33970,8 +34020,15 @@ static int caixasHitMulti3(int idx,Caixa*out,int max){
   c.x1=sil[i].x1<hit.x1?sil[i].x1:hit.x1;
   c.y0=sil[i].y0>hit.y0?sil[i].y0:hit.y0;
   c.y1=sil[i].y1<hit.y1?sil[i].y1:hit.y1;
-  if(c.x1-c.x0>1&&c.y1-c.y0>1)out[n++]=c;}
- return n;} /* sem intersecao com o sprite = sem hitbox */
+   if(c.x1-c.x0>1&&c.y1-c.y0>1)out[n++]=c;}
+ /* AUDITORIA_PROFUNDA_2026_12_30: a silhueta multi e
+  * generica por pose (10 poses, nao o qi real do
+  * clip); quando ela nao alcancava a faixa da hitbox,
+  * o frame ATIVO ficava sem hitbox nenhuma (golpe
+  * atravessava). Sem intersecao, vale a caixa unica
+  * do frame ativo: ativo nunca e vazio. */
+ if(n==0&&max>0){out[0]=hit;n=1;}
+ return n;}
 /* AUDITORIA_REACAO_3DS_2026_12_30: contato devolve o
  * CENTRO da maior sobreposicao real (efeito/som no ponto
  * que tocou, nao no meio das caixas unicas quando so o
@@ -35467,6 +35524,7 @@ static void executarUnico(int idx){
  if(l->quem==0){ /* teleporte (energia ja saiu na ativacao) */
   l->x=o->x+(o->virado>0?-44:44);
   l->virado=o->x>l->x?1:-1; /* upper alto acerta de frente */
+  virarAntDraw[idx]=virarDeDraw[idx]=l->virado;virarInicioDraw[idx]=-99; /* teleporte: snap intencional */
   soltarFaiscas(l->x,CHAO_Y-70,COL_PURPLE);
   l->atkPendente=0;}
  else if(l->quem==7){ /* JOAO Sem Mimimi Tecnico:
@@ -37493,7 +37551,8 @@ static void atualizarLutador(int idx,u32 down,u32 held){
   * oponente (cruzou por cima enquanto caido, acerta o lado) */
  if(fase==FASE_LUTANDO&&l->reversalArmado&&!ocupado(l)){
   l->reversalArmado=0;
-  if(l->y==0)l->virado=o->x>=l->x?1:-1;
+  if(l->y==0){l->virado=o->x>=l->x?1:-1;
+   virarAntDraw[idx]=virarDeDraw[idx]=l->virado;virarInicioDraw[idx]=-99;} /* reversal: snap intencional */
   atacar(l,POSE_ESPECIAL,0);
   if(l->atkTimer>0){reversalTimerAviso=54;reversalDono=idx;
    somTocarPos(SOM_REVERSAL,l->quem,(l->x-200)/200.0f);}}
@@ -38877,6 +38936,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
      if(o->x<28)o->x=28;
      if(o->x>TOP_W-28)o->x=TOP_W-28;}}}
   l->virado=o->virado;l->sumicoFeito=1;
+  virarAntDraw[idx]=virarDeDraw[idx]=l->virado;virarInicioDraw[idx]=-99; /* sumico: snap intencional */
   if(l->invuln<3)l->invuln=3;
   soltarFaiscas(l->x,CHAO_Y-70,C2D_Color32(59,130,246,255));}
  if(l->atkTimer>0&&l->quem==2&&l->dirTipo==3&&
@@ -39477,7 +39537,8 @@ static void atualizarLutaInterna(u32 down,u32 held){
   * do PvP ve pelo snapshot aditivo. */
  if(superCongelada>0&&fase==FASE_LUTANDO){
   capturarBufferCongelado(down,held);
-  superCongelada--;
+  superCongelada-=2; /* AUDITORIA_PROFUNDA: 30 passos/s, mesmo tempo real */
+  if(superCongelada<0)superCongelada=0;
   if(superTimerAviso>0)superTimerAviso--;
   return;}
  if(fase==FASE_VS){ /* 0.6.0 tela VS (A pula; attract so assiste) */
@@ -39489,7 +39550,8 @@ static void atualizarLutaInterna(u32 down,u32 held){
  if(fase==FASE_INTRO){if(--faseTimer<=0){fase=FASE_LUTANDO;
    somTocar(SOM_LUTEM,-1);}return;}
  if(fase==FASE_FIM_ROUND){
-  if(hitstop>0){hitstop--; /* 0.19.0 K.O.: congela TUDO */
+  if(hitstop>0){hitstop-=2; /* AUDITORIA_PROFUNDA x2: mesmo tempo real a 30 passos/s */
+    if(hitstop<0)hitstop=0; /* 0.19.0 K.O.: congela TUDO */
    return;}
   decairVisualFim(); /* 0.129.0 flash/shake/faiscas caem */
   if(--faseTimer<=0){
@@ -39579,7 +39641,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
    else tela=TELA_MENU;}return;}
  if(impactoFlash>0)impactoFlash-=9;
  if(hitstop>0){capturarBufferCongelado(down,held);
-  hitstop--;
+  hitstop-=2;if(hitstop<0)hitstop=0; /* AUDITORIA_PROFUNDA x2 */
   /* 0.19.0 hitstop congela TUDO: lutadores, projeteis,
    * particulas, shake (frameCena) e flash; so o contador
    * do hitstop anda. O impacto segura o 1o quadro e depois
@@ -39775,7 +39837,8 @@ static void atualizarLutaInterna(u32 down,u32 held){
      somTocarPos(SOM_DEFESA,lut[proj[0].dono].quem,(lut[proj[0].dono].x-200)/200.0f) /* AUDITORIA_SOM_DISTANCIA_2026_12_27 pan posicao */;}}}}
  atualizarParticulas();
  if(shake>0)shake-=0.45f;
- if(modo!=MODO_TREINO&&optTempo>0&&--tempoRound<=0)tempoRound=0;
+ if(modo!=MODO_TREINO&&optTempo>0){tempoRound-=2; /* AUDITORIA_PROFUNDA: relogio em tempo real a 30 passos/s */
+  if(tempoRound<0)tempoRound=0;}
  if(modo==MODO_TREINO&&(treinoVidaCheia||desafiosAtivo)&&
     lut[1].hitstun==0&&lut[1].blockstun==0&&
     lut[1].quedaTimer==0&&!lut[1].quedaPendente&&
@@ -40188,6 +40251,11 @@ static void spriteT(int quem,int skin,int pose,float cx,float pes,
  /* 0.48.0: quem/pose validados antes de tocar nos atlas;
   * sem nenhum atlas do lutador, so nao desenha (sem crash) */
  if(quem<0||quem>=N_LUTADORES||pose<0||pose>5977)return; /* TRIPLO30_PV_2026_12_29 */
+ inclinacao=0; /* AUDITORIA_PROFUNDA: tronco em 6 fatias
+  * horizontais (sub.height truncado canvas/6) gerava
+  * costura/embacado sempre que incl!=0, ou seja quase
+  * sempre via transformInbetween; a pose ja inclina.
+  * Rotacao da esquiva (spriteRotRad) intacta. */
  if(!sheets[quem]&&!sheets2[quem]&&
     !(quem==0&&darkness3)&&!(quem==0&&darkness6)&&
     !(quem==1&&batuta3)&&
@@ -40208,9 +40276,12 @@ static void spriteT(int quem,int skin,int pose,float cx,float pes,
   /* PSEUDO3D_2026_12_29 rim light quente atras do contorno
    * (costas/topo): luz do palco recorta o corpo do fundo,
    * volume sem redesenhar sprite; +1 blit por lutador */
-  spriteT(quem,skin,pose,cx-virado*6,pes-4,altura,
-   virado,0,escX,escY,COR(255,196,120),0.55f,inclinacao);
-  const float off[4][2]={{-4,0},{4,0},{0,-4},{0,4}};
+  /* AUDITORIA_PROFUNDA: rim quente deslocado (6/4px
+   * virtuais = 2,5/1,8px de tela) REMOVIDO e contorno
+   * de 4 -> 2px virtuais (~0,85px de tela): eram 5
+   * blits deslocados engrossando/borrando a silhueta
+   * e custando no Old. Fica o contorno fino SNK. */
+  const float off[4][2]={{-2,0},{2,0},{0,-2},{0,2}};
   for(int k=0;k<4;k++)
    spriteT(quem,skin,pose,cx+off[k][0],pes+off[k][1],altura,
     virado,0,escX,escY,COR(6,3,12),1.0f,inclinacao);
@@ -40290,7 +40361,7 @@ static void spriteSuave(int slot,int quem,int skin,int pose,
  spriteT(quem,skin,pose,cx,pes,altura,virado,0,esc,esc,
   COL_WHITE,0,inclinacao);
  int dt=frameCena-suaveInicio[slot];
- if(suaveAnt[slot]!=pose&&dt>=0&&dt<3){
+ if(suaveAnt[slot]!=pose&&0&&dt>=0&&dt<3){ /* AUDITORIA_PROFUNDA: crossfade desligado (embacado) */
   float q=1.0f-dt/3.0f;q=q*q*(3.0f-2.0f*q);
   spriteT(quem,skin,suaveAnt[slot],cx,pes,altura,virado,0,
    esc,esc,corAlpha(COL_WHITE,(int)(80.0f*q)),0,
@@ -40471,7 +40542,7 @@ static int desenharSombraSpriteInt(int frame,float cx,
  if(!img.subtex||img.subtex->width<=0||
     img.subtex->height<=0)return 0;
  if(contorno&&!flash&&alfa>200&&escY>0){
-  const float off[4][2]={{-3,0},{3,0},{0,-3},{0,3}};
+  const float off[4][2]={{-2,0},{2,0},{0,-2},{0,2}}; /* AUDITORIA_PROFUNDA */
   for(int k=0;k<4;k++){
    /* copia escura deslocada: tint preto cheio */
    C2D_Image im2=img;C2D_ImageTint t2;
@@ -42661,7 +42732,7 @@ static void espectadorM(float x,float baseY,float esc,
  u32 silCab=CORA(11+lr/12+(int)(cabelo&255)/12,
   9+lg/13+(int)((cabelo>>8)&255)/13,
   18+lb/10+(int)((cabelo>>16)&255)/12,230);
- float faseP=frameCena/(44.0f-(seed%4)*4.0f)+seed*1.37f;
+ float faseP=frameCena/(22.0f-(seed%4)*2.0f)+seed*1.37f; /* AUDITORIA_PROFUNDA: bob visivel a 30 passos/s (era /44) */
  float bob=fabsf(senoT(faseP))*(7.0f+3.5f*excitT)*esc;
  float lean=senoT(frameCena/64.0f+seed*1.9f)*5.0f*esc+
   (x<480?1.0f:-1.0f)*(excitT-1.0f)*3.0f*esc;
@@ -42725,7 +42796,14 @@ static void espectadorM(float x,float baseY,float esc,
  linhaM(hx-11*esc,hy-6*esc,hx-2*esc,hy-12*esc,
   corAlpha(luz,85));
  linhaM(hx-2*esc,hy-12*esc,hx+9*esc,hy-8*esc,
-  corAlpha(luz,85));}
+  corAlpha(luz,85));
+ /* AUDITORIA_PROFUNDA: busto atras de mesa/grade do
+  * lugar (antes o tronco terminava no piso, gente
+  * mini emergindo do chao no plano da luta). */
+ rectM(x-32*esc,baseY-13*esc,64*esc,13*esc,
+  CORA(14,10,24,235));
+ rectM(x-32*esc,baseY-13*esc,64*esc,2.5f*esc,
+  corAlpha(luz,110));}
 static void passarosCenarioM(int n,float yBase,u32 cor){
  for(int i=0;i<n;i++){
   float px=fmodf(i*263.0f+frameCena*(0.38f+i*0.06f),
@@ -42765,7 +42843,7 @@ static void vidaCenarioM(int idx,float par){
     CORA(225,220,240,150-(int)t));}
   for(int i=0;i<5;i++){ /* lampadas balancando */
    float lx=150+i*165+par*5.0f+
-    senoT(frameCena/44.0f+i*1.4f)*9.0f;
+    senoT(frameCena/22.0f+i*1.4f)*9.0f; /* AUDITORIA_PROFUNDA: visivel a 30 passos/s */
    linhaM(lx,54,lx,84,CORA(30,24,44,190));
    circuloM(lx,90,20,CORA(255,226,160,58));
    circuloM(lx,90,11,CORA(255,226,160,235));}}
@@ -42971,7 +43049,15 @@ static void desenharCenarioM(int idx,float shakeX){
        CORA(255,190,110,(idx==2?24:44)-i*3));}
  /* 0.4.0 AMBIENTACAO viva por cenario (deterministica pelo
   * frameCena, sem rand no desenho, ~40 primitivas leves) */
- if(idx==1){ /* 0.17.0 Usina VIVA PIXEL: camadas de parallax
+ /* AUDITORIA_PROFUNDA_2026_12_30 fundo: com a imagem
+  * pintada da Usina no atlas, a segunda Usina inteira
+  * por codigo (fornalhas/engrenagens/passarela/
+  * barris/plateia de 20 cabecas/grade, ~200
+  * primitivas) competia com ela = fundo estranho e
+  * custo no Old. Com imagem, fica so a vida integrada
+  * (vidaCenarioM: lampadas/vapor/espectadores); a
+  * camada por codigo vira reserva sem imagem. */
+ if(idx==1&&!imgAtlasOk(cenarios,0,ATLAS_CENARIOS_N)){ /* 0.17.0 Usina VIVA PIXEL: camadas de parallax
    * (feixes par*2 < letreiro par*4 < tubos par*6 < placas
    * par*8 < plateia fundo par*9 < frente par*12 < piso
    * par*15), tudo em blocos quantizados, relogio frameCena
@@ -43197,7 +43283,12 @@ static void desenharCenarioM(int idx,float shakeX){
     linhaM(gx+cossenoT(a1)*r,gy+senoT(a1)*r*0.22f,
            gx+cossenoT(a2)*r,gy+senoT(a2)*r*0.22f,
            CORA(190,205,235,alfa));}}}
- else if(idx==3){ /* Pratica: scanline + aneis */
+ /* AUDITORIA_PROFUNDA: idx3 hoje e a Praca manha
+  * (Mushi) com imagem pintada; a camada antiga da
+  * Pratica (scanline/aneis holograficos) desenhava
+  * POR CIMA da praca = fundo estranho. Reserva so
+  * sem imagem. */
+ else if(idx==3&&!imgAtlasOk(cenarios,2,ATLAS_CENARIOS_N)){ /* Pratica: scanline + aneis */
   float sy2=fmodf(frameCena*1.6f,540);
   rectM(0,sy2,960,3,CORA(56,189,248,18)); /* CENARIOS_2026_12_26 recua */
   rectM(0,sy2+3,960,10,CORA(56,189,248,7));
@@ -43226,7 +43317,12 @@ static void desenharCenarioM(int idx,float shakeX){
   float excit=1.0f+(comboHits>=2?0.9f:0)+
    (fase==FASE_FIM_ROUND||fase==FASE_FIM_LUTA?1.2f:0)+
    (hitstop>0?0.7f:0);
-  for(int i=0;i<10;i++){float px=48+i*96+par*6.0f+
+  /* AUDITORIA_PROFUNDA: plateia de cabecas + grade
+   * duplicavam os espectadores da vidaCenarioM sobre
+   * a praca pintada; so sem imagem. Vagalumes/folhas
+   * (animacao integrada) ficam sempre. */
+  int pracaSemImg=!imgAtlasOk(cenarios,3,ATLAS_CENARIOS_N);
+  for(int i=0;pracaSemImg&&i<10;i++){float px=48+i*96+par*6.0f+
     senoT(frameCena/28.0f+i*1.41f)*6.5f;
    /* FUNDO_VIVO_VISIVEL_2026_12_30: bob LENTO de
     * 17px virtuais sem degrau, cabeca maior, cor
@@ -43238,10 +43334,10 @@ static void desenharCenarioM(int idx,float shakeX){
    elipseM(px-27,432-bob,54,27,COR(28,19,46));
    circuloM(px,425-bob,14,COR(28,19,46));
    circuloM(px-6,419-bob,7,CORA(255,220,150,70));}
-  rectM(-80,422,1120,4,COR(96,100,124));
+  if(pracaSemImg){rectM(-80,422,1120,4,COR(96,100,124));
   rectM(-80,448,1120,4,COR(96,100,124));
   for(int i=0;i<17;i++)
-   rectM(-40+i*64+par*6.0f,422,4,30,COR(80,84,108));
+   rectM(-40+i*64+par*6.0f,422,4,30,COR(80,84,108));}
   for(int i=0;i<10;i++){
    float vx=fmodf(i*211.0f+frameCena*0.3f,960);
    float vy=300+fmodf(i*67.0f,120)+
@@ -43500,7 +43596,11 @@ static void caixaHitM(float cx,float pe,float meiaL,float base,float alt,
  * caido (quedaPendente ou apanhando no ar, corpo
  * inclinado) e deitado (quedaTimer no chao / esquiva;
  * levantar interpola deitado->em pe pelo quedaTimer). */
-#define GUIA_ALT_IDLE 138.0f /* teto da proporcao em pe */
+/* AUDITORIA_PROFUNDA_2026_12_30: guia era 138 (topo
+ * da hurtbox) contra ~171 do sprite visual: esqueleto
+ * menor que o personagem. 168 = proporcao visual;
+ * poses escalam juntas em guiaPonto. */
+#define GUIA_ALT_IDLE 168.0f /* teto da proporcao em pe */
 enum { GUIA_PE,GUIA_AGACHADO,GUIA_AR,GUIA_CAIDO,
  GUIA_DEITADO,GUIA_NPOSTURAS };
 enum { GJ_CABECA,GJ_PESCOCO,GJ_OMBRO_F,GJ_COTOVELO_F,
@@ -43537,11 +43637,13 @@ static const signed char GUIA_OSSOS[][2]={
  {GJ_QUADRIL,GJ_JOELHO_T},{GJ_JOELHO_T,GJ_PE_T}};
 /* ponto do guia em coordenadas da tela virtual (960x540),
  * mesma conversao das caixas do treino */
-static void guiaPonto(const Lutador*l,float dx,float alt,
+static void guiaPonto(int idx,float dx,float alt,
  float*sx,float*sy){
- float vir=l->virado>=0?1.0f:-1.0f;
- *sx=(l->x+vir*dx)*2.4f;
- *sy=452.0f-(l->y+alt)*2.25f;}
+ Lutador*l=&lut[idx];
+ float vir=viradoDesenho(idx)>=0?1.0f:-1.0f;
+ float esc=GUIA_ALT_IDLE/138.0f;
+ *sx=(l->x+vir*dx*esc)*2.4f;
+ *sy=452.0f-(l->y+alt*esc)*2.25f;}
 /* tracinho de referencia tracejado (chao/teto/eixo) */
 static void guiaTracejado(float x1,float y1,float x2,
  float y2,u32 c){
@@ -43573,13 +43675,28 @@ static void desenharEsqueletoGuia(int idx){
  else if(l->agachado||l->agachaBlend>0.02f){
   pa=GUIA_PE;pb=GUIA_AGACHADO;t=l->agachaBlend;
   if(t<0)t=0;if(t>1)t=1;}
+ /* AUDITORIA_PROFUNDA: mao/cotovelo da frente seguem
+  * o golpe (startup recolhe, ativo estende, recovery
+  * volta) em vez de postura generica parada. */
  float px[GJ_N],py[GJ_N];
  for(int j=0;j<GJ_N;j++){
   float dx=GUIA_POSES[pa][j][0]+
    (GUIA_POSES[pb][j][0]-GUIA_POSES[pa][j][0])*t;
   float alt=GUIA_POSES[pa][j][1]+
    (GUIA_POSES[pb][j][1]-GUIA_POSES[pa][j][1])*t;
-  guiaPonto(l,dx,alt,&px[j],&py[j]);}
+  guiaPonto(idx,dx,alt,&px[j],&py[j]);}
+ if(l->atkTimer>0&&l->atkTotal>0&&pa==GUIA_PE){
+  int dec=l->atkTotal-l->atkTimer;
+  float ext=dec<l->atkStartup?
+   (l->atkStartup?(float)dec/l->atkStartup:1.0f):
+   dec<l->atkStartup+l->atkActive?1.0f:
+   (l->atkRecovery>0?(float)l->atkTimer/l->atkRecovery:0);
+  float vir=viradoDesenho(idx)>=0?1.0f:-1.0f;
+  float alcance=(l->atkTipo==POSE_CHUTE?52.0f:44.0f)*ext;
+  float altMao=l->atkTipo==POSE_CHUTE?46.0f:104.0f;
+  guiaPonto(idx,alcance,altMao,&px[GJ_MAO_F],&py[GJ_MAO_F]);
+  guiaPonto(idx,alcance*0.55f,altMao-14.0f,
+   &px[GJ_COTOVELO_F],&py[GJ_COTOVELO_F]);(void)vir;}
  u32 corOsso=CORA(255,240,180,225);
  u32 corBolinha=COR(250,204,21);
  int nOssos=(int)(sizeof(GUIA_OSSOS)/sizeof(GUIA_OSSOS[0]));
@@ -43828,7 +43945,14 @@ static void desenharLutaTopo(void){
    * a camera andava em degraus contra o lutador
    * continuo e lia como tremida na movimentacao;
    * ease continuo igual ao conceito do Mobile */
-  camOffXSuave+=erro*0.07f;
+   /* AUDITORIA_PROFUNDA: camera so anda por PASSO de
+    * luta (frameCena), nao por desenho -- no desenho
+    * repetido do mesmo passo ela deslizava contra o
+    * lutador parado (tremida). 0,14/passo a 30/s =
+    * mesma constante de tempo do 0,07/desenho a 60. */
+   {static int ultimoFrameCam=-1;
+    if(frameCena!=ultimoFrameCam){ultimoFrameCam=frameCena;
+     camOffXSuave+=erro*0.14f;}}
   camZoom=1.0f;camZoomSuave=1.0f;
   camOffX=camOffXSuave+sx*2.4f;
   camOffY=9.0f+sy*2.25f;}
@@ -43997,6 +44121,7 @@ static void desenharLutaTopo(void){
   int clipIdDraw,qiDraw;
   const ClipQuadro*cq=quadroAtual(i,&clipIdDraw,&qiDraw);
   int poseDraw=cq->frame;
+  viradoDraw=viradoDesenho(i); /* AUDITORIA_PROFUNDA: lado antigo ate o meio do giro */
   /* 0.22.0 inbetween: transformacao interpolada rumo ao
    * proximo quadro (pose/timing/caixas intactos) */
   float ibDx,ibDy,ibEscX,ibEscY,ibIncl;
@@ -44365,14 +44490,14 @@ static void desenharLutaTopo(void){
   /* rastro (afterimage): corrida, dash e queda rapida */
   int rastro=!invisivel&&!fimRound&&((l->andando&&l->y==0&&
     (l->correndo||l->dashTimer>0))||(l->y>0&&l->vy<-11.0f));
-  if(rastro)for(int g=2;g>=1;g--){
+  if(rastro)for(int g=1;g>=1;g--){ /* AUDITORIA_PROFUNDA: 1 copia fraca (era 2, alpha 86/48) */
    if(sombra&&!sombraGolpe) /* rastro da sombra, sem lutador */
     sombraChefaoPoseM(sombraFrameDraw,cx+deslX-dirMov*g*26,pes-bob,altura,viradoDraw,
                   escX,escYSombra,inclinacao,0,l->skinSombra,g==1?120:75);
    else spriteT(l->quem,l->skin,poseDraw,cx+deslX-dirMov*g*26,pes-bob,
            altura,viradoDraw,0,escX,escY,
            corAlpha(sombra?skS->borda:FICHAS[l->quem].corProj,
-            g==1?86:48),0.85f,inclinacao);}
+            g==1?40:48),0.85f,inclinacao);}
   /* 0.4.0 REFLEXO no piso: espelhado, achatado e tingido
    * (Assombrado reflete a sombra; no golpe, a silhueta) */
   if(!invisivel&&(!fimRound||vencedorRound==i)&&
@@ -44410,7 +44535,7 @@ static void desenharLutaTopo(void){
    * NITIDEZ_GOLPE_2026_12_30: esticamento 1,14/1,08
    * -> 1,04/1,02 e alpha 38/26 -> 24/16 (magnificar
    * o sprite no LINEAR era o embacado do golpe). */
-  if(cq->smear&&!invisivel&&!(sombra&&!sombraGolpe)){
+  if(0&&cq->smear&&!invisivel&&!(sombra&&!sombraGolpe)){ /* AUDITORIA_PROFUNDA: smear desligado (borrao) */
    int ativoGolpe=l->atkTimer>0&&l->atkTotal>0&&
     l->atkTotal-l->atkTimer>=l->atkStartup&&
     l->atkTotal-l->atkTimer<l->atkStartup+l->atkActive;
@@ -44465,7 +44590,7 @@ static void desenharLutaTopo(void){
       clipIdDraw==CLIP_MUSHI_ESQUIVA_TICK)&&!sombra)
    spriteRotRad=esquivaAnguloRad(i,qiDraw,1);
   if(trocaT>=0&&!invisivel){ /* ghost roxo da troca */
-   int ga=(int)(90*trocaQ);
+   int ga=(int)(40*trocaQ); /* AUDITORIA_PROFUNDA */
    for(int g=-1;g<=1;g+=2)
     if(sombra&&!sombraGolpe)
      sombraChefaoPoseM(sombraFrameDraw,
@@ -44485,7 +44610,7 @@ static void desenharLutaTopo(void){
    if(sombra&&!flash){tintCor=COR(26,10,48);
     tintForca=0.70f;} /* trevas com detalhe visivel */
    if(sombra&&!flash){ /* borda colorida da silhueta no golpe */
-    const float off[4][2]={{-3,0},{3,0},{0,-3},{0,3}};
+    const float off[4][2]={{-2,0},{2,0},{0,-2},{0,2}}; /* AUDITORIA_PROFUNDA */
     for(int k=0;k<4;k++)
      spriteT(l->quem,l->skin,poseDraw,cx+deslX+off[k][0],
       pes-bob+off[k][1],altura,viradoDraw,0,escX,escY,
@@ -49617,22 +49742,23 @@ int main(void){
   u64 agora=svcGetSystemTick();
   if(!tickAnt)tickAnt=agora;
   acumulador+=agora-tickAnt;tickAnt=agora;
-  /* TATICO_DEVAGAR_2026_12_30 (Guigo: ainda acelerado/
-   * frenetico, quer devagarzinho tatico e fluido pra
-   * perceber o botao): SO na tela de luta (attract e
-   * replay moram nela) o passo de simulacao dura
-   * 100/69 do normal = relogio de luta a ~0,69x
-   * (~41,4 passos/s reais; era 0,78x e o Guigo
-   * ainda achou um pouquinho rapido no spoiler
-   * Mushi x Alex, 2026-12-30). Frame data, hitbox,
-   * timers e buffer seguem contados nos MESMOS ticks
-   * (nada de frame data muda; cada tick so dura mais
-   * tempo real, entao startup/reacao leem devagar).
-   * Menus, intro, splash e a pausa da luta seguem a
-   * 60Hz normais. Input apertado entre passos continua
-   * pendente (downPendente), sem comer botao. */
-  const u64 passoTick=(tela==TELA_LUTA&&!pausado)?
-   (268111856ULL/60)*100/69:268111856ULL/60;
+  /* AUDITORIA_PROFUNDA_2026_12_30 relogio: o 0,69x
+   * anterior (100/69 = ~41,4 passos/s) NAO divide os
+   * 60Hz da tela: cada pose ficava 1 ou 2 vsync em
+   * padrao irregular (judder = tremedeira eletrica),
+   * e camera/audio desenhavam noutro ritmo. Agora a
+   * luta (LUTANDO/FIM_ROUND) anda a 30 passos/s EXATOS
+   * (0,5x; cada passo = 2 vsync, pose segurada igual,
+   * devagarzinho tatico como o Guigo pediu). Frame
+   * data/hitbox/timers seguem nos MESMOS ticks; so o
+   * tick dura o dobro. VS/intro/fim de luta/menus/
+   * pausa seguem a 60Hz. Hitstop, congelada do super
+   * e relogio do round compensam x2 nos decrementos
+   * pra durarem o mesmo tempo real de antes. Input
+   * entre passos continua pendente (downPendente). */
+  const u64 passoTick=(tela==TELA_LUTA&&!pausado&&
+   (fase==FASE_LUTANDO||fase==FASE_FIM_ROUND))?
+   268111856ULL/30:268111856ULL/60;
   int passos=(int)(acumulador/passoTick);
   if(passos>3){passos=3;acumulador=0;}
   else acumulador-=passos*passoTick;
