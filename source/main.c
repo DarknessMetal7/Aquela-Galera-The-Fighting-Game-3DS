@@ -38338,7 +38338,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
     if(o->x<28)o->x=28;if(o->x>TOP_W-28)o->x=TOP_W-28;
     resto-=fabsf(o->x-ob);
     if(resto>0){l->x+=sinal*resto;
-     if(l->x<28)l->x=28;if(l->x>TOP_W-28)l->x=TOP_W-28;}}}}}
+     if(l->x<28)l->x=28;if(l->x>TOP_W-28)l->x=TOP_W-28;}}}}
  /* acerto corpo a corpo nos frames ATIVOS da tabela FRAMES:
   * soco/chute, direcional frente/tras e avanco do Alex
   * (dirDano/dirAlcance/dirEmpurrao; dano 0 = so empurra).
