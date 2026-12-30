@@ -22597,6 +22597,22 @@ static const Clip CLIPS[N_CLIPS]={
  * caixa/frame data/mecanica intactos, so desenho. */
 static float alturaLutador(int quem){
  return 382.0f*(1.0f+(FICHAS[quem].escala-1.0f)*0.55f);}
+/* PESQUISA_FRAME_DATA_2026_12_30 (60fps): leve startup
+ * 3-5/ativo 2-3/recovery 8-12, medio 6-9/2-4/12-18,
+ * pesado 10-18/3-6/16-25, especial recovery 20-40.
+ * Soco=leve (pesados Batuta/Jhonatan startup 6/ativo 4 =
+ * medio deles, identidade), chute=medio (Batuta/Jhonatan
+ * startup 10 = pesado), especial de projetil recovery
+ * 20-22 e super 30 ja na faixa; especial corpo-a-corpo
+ * piso de recovery 14 com hitstun subindo junto (vantagem
+ * no acerto igual, whiff/defesa mais puniveis -- recovery
+ * 20 seco puniria quem ACERTOU o finalizador sem derrubar
+ * no combo escalado). Frente+X (command) piso 12-14 e
+ * cima+X (unico) piso 12 idem; baixo+X forte +4 recovery
+ * em atacar(). Hitbox so nos frames ativos (hitboxAtual:
+ * dec em [startup,startup+ativo)) e pose com snap
+ * startup->ativo + inbetween monotonico: sprite fluido
+ * sem tremida, contato no mesmo frame da caixa. */
 /* 0.3.10 frame data (60 fps): startup = frames ate o golpe
  * ficar ativo, active = frames que acertam (especial de
  * projetil/unico sem corpo a corpo: 1 = frame em que sai),
@@ -22610,40 +22626,40 @@ typedef struct { int startup,active,recovery,hitstun,blockstun;
 static const FrameData FRAMES[N_LUTADORES][6]={
  /* DARKNESS elegante: tempos limpos, ativo generoso */
  {{4,3,8,14,9,6},{7,4,13,17,11,11},{10,3,16,16,11,9},
-  {6,1,10,0,0,0},{4,5,7,13,8,9},{3,1,12,0,0,0}},
+  {6,1,12,0,0,0},{4,5,7,13,8,9},{3,1,12,0,0,0}},
  /* BATUTA potente: X Punho Sismico (projetil, ativo 1 =
   * frame em que a onda sai; total 32 igual ao da 0.24.0) */
  {{6,4,12,17,11,10},{10,4,18,20,13,16},{11,1,20,20,13,16},
   {7,5,14,18,0,18},{7,5,12,18,11,20},{5,4,10,13,9,16}},
  /* NUSCAS giratorio: giro longo ativo, chute sobe girando */
- {{4,3,8,13,8,6},{7,4,12,16,10,10},{8,8,12,15,9,8},
-  {7,6,12,18,0,12},{6,6,10,16,10,10},{4,1,10,0,0,0}},
+ {{4,3,8,13,8,6},{7,4,12,16,10,10},{8,8,14,17,9,8},
+  {7,6,12,18,0,12},{6,6,13,19,10,10},{4,1,10,0,0,0}},
  /* PIU atrapalhado: tudo rapido e curto, pouco stun */
- {{3,3,7,12,8,4},{6,3,11,14,9,8},{9,3,14,14,9,8},
-  {5,1,11,0,0,0},{3,5,9,11,7,7},{4,4,8,11,7,14}},
+ {{3,3,8,12,8,4},{6,3,12,14,9,8},{9,3,14,14,9,8},
+  {5,1,12,0,0,0},{3,5,12,14,7,7},{4,4,8,11,7,14}},
  /* MUSHI judo: tremor lento, agarroes puniveis se errar */
  {{5,3,9,14,10,7},{8,4,14,17,12,12},{12,1,20,17,12,12},
   {8,6,16,20,0,14},{6,5,13,17,0,12},{5,4,10,0,0,14}},
  /* ALEX rapido: soco/dash rapidissimos, sumico nas costas */
- {{3,3,8,13,8,5},{7,3,13,15,10,9},{7,6,12,16,10,12},
-  {6,5,11,17,0,14},{8,5,11,15,9,10},{3,1,9,0,0,0}},
+ {{3,3,8,13,8,5},{7,3,13,15,10,9},{7,6,14,18,10,12},
+  {6,5,13,19,0,14},{8,5,14,18,9,10},{3,1,9,0,0,0}},
  {{4,3,8,14,9,6},{7,4,13,17,11,11},{10,3,16,16,11,9},
-  {6,1,10,0,0,0},{4,5,7,13,8,9},{3,1,12,0,0,0}}, /* dummy */
+  {6,1,12,0,0,0},{4,5,7,13,8,9},{3,1,12,0,0,0}}, /* dummy */
  /* JOAO zoner: projetil lento, avanco empurra, contra */
  {{4,3,9,13,8,5},{8,3,14,15,9,10},{12,1,20,16,11,9},
   {7,4,14,14,0,12},{6,5,13,15,10,16},{4,1,12,0,0,0}},
  /* JONATHAN grappler: lento, pesado, agarrao */
- {{6,4,13,17,11,10},{10,4,18,19,13,15},{12,1,22,18,12,14},
+ {{6,4,12,17,11,10},{10,4,18,19,13,15},{12,1,22,18,12,14},
   {8,6,18,20,0,18},{8,5,14,17,11,20},{5,4,11,13,9,14}},
  /* RAFAEL keepaway: cutuca longe, chute recupera mal */
- {{3,3,8,12,8,7},{7,3,16,15,9,12},{5,6,12,13,9,8},
+ {{3,3,8,12,8,7},{7,3,16,15,9,12},{5,6,14,15,9,8},
   {5,1,12,0,0,0},{8,3,17,16,10,13},{3,1,10,0,0,0}},
  /* GIL all-rounder: tempos medios em tudo */
- {{4,3,8,14,9,6},{7,4,12,16,10,10},{6,5,11,14,9,9},
+ {{4,3,8,14,9,6},{7,4,12,16,10,10},{6,5,14,17,9,9},
   {5,4,14,15,9,8},{7,4,13,14,9,10},{4,1,11,0,0,0}},
  /* PV rushdown: tudo rapido e curto */
- {{3,3,7,12,8,4},{6,3,11,14,9,8},{5,5,10,13,8,7},
-  {6,4,13,15,9,9},{5,5,10,14,9,10},{3,1,9,0,0,0}},
+ {{3,3,8,12,8,4},{6,3,12,14,9,8},{5,5,14,17,8,7},
+  {6,4,13,15,9,9},{5,5,13,17,9,10},{3,1,9,0,0,0}},
 };
 /* 0.23.0 GARRAS DAS TREVAS (Darkness, Frente+X x3): frame
  * data por etapa -- startup/active/recovery/hitstun/
@@ -22695,6 +22711,10 @@ typedef struct { int quem,skin; /* quem/skin = estilo atual */
  /* 0.3.10 frame data do golpe atual + cancelamento/buffer */
  int atkMov,atkStartup,atkActive,atkRecovery,atkHitstun,atkBlockstun;
  int atkTocou,atkConectou,atkForte,atkPendente,skidTimer,juggle;
+ int comboEtapa; /* COMBO_BASICO_KOF_2026_12_30: 0=1o normal,
+  * 1=2o normal emendado, 2=finalizador (host local, sem PvP) */
+ int espDirecao; /* ESPECIAL_DIRECOES_KOF_2026_12_30: 0 neutro,
+  * 1 frente, 2 tras, 3 cima, 4 baixo (host local, sem PvP) */
  float atkPush;
  int vitorias,iaTimer,iaAcao,lagTimer,dashTimer,dashDir,correndo,invuln,cortePulo,segFrente;
  int escudoTimer,overclockTimer,iaReacao,iaPuloSegura; /* 0.3.8 CPU tatica/pulo */
@@ -30947,7 +30967,19 @@ static const ClipQuadro*quadroAtual(int idx,int*clipId,int*qi){
   * meio do passo = pop/tremida; variante agora troca
   * so na virada do ciclo do passo, igual ao conceito
   * de fase do Mobile. Idle/golpe intactos. */
- if(cid==CLIP_ANDAR||cid==CLIP_CORRER||
+ /* CAIR_LEVANTAR_DEITADO_2026_12_30: variante da
+  * queda/chao/levantar/K.O. ancorada no inicio da
+  * derrubada (padrao da virada aprovada: pose
+  * segurada, sem pop no meio); queda pendente e
+  * K.O. em ciclo fixo = deitado derrotado estavel
+  * ate o fim, sem tremida de variante. So desenho:
+  * base/hurtbox/timers intactos. */
+ if(lut[idx].quedaTimer>0)
+  ciclo=frameCena-(52-lut[idx].quedaTimer);
+ else if(lut[idx].quedaPendente||
+    ((fase==FASE_FIM_ROUND||fase==FASE_FIM_LUTA)&&
+     vencedorRound==1-idx))ciclo=0;
+ else if(cid==CLIP_ANDAR||cid==CLIP_CORRER||
     cid==CLIP_DARK_ANDAR_TICK||cid==CLIP_DARK_CORRER_TICK||
     cid==CLIP_BATUTA_ANDAR_TICK||cid==CLIP_BATUTA_CORRER_TICK||
     cid==CLIP_NUSCAS_ANDAR_TICK||cid==CLIP_NUSCAS_CORRER_TICK||
@@ -31057,8 +31089,14 @@ static const ClipQuadro*quadroVarianteBaseAtual(int idx,int*clipId,
   * pela base (CLIP_ROLAMENTO), queda no ar
   * (quedaPendente) nao entra aqui. */
  if(baseId==CLIP_CAIR&&fimRound&&vencedorRound==1-idx){
-  int k=fase==FASE_FIM_LUTA?37:100-faseTimer;
-  if(k<0)k=0;if(k>37)k=37;
+  /* CAIR_LEVANTAR_DEITADO_2026_12_30: fim da queda
+   * = pose deitado derrotado q35 segurada (dx-15
+   * dy3-5 esc~100/98 incl~0, hurt baixa -34..27/0..28
+   * na tabela; caixa real segue a base CLIP_CAIR
+   * q30 -34..27/0..28), sem respirar/tremida ate
+   * sair do FIM_LUTA. q36/q37 ficam de reserva. */
+  int k=fase==FASE_FIM_LUTA?35:100-faseTimer;
+  if(k<0)k=0;if(k>35)k=35;
   /* 0.95.0 cair-K.O. do Batuta, 0.101.0 do
    * Nuscas, 0.106.0 do Alex */
   int koId=l->quem==0?CLIP_DARK_CAIR_KO_TICK:
@@ -31076,7 +31114,10 @@ static const ClipQuadro*quadroVarianteBaseAtual(int idx,int*clipId,
   if(clipId)*clipId=koId;if(qi)*qi=k;
   return &CLIPS[koId].q[k];}
  if(baseId==CLIP_CAIR&&l->quedaTimer>14){
-  int k=52-l->quedaTimer;if(k<0)k=0;if(k>37)k=37;
+  /* idem chao: deitado q35 segurado nos ultimos
+   * ticks e emenda no levantar q0 (dx-14 dy4,
+   * hurt -34..27/0..28) sem salto de escala */
+  int k=52-l->quedaTimer;if(k<0)k=0;if(k>35)k=35;
   /* 0.95.0 cair-chao do Batuta, 0.101.0 do
    * Nuscas, 0.106.0 do Alex (rolamento rouba
    * pela base, igual a antes) */
@@ -31818,8 +31859,21 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
     clipId==CLIP_PIU_CAIR_CHAO_TICK||
     clipId==CLIP_PIU_CAIR_KO_TICK||
     clipId==CLIP_MUSHI_CAIR_CHAO_TICK||
-    clipId==CLIP_MUSHI_CAIR_KO_TICK)
-  *proxQi=qi; /* chao/agachado segurado: nao sai do lugar */
+    clipId==CLIP_MUSHI_CAIR_KO_TICK||
+    clipId==CLIP_SOMBRA_CAIR_KO_TICK||
+    clipId==CLIP_RAFAEL_CAIR_CHAO_TICK||
+    clipId==CLIP_RAFAEL_CAIR_KO_TICK||
+    clipId==CLIP_JHONATAN_CAIR_CHAO_TICK||
+    clipId==CLIP_JHONATAN_CAIR_KO_TICK||
+    clipId==CLIP_GIL_CAIR_CHAO_TICK||
+    clipId==CLIP_GIL_CAIR_KO_TICK||
+    clipId==CLIP_JAO_CAIR_CHAO_TICK||
+    clipId==CLIP_JAO_CAIR_KO_TICK||
+    clipId==CLIP_PV_CAIR_CHAO_TICK||
+    clipId==CLIP_PV_CAIR_KO_TICK)
+  *proxQi=qi; /* chao/deitado segurado: nao sai do lugar
+   * (2026-12-30 sombra+novos idem; antes prox=-1
+   * fantasma idle em pe no fim da queda deles) */
  else *proxQi=-1; /* fim do clip: volta pra guarda idle */
  *proxFrame=*proxQi>=0?c->q[*proxQi].frame:FR_IDLE;
  if(*proxQi<0&&(clipId==CLIP_BLOQUEAR_AGACHADO||
@@ -32241,6 +32295,44 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
       (qi-st)%SUPER_HIT_GAP==SUPER_HIT_GAP-1)
     *snapPose=1;}
   else{*hold=0.12f;*fator=0.72f;*curva=2;}}
+ else if(clipId==CLIP_SOMBRA_CAIR_KO_TICK||
+     clipId==CLIP_RAFAEL_LEVANTAR_TICK||
+     clipId==CLIP_RAFAEL_CAIR_TICK||
+     clipId==CLIP_RAFAEL_CAIR_CHAO_TICK||
+     clipId==CLIP_RAFAEL_CAIR_KO_TICK||
+     clipId==CLIP_JHONATAN_LEVANTAR_TICK||
+     clipId==CLIP_JHONATAN_CAIR_TICK||
+     clipId==CLIP_JHONATAN_CAIR_CHAO_TICK||
+     clipId==CLIP_JHONATAN_CAIR_KO_TICK||
+     clipId==CLIP_GIL_LEVANTAR_TICK||
+     clipId==CLIP_GIL_CAIR_TICK||
+     clipId==CLIP_GIL_CAIR_CHAO_TICK||
+     clipId==CLIP_GIL_CAIR_KO_TICK||
+     clipId==CLIP_JAO_LEVANTAR_TICK||
+     clipId==CLIP_JAO_CAIR_TICK||
+     clipId==CLIP_JAO_CAIR_CHAO_TICK||
+     clipId==CLIP_JAO_CAIR_KO_TICK||
+     clipId==CLIP_PV_LEVANTAR_TICK||
+     clipId==CLIP_PV_CAIR_TICK||
+     clipId==CLIP_PV_CAIR_CHAO_TICK||
+     clipId==CLIP_PV_CAIR_KO_TICK){
+  /* CAIR_LEVANTAR_DEITADO_2026_12_30: sombra+novos
+   * com relogio proprio (antes caiam no ramo
+   * >=CLIP_BATUTA_APANHAR_TICK: levantar com
+   * hold/fator do cair e queda pendente sem o
+   * relogio de vy). Mesmos parametros dos outros
+   * 6; deitado q35 alpha 0 = pose final congelada,
+   * sem fantasma nem deriva de transformacao. */
+  int lev=clipId==CLIP_RAFAEL_LEVANTAR_TICK||clipId==CLIP_JHONATAN_LEVANTAR_TICK||clipId==CLIP_GIL_LEVANTAR_TICK||clipId==CLIP_JAO_LEVANTAR_TICK||clipId==CLIP_PV_LEVANTAR_TICK;
+  int pend=clipId==CLIP_RAFAEL_CAIR_TICK||clipId==CLIP_JHONATAN_CAIR_TICK||clipId==CLIP_GIL_CAIR_TICK||clipId==CLIP_JAO_CAIR_TICK||clipId==CLIP_PV_CAIR_TICK;
+  if(lev){*alpha=0.5f;*hold=0.25f;*fator=0.65f;}
+  else if(pend){*alpha=qi==0?clamp01((2.5f-l->vy)/1.5f):
+           qi==1?clamp01((1.0f-l->vy)/3.0f):
+           qi==2?clamp01((-2.0f-l->vy)/3.0f):
+                 clamp01((-5.0f-l->vy)/6.0f);
+   *hold=0.35f;*fator=0.55f;}
+  else{*alpha=qi>=35?0:0.5f;*hold=0.35f;*fator=0.55f;}
+  *curva=2;}
  else if(clipId>=CLIP_MUSHI_VIRAR_TICK&&
      clipId<=CLIP_MUSHI_APANH_AR_TICK){
   /* 0.116.0 relogios das transicoes do Mushi:
@@ -32312,7 +32404,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_MUSHI_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_MUSHI_CAIR_CHAO_TICK||
+      clipId==CLIP_MUSHI_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId>=CLIP_PIU_VIRAR_TICK&&
      clipId<=CLIP_PIU_APANH_AR_TICK){
   /* 0.111.0 relogios das transicoes do Piu:
@@ -32382,7 +32476,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_PIU_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_PIU_CAIR_CHAO_TICK||
+      clipId==CLIP_PIU_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId>=CLIP_ALEX_VIRAR_TICK&&
      clipId<=CLIP_ALEX_APANH_AR_TICK){
   /* 0.106.0 relogios das transicoes do Alex:
@@ -32451,7 +32547,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_ALEX_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_ALEX_CAIR_CHAO_TICK||
+      clipId==CLIP_ALEX_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId>=CLIP_NUSCAS_VIRAR_TICK&&
      clipId<=CLIP_NUSCAS_APANH_AR_TICK){
   /* 0.101.0 relogios das transicoes do Nuscas:
@@ -32520,7 +32618,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_NUSCAS_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_NUSCAS_CAIR_CHAO_TICK||
+      clipId==CLIP_NUSCAS_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId>=CLIP_BATUTA_VIRAR_TICK&&
      clipId<=CLIP_BATUTA_APANH_AR_TICK){
   /* 0.95.0 relogios das transicoes do Batuta:
@@ -32588,7 +32688,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_BATUTA_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_BATUTA_CAIR_CHAO_TICK||
+      clipId==CLIP_BATUTA_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId==CLIP_DARK_APANHAR_TICK||
     clipId==CLIP_DARK_APANH_AGACH_TICK||
     clipId==CLIP_DARK_BLOQUEAR_TICK||
@@ -32612,7 +32714,9 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    *fator=0.55f;*curva=qi<2?1:2;}
   else if(clipId==CLIP_DARK_LEVANTAR_TICK){
    *hold=0.25f;*fator=0.65f;*curva=2;}
-  else{*hold=0.35f;*fator=0.55f;*curva=2;}}
+  else{*hold=0.35f;*fator=0.55f;*curva=2;
+   if(qi>=35&&(clipId==CLIP_DARK_CAIR_CHAO_TICK||
+      clipId==CLIP_DARK_CAIR_KO_TICK))*alpha=0;}}
  else if(clipId>=CLIP_DARK_VIRAR_TICK){
   /* 0.93.0 relogios das transicoes do Darkness:
    * giro pelo frameCena (6 ticks), dash frente/
@@ -32799,7 +32903,8 @@ static int inbetweenQuadro(int idx,int clipId,int qi,
    /* 0.86.0 relogio no meio do tick da queda (38
     * tempos de 1 tick; hold/fator do cair): fantasma
     * e sempre o tempo seguinte real */
-   *alpha=0.5f;*hold=0.35f;*fator=0.55f;*curva=2;}
+   *alpha=qi>=35?0:0.5f;*hold=0.35f;*fator=0.55f;
+   *curva=2;} /* deitado q35 congelado, idem novos */
   else if(clipId==CLIP_DASH_FRENTE){ /* 0.85.0 relogio
    * no meio do tick do dash (13 tempos nos ticks
    * desenhados; hold/fator do correr): fantasma e
@@ -33356,9 +33461,10 @@ static int hitboxAtual(int idx,Caixa*out,int ignorarTocou){
   hit.x1=(short)(l->dirAlcance-6);hit.x0=14;
   if(hit.x0>hit.x1-8)hit.x0=hit.x1-8;}
  else if(l->atkMov==MOV_UNICO){
-  /* agarrao do Batuta/Nuscas/Mushi tem corpo (treino igual) */
+  /* agarrao do Batuta/Nuscas/Mushi/Jonathan tem corpo */
   if(l->quem==2)hit=(Caixa){8,54,10,110};
-  else if(l->quem==1||l->quem==4)hit=(Caixa){6,52,10,110};
+  else if(l->quem==1||l->quem==4||l->quem==8)
+   hit=(Caixa){6,52,10,110};
   else return 0;}
  else if(l->atkTipo==POSE_ESPECIAL)return 0; /* projetil */
  if(l->atkAltura==1&&!l->dirTipo){ /* golpe baixo (treino
@@ -33388,6 +33494,13 @@ static int hitboxAtual(int idx,Caixa*out,int ignorarTocou){
     l->garraEtapa==0&&(l->atkTipo==POSE_SOCO||
     l->atkTipo==POSE_CHUTE)){
   hit.x0=(short)(hit.x0*1.20f);hit.x1=(short)(hit.x1*1.20f);}
+ /* ESPECIAL_DIRECOES_KOF: faixa Y propria por direcao
+  * (frente fica na do sprite/alcance): tras torso 40-78,
+  * cima alto 70-118, baixo rasteira 6-38. So frames
+  * ativos (dec acima), igual aos normais. */
+ if(l->espDirecao==2){hit.y0=40;hit.y1=78;}
+ else if(l->espDirecao==3){hit.y0=70;hit.y1=118;}
+ else if(l->espDirecao==4){hit.y0=6;hit.y1=38;}
  if(hit.x1<=hit.x0)return 0;
  *out=hit;return 1;}
 /* CAIXAS_MULTI_2026_12_29 gerado por docs/caixas-multi-2026-12-29/gerar.py: retangulos (x,y,w,h) em coords Mobile, y=base acima dos pes, medidos no alpha real, 10 faixas x corridas. Poses: idle,andar,soco,chute,especial,taunt,agachar,pular,bloquear,vitoria */
@@ -33698,6 +33811,7 @@ static void prepararRound(void){
   l->dirTipo=l->dirDano=l->dirTotal=l->dirMov=0;
   l->puloTimer=l->pousoTimer=l->quedaTimer=l->quedaPendente=0;
   l->atkMov=l->atkStartup=l->atkActive=l->atkRecovery=0;
+  l->comboEtapa=0;l->espDirecao=0; /* COMBO/DIRECOES_KOF */
   l->atkHitstun=l->atkBlockstun=l->atkTocou=l->atkConectou=0;
   l->atkForte=l->atkPendente=l->skidTimer=l->juggle=0;l->atkPush=0;
   l->reacaoTipo=l->movDir=0;l->puloVy=l->recuoVel=l->agachaBlend=0;
@@ -34127,25 +34241,90 @@ static void piuPatoIdle(int idx,int passo){
 /* 0.3.10 cancelamento estilo KOF: soco/chute que ACERTOU
  * (defesa nao cancela) pode emendar outro golpe da janela do
  * primeiro frame ativo ate 3 frames da recovery. Buffer de 8
- * frames faz o comando sair sozinho nessa janela. */
+ * frames faz o comando sair sozinho nessa janela.
+ * RECOVERY_ANTI_SPAM_KOF_2026_12_30: janela certa = contato
+ * (frames ativos, hitbox ligada) + primeiros 40% da recovery
+ * (volta do membro na animacao); o resto da recovery e
+ * intocavel -- whiff/defesa nunca abrem (so acerto limpo,
+ * atkConectou) e a rota abaixo (comboEtapa) impede repetir
+ * normal e alternar soco<->chute sem fim, que era combo
+ * infinito sem recovery (hitstun maior que startup+cancel). */
 static int podeCancelar(const Lutador*l){
  if(l->atkTimer<=0)return 0;
  int dec=l->atkTotal-l->atkTimer;
  if(l->hitstun>0||l->blockstun>0||l->tauntTimer>0)return 0;
  /* 0.23.0 emenda da garra: etapa 1/2 que TOCOU (acerto ou
   * defesa) emenda a proxima do 1o frame ativo ate 2 frames
-  * antes do fim; errando (whiff) nao emenda */
+  * antes do fim; errando (whiff) nao emenda.
+  * RECOVERY_ANTI_SPAM_KOF_2026_12_30: janela da garra =
+  * ativo + 50% da recovery (era ate total-2, quase a
+  * recovery inteira); rota so pra proxima etapa. */
  if(l->garraEtapa>=1&&l->garraEtapa<=2&&l->atkTocou)
-  return dec>=l->atkStartup&&dec<=l->atkTotal-2;
+  return dec>=l->atkStartup&&
+   dec<=l->atkStartup+l->atkActive+l->atkRecovery/2;
  if(!l->atkConectou)return 0;
  if(l->atkMov!=MOV_SOCO&&l->atkMov!=MOV_CHUTE)return 0;
  /* REMODELACAO_FISICA_2026_12_24: janela canonica das 3
   * (startup..startup+ativo+55% da recuperacao, so acerto
-  * limpo); era ativo+3f, curta demais pra emendar. */
+  * limpo); era ativo+3f, curta demais pra emendar.
+  * RECOVERY_ANTI_SPAM_KOF_2026_12_30: 55%->40% da recovery:
+  * soco->chute ainda conecta cancelando na janela (margem
+  * >=-1f no ultimo frame em todos; buffer/hitstop ajudam),
+  * cancel tardio na recovery nao emenda mais. */
  return dec>=l->atkStartup&&
-  dec<=l->atkStartup+l->atkActive+l->atkRecovery*55/100;}
+  dec<=l->atkStartup+l->atkActive+l->atkRecovery*40/100;}
+/* RECOVERY_ANTI_SPAM_KOF_2026_12_30 + COMBO_BASICO_KOF_
+ * 2026_12_30 rota de cancel (todos os lutadores, generica):
+ * combo basico nas DUAS ordens, so com acerto limpo na
+ * janela (ativo+40% recovery): soco->chute->especial
+ * direcional e chute->soco->especial direcional. Especial
+ * direcional = frente+X (MOV_FRENTE), tras+X (MOV_TRAS,
+ * golpe de recuo com dano), baixo+X e X neutro
+ * (MOV_ESPECIAL) e cima+X (MOV_UNICO); super idem
+ * (MOV_ESPECIAL). comboEtapa: 1o normal (0) emenda o outro
+ * normal UMA vez; 2o normal (1) so emenda finalizador --
+ * sem soco->soco/chute->chute e sem alternar soco<->chute
+ * (frenetico/infinito). CD que acertou so emenda
+ * finalizador, como antes, nunca normal. Garra etapa 1/2
+ * -> so a proxima etapa. Tras+X so cancela com acerto
+ * limpo na janela (whiff/defesa nunca: nao e fuga de
+ * recovery); CD e provocacao/MAX nunca cancelam. Fora de
+ * golpe (atkTimer==0) tudo livre como sempre. Quem chama:
+ * atacar/golpeUnico/golpeDirecional/iniciarSuper; a CPU
+ * escolhe so rota valida (fallback/iaAcao abaixo). */
+static int cancelRotaOk(const Lutador*l,int movDestino){
+ if(l->atkTimer<=0)return 1;
+ if(!podeCancelar(l))return 0;
+ if(l->garraEtapa>=1&&l->garraEtapa<=2)
+  return movDestino==MOV_FRENTE;
+ if(l->empurraoCD)
+  return movDestino==MOV_ESPECIAL||movDestino==MOV_FRENTE||
+   movDestino==MOV_UNICO||movDestino==MOV_TRAS;
+ if(l->atkMov==MOV_SOCO)
+  return (l->comboEtapa==0&&movDestino==MOV_CHUTE)||
+   movDestino==MOV_ESPECIAL||movDestino==MOV_FRENTE||
+   movDestino==MOV_UNICO||movDestino==MOV_TRAS;
+ if(l->atkMov==MOV_CHUTE)
+  return (l->comboEtapa==0&&movDestino==MOV_SOCO)||
+   movDestino==MOV_ESPECIAL||movDestino==MOV_FRENTE||
+   movDestino==MOV_UNICO||movDestino==MOV_TRAS;
+ return 0;}
 static void iniciarGolpe(Lutador*l,int mov,int pose){
  const FrameData*fd=&FRAMES[l->quem][mov];
+ /* COMBO_BASICO_KOF_2026_12_30: etapa nasce da transicao
+  * (antes de sobrescrever atkMov): cancel pro outro normal
+  * = 2o golpe (1); cancel pra finalizador = 2; golpe livre
+  * (ou conversao CD, que forca 2 em iniciarEmpurraoCD) = 0.
+  * atkTocou/atkConectou zeram abaixo: hitbox do 2o/3o golpe
+  * so nos frames ativos dele (hitboxAtual), contato novo. */
+ int etapaNova=0;
+ if(l->atkTimer>0&&!l->empurraoCD&&l->garraEtapa==0){
+  if(l->comboEtapa==0&&
+     (mov==MOV_SOCO||mov==MOV_CHUTE)&&
+     (l->atkMov==MOV_SOCO||l->atkMov==MOV_CHUTE)&&
+     mov!=l->atkMov)etapaNova=1;
+  else if(mov!=MOV_SOCO&&mov!=MOV_CHUTE)etapaNova=2;}
+ l->comboEtapa=etapaNova;l->espDirecao=0;
  l->atkMov=mov;l->atkStartup=fd->startup;l->atkActive=fd->active;
  l->atkRecovery=fd->recovery;l->atkHitstun=fd->hitstun;
  l->atkBlockstun=fd->blockstun;l->atkPush=fd->pushback;
@@ -34186,19 +34365,36 @@ static void alternarAssombrado(int idx){
  assombradoTimer[idx]=480;assombradoAviso[idx]=170;
  soltarFaiscas(l->x,CHAO_Y-70,SOMBRA_FIXA.brilho);
  soltarFaiscas(l->x,CHAO_Y-110,SOMBRA_FIXA.olho);}
+/* forte: 0=X neutro, 1=baixo+X pago (50, dano x1,6),
+ * 2=baixo+X sem energia (variante baixa, dano do neutro) */
 static void atacar(Lutador*l,int tipo,int forte){
- if((ocupado(l)&&!podeCancelar(l))||fase!=FASE_LUTANDO)return;
+ int baixoEsp=tipo==POSE_ESPECIAL&&forte!=0;
+ int pago=forte==1;
+ int mov=tipo==POSE_SOCO?MOV_SOCO:tipo==POSE_CHUTE?MOV_CHUTE:
+  MOV_ESPECIAL;
+ /* RECOVERY_ANTI_SPAM_KOF_2026_12_30: ocupado so sai pela
+  * rota valida na janela de hit-confirm (cancelRotaOk) */
+ if((ocupado(l)&&!cancelRotaOk(l,mov))||fase!=FASE_LUTANDO)return;
  /* 0.37.0 recuperou no ar: sem atacar ate pousar */
  if(l->y>0&&l->recAereaUsada)return;
  if(tipo==POSE_ESPECIAL)alternarAssombrado(l==&lut[0]?0:1);
- int mov=tipo==POSE_SOCO?MOV_SOCO:tipo==POSE_CHUTE?MOV_CHUTE:
-  MOV_ESPECIAL;
  l->dirTipo=0;l->garraEtapa=0;l->atkTipo=tipo;
  /* 0.21.0 mixup: agachado+A/B = baixo, chute em pe = alto,
   * soco/especial em pe = medio (projetil idem) */
- l->atkAltura=(tipo==POSE_ESPECIAL)?0:
+ l->atkAltura=baixoEsp?1:(tipo==POSE_ESPECIAL)?0:
   l->agachado?1:(tipo==POSE_CHUTE?2:0);
- iniciarGolpe(l,mov,tipo);l->atkForte=forte;
+ iniciarGolpe(l,mov,tipo);l->atkForte=pago;
+ /* ESPECIAL_DIRECOES_KOF_2026_12_30 baixo+X e golpe
+  * PROPRIO sempre (com ou sem os 50): pose agachada,
+  * altura baixa (defende baixo, hitbox y6-38), ativo +1,
+  * recovery +4 (distinta de cima/frente/tras em todos),
+  * alcance +8 e avanco mais lento nos ramos abaixo;
+  * startup igual ao neutro pra fechar o combo basico na
+  * janela (margem do soco2/chute2 preservada). Pago (50)
+  * so soma dano x1,6/hitstun como antes. */
+ if(baixoEsp){l->espDirecao=4;l->pose=POSE_AGACHAR;
+  l->atkActive+=1;l->atkRecovery+=4;
+  l->atkTotal+=5;l->atkTimer+=5;l->poseTimer+=5;}
  if(tipo==POSE_ESPECIAL)l->espCusto=0; /* neutro: custo 0 */
  if(tipo==POSE_SOCO)somTocarPos(l->quem==5?
   SOM_ALEX_SOCO:l->quem==2?
@@ -34240,51 +34436,51 @@ static void atacar(Lutador*l,int tipo,int forte){
    * de garras x3 de sempre. */
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?5.0f:5.6f);
-  l->dirDano=(int)(FICHAS[0].dEsp*(forte?1.6f:1));
-  l->dirAlcance=62;l->dirEmpurrao=forte?14:9;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  l->dirVel=l->virado*(pago?5.0f:5.6f);
+  l->dirDano=(int)(FICHAS[0].dEsp*(pago?1.6f:1));
+  l->dirAlcance=62;l->dirEmpurrao=pago?14:9;
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==2){ /* NUSCAS Giro
    Samambaia: avanca girando (sem computador/erro);
    forte gira mais rapido e bate mais. */
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkTotal-4;
-  l->dirVel=l->virado*(forte?6.4f:5.2f);
-  l->dirDano=forte?18:12; /* 0.49.0 giro 12/18 */l->dirAlcance=60;
-  l->dirEmpurrao=forte?12:8;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  l->dirVel=l->virado*(pago?6.4f:5.2f);
+  l->dirDano=pago?18:12; /* 0.49.0 giro 12/18 */l->dirAlcance=60;
+  l->dirEmpurrao=pago?12:8;
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==5){ /* ALEX avanco
    rapido socando, sem projetil; forte mais rapido/dano */
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?7.2f:6.2f);
-  l->dirDano=(int)(FICHAS[5].dEsp*(forte?1.6f:1));
-  l->dirAlcance=60;l->dirEmpurrao=forte?16:12;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  l->dirVel=l->virado*(pago?7.2f:6.2f);
+  l->dirDano=(int)(FICHAS[5].dEsp*(pago?1.6f:1));
+  l->dirAlcance=60;l->dirEmpurrao=pago?16:12;
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==9){
   /* RAFAEL Cutucada Cambaleante: avanca cutucando longe */
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?5.4f:4.6f);
-  l->dirDano=(int)(FICHAS[9].dEsp*(forte?1.6f:1));
+  l->dirVel=l->virado*(pago?5.4f:4.6f);
+  l->dirDano=(int)(FICHAS[9].dEsp*(pago?1.6f:1));
   l->dirAlcance=68;l->dirEmpurrao=6;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==10){
   /* GIL Passo da Marvila: avanco de ombro equilibrado */
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?6.4f:5.6f);
-  l->dirDano=(int)(FICHAS[10].dEsp*(forte?1.6f:1));
+  l->dirVel=l->virado*(pago?6.4f:5.6f);
+  l->dirDano=(int)(FICHAS[10].dEsp*(pago?1.6f:1));
   l->dirAlcance=60;l->dirEmpurrao=10;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==11){
   /* Rush de Joelho: dash-golpe baixo veloz */
   l->atkAltura=1;l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?8.0f:7.0f);
-  l->dirDano=(int)(FICHAS[11].dEsp*(forte?1.6f:1));
+  l->dirVel=l->virado*(pago?8.0f:7.0f);
+  l->dirDano=(int)(FICHAS[11].dEsp*(pago?1.6f:1));
   l->dirAlcance=58;l->dirEmpurrao=8;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==3){
   /* HIT_FASE_KIT_2026_12_29 PIU igual irmas: Chute Rodado
    * Esforcado corpo a corpo, SEM nota voando. Dano canonico
@@ -34298,12 +34494,12 @@ static void atacar(Lutador*l,int tipo,int forte){
   int critico=(l->contadorEspecial%4==0);
   l->dirTipo=3;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?4.6f:5.0f);
-  l->dirDano=(int)((forte?16:11)*(critico?1.6f:1));
+  l->dirVel=l->virado*(pago?4.6f:5.0f);
+  l->dirDano=(int)((pago?16:11)*(critico?1.6f:1));
   l->dirAlcance=60;l->dirEmpurrao=8;
   if(critico){l->atkRecovery+=6;l->atkTotal+=6;
    l->atkTimer+=6;l->poseTimer+=6;l->dirTotal+=6;}
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL&&l->quem==4){
   /* HIT_FASE_KIT_2026_12_29 MUSHI igual irmas: Projecao de
    * Judo / Queda Pesada (forte), agarrao corpo a corpo que
@@ -34313,13 +34509,14 @@ static void atacar(Lutador*l,int tipo,int forte){
    * ao Agarrao de Judo frente+X; empurrao 12. */
   l->dirTipo=1;l->dirTotal=l->atkTotal;
   l->dirMov=l->atkStartup+l->atkActive;
-  l->dirVel=l->virado*(forte?3.9f:4.4f);
-  l->dirDano=forte?22:16;
+  l->dirVel=l->virado*(pago?3.9f:4.4f);
+  l->dirDano=pago?22:16;
   l->dirAlcance=56;l->dirEmpurrao=12;
-  if(forte){l->atkHitstun+=3;l->atkBlockstun+=2;}}
+  if(pago){l->atkHitstun+=3;l->atkBlockstun+=2;}}
  else if(tipo==POSE_ESPECIAL)
-  l->atkPendente=1; /* projetil: Joao Diagnostico Seco
-   * (lento) e Jonathan Pisada de Pai (onda baixa) */}
+  l->atkPendente=1; /* projetil: Batuta/Joao/Jonathan */
+ if(baixoEsp&&l->dirTipo){l->dirAlcance+=8;
+  l->dirVel*=0.85f;}}
 /* dispara o projetil do especial (frame ativo da tabela);
  * apanhar no startup cancela e ele nunca sai, igual KOF */
 static void dispararProjetil(int idx){
@@ -34330,9 +34527,12 @@ static void dispararProjetil(int idx){
  /* MUSHI Tremor no Chao: onda baixa pelo chao (altura 1,
   * so defende baixo+tras, pula por cima); BATUTA Punho
   * Sísmico e o resto: medio (altura 0, defende em pe) */
- proj[idx].y=(l->quem==8?16:52)+l->y;
- proj[idx].altura=(l->quem==8)?1:0;
- proj[idx].vx=l->virado*FICHAS[l->quem].velProj*(forte?1.35f:1);
+ /* baixo+X: projetil rasante (y16, altura baixa, mais
+  * lento sem pagar) -- distinto do neutro medio */
+ proj[idx].y=(l->quem==8||l->espDirecao==4?16:52)+l->y;
+ proj[idx].altura=(l->quem==8||l->espDirecao==4)?1:0;
+ proj[idx].vx=l->virado*FICHAS[l->quem].velProj*
+  (forte?1.35f:l->espDirecao==4?0.9f:1);
  proj[idx].dano=(int)(FICHAS[l->quem].dEsp*(forte?1.6f:1));
  proj[idx].hitstun=l->atkHitstun+(forte?3:0);
  proj[idx].blockstun=l->atkBlockstun+(forte?2:0);
@@ -34675,7 +34875,7 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
    * dreno de guarda normais acima); no canto o pushback de
    * canto abaixo devolve ainda mais pro atacante */
   if(o->empurraoCD&&o->y==0)o->recuoVel-=dir*2.6f;
-  if(hitstop<(quebrou?8:4))hitstop=quebrou?8:4;
+  if(hitstop<(quebrou?10:4))hitstop=quebrou?10:4; /* quebra=pesado */
   /* 2026-12-21 flash da defesa tambem so sobe */
   if((quebrou?34:16)>impactoFlash)
    impactoFlash=quebrou?34:16;
@@ -34776,11 +34976,17 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
    * do super 3f, contra/puniu +1f, teto 10f; defesa ja era
    * 2f e K.O. 12f). Era tipo+dano: especial congelava 9-10f
    * e travava o ritmo do combo. */
-  {int hs=(superSeq&&o->superEtapa<SUPER_HITS)?4:
-    o->superGolpe?10:tipo==0?5:tipo==1?6:8;
+  /* PESQUISA_FRAME_DATA_2026_12_30 hitstop: leve (soco) 7,
+   * medio (chute) 10, pesado (especial/direcional/unico/
+   * garra) 12, super 14, partes do super 6 (ritmo da
+   * sequencia); contra/puniu +1, teto 16. Cancel apertado
+   * durante o hitstop entra no buffer congelado e executa
+   * depois, na janela (capturarBufferCongelado). */
+  {int hs=(superSeq&&o->superEtapa<SUPER_HITS)?6:
+    o->superGolpe?14:tipo==0?7:tipo==1?10:12;
    if(!(superSeq&&o->superEtapa<SUPER_HITS))
     hs+=(contraAtaque?1:0)+(puniu?1:0);
-   if(hs>12)hs=12;if(hs>hitstop)hitstop=hs;}
+   if(hs>16)hs=16;if(hs>hitstop)hitstop=hs;}
   /* shake/flash proporcionais ao dano (2026-12-21:
    * hierarquia de verdade -- jab nao clareia a tela
    * quase igual golpe forte -- e so SOBEM: golpe leve
@@ -34887,10 +35093,20 @@ static int receberGolpe(int idx,int dano,float emp,int tipo,
  * cancela o efeito. Batuta tenta o agarrao nos frames ativos. */
 static void golpeUnico(int idx){
  Lutador*l=&lut[idx];
- if((ocupado(l)&&!podeCancelar(l))||fase!=FASE_LUTANDO)return;
+ if((ocupado(l)&&!cancelRotaOk(l,MOV_UNICO))||
+    fase!=FASE_LUTANDO)return; /* RECOVERY_ANTI_SPAM_KOF */
  alternarAssombrado(idx);
- l->dirTipo=0;l->garraEtapa=0;l->atkTipo=POSE_ESPECIAL;l->atkAltura=0;
- iniciarGolpe(l,MOV_UNICO,POSE_ESPECIAL);somTocarPos(SOM_UNICO,l->quem,(l->x-200)/200.0f) /* AUDITORIA_SOM_DISTANCIA_2026_12_27 pan posicao */;
+ l->dirTipo=0;l->garraEtapa=0;l->atkTipo=POSE_ESPECIAL;l->atkAltura=2;
+ iniciarGolpe(l,MOV_UNICO,POSE_ESPECIAL);
+ /* ESPECIAL_DIRECOES_KOF cima+X: golpe ALTO proprio em
+  * todos (pose soco/chute, hitbox y70-118, ativo +2,
+  * recovery +2 distinta das outras direcoes; startup
+  * igual pra fechar o combo). Efeito unico de cada um
+  * (teleporte/agarrao/rima/postura/fala) segue junto. */
+ l->espDirecao=3;l->pose=POSE_SOCO;
+ l->atkActive+=2;l->atkRecovery+=2;
+ l->atkTotal+=4;l->atkTimer+=4;l->poseTimer+=4;
+ somTocarPos(SOM_UNICO,l->quem,(l->x-200)/200.0f) /* AUDITORIA_SOM_DISTANCIA_2026_12_27 pan posicao */;
  if(l->quem==0&&l->energia>=20){l->energia-=20;l->atkForte=1;}
  else if(l->quem==2&&l->energia>=20){l->energia-=20;l->atkForte=1;}
  else if(l->quem==4&&l->energia>=25){l->energia-=25;l->atkForte=1;}
@@ -34906,6 +35122,7 @@ static void golpeUnico(int idx){
   {l->armaduraTimer=l->atkStartup+l->atkActive;l->atkPendente=1;}
  else if(l->quem==10){ /* GIL Subida Limpa: anti-aereo
    * vertical curto (salta golpeando pra cima) */
+  l->pose=POSE_CHUTE;
   l->dirTipo=3;l->dirTotal=l->atkTotal;l->dirMov=6;
   l->dirVel=l->virado*2.2f;l->dirDano=13;l->dirAlcance=62;
   l->dirEmpurrao=10;l->atkAltura=2;
@@ -34916,22 +35133,34 @@ static void golpeUnico(int idx){
   l->dirTipo=3;l->dirTotal=l->atkTotal;l->dirMov=8;
   l->dirVel=l->virado*5.2f;l->dirDano=12;l->dirAlcance=60;
   l->dirEmpurrao=10;if(l->y==0){l->vy=8.5f;l->vx=0;}}
- else l->atkPendente=1;}
+ else{ /* Darkness/Piu/Joao/Rafael: upper alto com hitbox
+  * propria (antes so efeito sem dano: combo nao fechava
+  * no cima deles). Darkness bate apos o teleporte, ja
+  * virado pro rival (executarUnico); os outros avancam
+  * um passo. Efeito (rima/postura/fala) segue no startup. */
+  l->atkPendente=1;l->dirTipo=3;l->dirTotal=l->atkTotal;
+  l->dirMov=l->atkStartup+l->atkActive;
+  l->dirVel=l->quem==0?0:l->virado*2.2f;
+  l->dirDano=l->quem==0?11:l->quem==7?11:10;
+  l->dirAlcance=l->quem==0?62:60;
+  l->dirEmpurrao=l->quem==7?14:l->quem==0?12:8;}}
 static void executarUnico(int idx){
  Lutador*l=&lut[idx],*o=&lut[1-idx];
  if((l->quem==0||l->quem==2||l->quem==4)&&!l->atkForte){
   l->atkPendente=0;return;} /* sem energia: so a animacao */
  if(l->quem==0){ /* teleporte (energia ja saiu na ativacao) */
-  l->x=o->x+(o->virado>0?-44:44);soltarFaiscas(l->x,CHAO_Y-70,COL_PURPLE);
+  l->x=o->x+(o->virado>0?-44:44);
+  l->virado=o->x>l->x?1:-1; /* upper alto acerta de frente */
+  soltarFaiscas(l->x,CHAO_Y-70,COL_PURPLE);
   l->atkPendente=0;}
  else if(l->quem==7){ /* JOAO Sem Mimimi Tecnico:
    * postura seca que segura um golpe e empurra */
-  l->escudoTimer=64;l->pose=POSE_TAUNT;l->atkPendente=0;
+  l->escudoTimer=64;l->atkPendente=0; /* pose do upper fica */
   soltarFaiscas(l->x,CHAO_Y-80,C2D_Color32(125,160,200,255));}
  else if(l->quem==9){ /* RAFAEL Fala Mais: provoca
    * falando sem parar, +energia (sem cura) */
   l->energia+=26;if(l->energia>100)l->energia=100;
-  l->pose=POSE_TAUNT;l->atkPendente=0;}
+  l->atkPendente=0; /* pose do upper fica */}
  else if(l->quem==1||l->quem==2||l->quem==4||l->quem==8){
   /* agarrao indefensavel (altura 3) nos frames ativos:
    * Batuta potente lanca, Nuscas gira o rival, Mushi
@@ -34995,7 +35224,11 @@ static void executarUnico(int idx){
  * empurrao) e conferido no atualizarLutador. */
 static void golpeDirecional(int idx,int dir){
  Lutador*l=&lut[idx];
- if((ocupado(l)&&!podeCancelar(l))||fase!=FASE_LUTANDO||l->y>0)return;
+ /* COMBO_BASICO/DIRECOES_KOF: frente+X e tras+X cancelam
+  * so pela rota (soco/chute que ACERTOU na janela ou
+  * emenda da garra); whiff/defesa nunca abrem tras+X. */
+ if((ocupado(l)&&!cancelRotaOk(l,dir==1?MOV_FRENTE:MOV_TRAS))||
+    fase!=FASE_LUTANDO||l->y>0)return;
  /* 0.23.0 emenda da garra: ja esta na etapa 1/2 e tocou --
   * a proxima etapa sai sem custo novo e sem o Assombrado
   * trocar de estilo no meio da sequencia */
@@ -35007,6 +35240,7 @@ static void golpeDirecional(int idx,int dir){
  l->dirTipo=dir;l->atkTipo=POSE_ESPECIAL;l->atkAltura=0;
  l->garraEtapa=0;
  iniciarGolpe(l,dir==1?MOV_FRENTE:MOV_TRAS,POSE_ESPECIAL);
+ l->espDirecao=dir; /* 1 frente, 2 tras */
  l->espCusto=emendaGarra?-1:20; /* 0.75.0 devolve na conversao */
  l->dashTimer=l->correndo=l->segFrente=0;
  if(dir==1){ /* frente+X: avanco com dano */
@@ -35132,6 +35366,21 @@ static void golpeDirecional(int idx,int dir){
    l->dirVel=-l->virado*6.2f;l->dirDano=0;l->dirAlcance=0;
    l->dirEmpurrao=0;l->invuln=14;
    soltarFaiscas(l->x,CHAO_Y-80,COL_ORANGE);}}
+ if(dir==2){ /* ESPECIAL_DIRECOES_KOF tras+X = golpe de
+   * recuo COM dano/hitbox em todos (antes 8 deles so
+   * recuavam: combo nao fechava no tras). Pose chute
+   * pra tras (soco em Nuscas/Rafael, cujo frente ja e
+   * chute), hitbox torso y40-78, recovery da tabela
+   * MOV_TRAS (distinta de cima/baixo/frente). Postura/
+   * invuln do recuo encolhem (teto 36/8): bate e recua,
+   * nao e escudo gratis nem fuga de recovery. */
+  l->pose=(l->quem==2||l->quem==9)?POSE_SOCO:POSE_CHUTE;
+  l->atkAltura=0;
+  if(l->dirDano<9)l->dirDano=9;
+  if(l->dirAlcance<58)l->dirAlcance=58;
+  if(l->dirEmpurrao<10)l->dirEmpurrao=10;
+  if(l->escudoTimer>36)l->escudoTimer=36;
+  if(l->invuln>8)l->invuln=8;}
  l->poseTimer=l->atkTotal;
  somTocarPos(dir==1?SOM_DIRECIONAL_FRENTE:SOM_DIRECIONAL_TRAS,l->quem,(l->x-200)/200.0f) /* AUDITORIA_SOM_DISTANCIA_2026_12_27 pan posicao */;}
 /* 0.75.0 ESQUIVA ROLANDO (paridade Mobile 0.82.0):
@@ -35263,12 +35512,18 @@ static int tentarModoMax(int idx){
  * defende em pe, igual ao chute em pe) + flag empurraoCD.
  * Startup 14f, ativo 4f, recuperacao 20f, dano 9, sem custo.
  * No blockstun NAO sai: la a resposta e X = CANCELA DEFESA. */
-static int iniciarEmpurraoCD(int idx){
+static int iniciarEmpurraoCD(int idx,int conversao){
  Lutador*l=&lut[idx],*o=&lut[1-idx];
+ /* RECOVERY_ANTI_SPAM_KOF_2026_12_30: CD nao cancela golpe
+  * nenhum (whiff/defesa/acerto/recovery/esquiva/tonto): so
+  * livre, ou a conversao A/B->A+B no startup (<=6f, sem
+  * tocar) que quem chama ja conferiu. Antes o CD ignorava
+  * atkTimer e A+B repetido reiniciava o golpe sem recovery. */
  if(fase!=FASE_LUTANDO||l->hp<=0||o->hp<=0||l->y!=0||
     l->hitstun>0||l->blockstun>0||l->quedaTimer>0||
     l->quedaPendente||l->guardaQuebrada>0||l->tauntTimer>0||
-    l->puloTimer>0||l->pousoTimer>0)return 0;
+    l->puloTimer>0||l->pousoTimer>0||l->esquivaTimer>0||
+    l->tonto>0||(l->atkTimer>0&&!conversao))return 0;
  l->dirTipo=0;l->garraEtapa=0;l->atkTipo=POSE_CHUTE;
  l->atkAltura=2; /* alto, igual ao chute em pe */
  iniciarGolpe(l,MOV_CHUTE,POSE_CHUTE);
@@ -35278,6 +35533,7 @@ static int iniciarEmpurraoCD(int idx){
  l->atkTimer=l->atkTotal;l->poseTimer=l->atkTotal;
  l->atkHitstun=18;l->atkBlockstun=CD_BLOCKSTUN;
  l->atkPush=CD_EMPURRAO;l->empurraoCD=1;
+ l->comboEtapa=2; /* COMBO_BASICO_KOF: CD nao emenda normal */
  somTocarPos(l->quem==5?SOM_ALEX_CHUTE:
   l->quem==2?SOM_NUSCAS_CHUTE:
   l->quem==1?SOM_BATUTA_CHUTE:
@@ -35305,7 +35561,9 @@ static int iniciarSuper(int idx){
     l->quedaTimer>0||l->quedaPendente||l->guardaQuebrada>0||
     l->tonto>0||l->tauntTimer>0||l->puloTimer>0||
     l->pousoTimer>0||superCongelada>0)return 0;
- if(ocupado(l)&&!podeCancelar(l))return 0;
+ if(ocupado(l)&&!cancelRotaOk(l,MOV_ESPECIAL))return 0;
+ /* RECOVERY_ANTI_SPAM_KOF: super cancela soco/chute que
+  * acertou, na janela; garra termina a sequencia antes */
  l->energia-=SUPER_CUSTO;
  int sdm=l->hp*4<=hpMaxLut(idx);
  int dano=SUPER_DANO[l->quem];
@@ -36047,7 +36305,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
     /* 0.133.0 CD fecha; startup 14 arrisca contra */
     /* 0.130.0 CD startup 14 colado nao entra de
      * graca; 0.131.0 acerto limpo enche a tontura */
-    iniciarEmpurraoCD(idx);}}
+    iniciarEmpurraoCD(idx,0);}}
  /* 0.62.0 CPU SUPER: decisao ESPACADA com teto (espera
   * 5-10s entre decisoes mesmo errando a chance), so
   * livre, de perto/media distancia e com o oponente no
@@ -36826,9 +37084,14 @@ static void atualizarLutador(int idx,u32 down,u32 held){
     else if(leituraN==3)golpeDirecional(idx,2);
     else golpeUnico(idx);
     l->iaAcao=0;}}}
- /* 0.3.10 buffer de 8 frames: apertar A/B/X/Y ou cima durante
+ /* 0.3.10 buffer de botoes: apertar A/B/X/Y ou cima durante
   * golpe, hitstun, pouso ou derrapada guarda o comando e ele
-  * executa assim que liberar (ou na janela de cancelamento) */
+  * executa assim que liberar (ou na janela de cancelamento).
+  * PESQUISA_FRAME_DATA_2026_12_30: buffer 8f->5f (faixa
+  * 3-5f): apertar cedo demais no startup nao emenda mais
+  * sozinho -- o cancel pede hit-confirm na janela; aperto
+  * durante o hitstop segue guardado congelado e executa
+  * depois (capturarBufferCongelado, mesmo 5f). */
  if(humano&&fase==FASE_LUTANDO){
   alimentarSequenciaSuper(idx,held); /* 0.62.0 comando */
   /* 0.31.0 A defendendo/no blockstun arma o escape (10f) */
@@ -36896,14 +37159,14 @@ static void atualizarLutador(int idx,u32 down,u32 held){
    int segundoCd=(l->atkTipo==POSE_SOCO&&(down&KEY_B))||
     (l->atkTipo==POSE_CHUTE&&(down&KEY_A));
    if(segundoCd&&decCd<=6&&decCd<l->atkStartup&&
-      iniciarEmpurraoCD(idx)){
+      iniciarEmpurraoCD(idx,1)){ /* conversao no startup */
     bufDownF[idx]=0;bufTimerF[idx]=0;down&=~(KEY_A|KEY_B);}}
   /* 0.156.3 SOCD ultima apertada: cima apertado com
    * baixo segurado vira o vencedor e pula; soltar o
    * cima devolve o baixo (agacha) sem re-disparar */
   if(!(held&KEY_UP))down&=~KEY_UP;
   if(down&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP)){
-   bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=8; /* 0.16.0 buffer unico 8f = Mobile */}
+   bufDownF[idx]=down;bufHeldF[idx]=held;bufTimerF[idx]=5; /* buffer 5f pesquisa */}
   else if(bufTimerF[idx]>0)bufTimerF[idx]--;}
  /* 0.35.0 reversal sai no 1o frame livre, ja virado pro
   * oponente (cruzou por cima enquanto caido, acerta o lado) */
@@ -37874,8 +38137,14 @@ static void atualizarLutador(int idx,u32 down,u32 held){
     if(castigoCorre&&l->iaAcao==1)l->correndo=1;}
    if(l->iaAcao==2){if(o->x>l->x)esq=1;else dir=1;}
    if(l->iaAcao==3&&dist<58){
+    /* COMBO_BASICO_KOF: na janela a CPU so escolhe rota
+     * valida (1o normal -> outro normal; 2o -> especial) */
+    if(podeCancelar(l)){
+     if(l->comboEtapa==0&&l->atkMov==MOV_SOCO)chute=1;
+     else if(l->comboEtapa==0&&l->atkMov==MOV_CHUTE)soco=1;
+     else{esp=1;esq=dir=0;}}
     /* 0.21.0 CPU mistura baixo (soco/varrida) com medio/alto */
-    if(rand()%100<32){l->agachado=1;if(rand()%2)soco=1;else chute=1;}
+    else if(rand()%100<32){l->agachado=1;if(rand()%2)soco=1;else chute=1;}
     else if(rand()%2)soco=1;else chute=1;
     l->iaAcao=0;}
    /* CPU emenda combo no cancelamento (0.3.6, por dificuldade) */
@@ -37893,6 +38162,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
      * decisao neutra (espera zera = pode decidir; decidir
      * poe 360f de espera), chance 10/35/60%, nunca sempre */
     if(l->energia>=SUPER_CUSTO&&l->iaSuperEspera==0&&
+       l->garraEtapa==0&& /* RECOVERY_ANTI_SPAM_KOF rota */
        o->escudoTimer==0&&dist<70){ /* 0.119.0 idem cancel */
      static const int chSuperCancel[4]={10,35,60,85};
      l->iaSuperEspera=360;
@@ -38013,9 +38283,24 @@ static void atualizarLutador(int idx,u32 down,u32 held){
      else if(l->energia>=20&&sorteioCancelM<55)
       dirFrente=1;
      else if(!proj[idx].ativo){esp=1;esq=dir=0;}
-     else chute=1;} /* 0.119.0/0.120.0 chave projetil voando: disparo recusado */
+     else if(l->comboEtapa==0&&l->atkMov==MOV_SOCO)chute=1;
+     else if(l->comboEtapa==0&&l->atkMov==MOV_CHUTE)soco=1;
+     /* COMBO_BASICO_KOF: 2o normal nao emenda normal */
+     } /* 0.119.0/0.120.0 chave projetil voando: disparo recusado */
     else if(dist<60&&rand()%100<(dif==0?30:dif==1?60:dif==2?85:95)){
-     if(rand()%100<35){chute=1;soco=0;}else{soco=1;chute=0;}}}}
+     /* COMBO_BASICO_KOF: CPU respeita a rota nas duas
+      * ordens -- 1o normal emenda o outro, 2o emenda
+      * especial; nunca repete/alterna (loop infinito) */
+     if(l->comboEtapa==0&&l->atkMov==MOV_SOCO){chute=1;soco=0;}
+     else if(l->comboEtapa==0&&l->atkMov==MOV_CHUTE){
+      soco=1;chute=0;}
+     else{ /* 2o normal: fecha em qualquer direcao */
+      int fecha=rand()%100;soco=chute=0;
+      if(fecha<45){esp=1;esq=dir=0;}
+      else if(fecha<65){esp=1;baixo=1;esq=dir=0;}
+      else if(fecha<82){unico=1;esp=0;}
+      else if(l->energia>=20){dirTras=1;esp=0;}
+      else{esp=1;esq=dir=0;}}}}}
   float vel=f->vel; /* 0.24.0 sem lag/overclock */
   int cancelando=l->atkTimer>0; /* so entrou pra emendar golpe */
   /* 0.19.0 facing lock: nao vira durante golpe (nem na
@@ -38177,7 +38462,7 @@ static void atualizarLutador(int idx,u32 down,u32 held){
    int dirE=dir&&!esq?1:esq&&!dir?-1:l->virado;
    tentarEsquiva(idx,dirE);}
   else if(soco&&chute&&!baixo&&!cancelando&&l->y==0&&!l->agachado)
-   iniciarEmpurraoCD(idx);
+   iniciarEmpurraoCD(idx,0);
   /* 0.62.0 SUPER: sequencia completa + ESPECIAL com 70
    * (vale livre ou cancelando soco/chute que acertou;
    * sem 70 nao consome a sequencia e cai no golpe
@@ -38196,7 +38481,8 @@ static void atualizarLutador(int idx,u32 down,u32 held){
    {int qEsp=l->assombrado?proximoEstilo(l->quem):l->quem;
    if(proj[idx].ativo&&(qEsp==1||qEsp==7||qEsp==8))
     somTocar(SOM_MENU_ERRO,-1);
-   else{if(forte)l->energia-=50;atacar(l,POSE_ESPECIAL,forte);
+   else{if(forte)l->energia-=50;
+    atacar(l,POSE_ESPECIAL,forte?1:2); /* baixo sempre proprio */
    l->espCusto=-1;}}} /* 0.75.0 baixo nao converte */
   else if(frenteX)golpeDirecional(idx,1);
   else if(trasX)golpeDirecional(idx,2);
@@ -38572,6 +38858,22 @@ static void atualizarLutador(int idx,u32 down,u32 held){
     l->hp*4<=hpMaxLut(idx)&&(frame+idx*23)%52==0)
   somTocarPos(SOM_CORACAO,-1,(l->x-200)/200.0f);
  if(l->atkTimer>0&&--l->atkTimer==0){
+  /* RECOVERY_ANTI_SPAM_KOF_2026_12_30 whiff punivel: soco/
+   * chute no chao que nao tocou nada (nem defesa) ganha
+   * recovery extra no fim (+4 soco/+6 chute; total/pose
+   * acompanham, dec segue na recovery e a hitbox continua
+   * desligada -- sincronia startup/ativo/recovery intacta).
+   * Acerto/defesa (atkTocou) nao ganham: vantagem no bloco
+   * e cancel de hit-confirm seguem o frame data. CD/super/
+   * direcional/garra ja tem recovery longa propria. Snapshot
+   * PvP ja viaja atkTimer/atkTotal: sem campo novo. */
+  if(!l->atkTocou&&l->y==0&&l->dirTipo==0&&l->garraEtapa==0&&
+     !l->empurraoCD&&!l->superGolpe&&l->hitstun==0&&
+     l->quedaTimer==0&&!l->quedaPendente&&
+     (l->atkMov==MOV_SOCO||l->atkMov==MOV_CHUTE)){
+   int extraWhiff=l->atkMov==MOV_SOCO?4:6;
+   l->atkTimer=extraWhiff;l->atkTotal+=extraWhiff;
+   l->poseTimer+=extraWhiff;l->atkTocou=1; /* nao estende 2x */}
   if(l->tropeco&&l->y==0&&l->hitstun==0&&l->quedaTimer==0){
    /* PIU tropecou: cai de cara no fim do pandeiro */
    l->quedaTimer=42;l->pose=POSE_HIT;l->correndo=0;
@@ -38726,7 +39028,8 @@ static void treinoRegistrarInput(u32 down,u32 held){
  histTotal++;}
 /* AUDITORIA_ENTRADA_BUFFER_COMANDOS_2026_12_27: aperto
  * durante o hitstop/congelada do super entra no buffer
- * de 8f igual Mobile (evento) e R36S (capturaBuffer no
+ * (5f desde PESQUISA_FRAME_DATA_2026_12_30; era 8f igual
+ * Mobile/R36S) e R36S (capturaBuffer no
  * freeze); era perdido seco aqui, porque os returns do
  * congelamento vinham antes de atualizarLutador guardar
  * o buffer (o remoto do PvP ja acumulava em remotoDown).
@@ -38741,7 +39044,7 @@ static void capturarBufferCongelado(u32 down,u32 held){
  u32 dL,hL;traduzirControles(down,held,&dL,&hL);
  if(!(hL&KEY_UP))dL&=~KEY_UP;
  if(dL&(KEY_A|KEY_B|KEY_X|KEY_Y|KEY_UP)){
-  bufDownF[idx]=dL;bufHeldF[idx]=hL;bufTimerF[idx]=8;}}
+  bufDownF[idx]=dL;bufHeldF[idx]=hL;bufTimerF[idx]=5;}} /* 5f, executa pos-hitstop */
 static void sairAttract(int destino);
 static void atualizarLutaInterna(u32 down,u32 held){
  if(attractAtivo){ /* 0.6.0 demonstracao: botao sai, tempo acaba */
@@ -39176,7 +39479,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
   superCongelada=0;superTimerAviso=0;} /* 0.62.0 */
  if(fim>=0&&modo!=MODO_TREINO){vencedorRound=fim;
   if(lut[0].hp<=0||lut[1].hp<=0){ /* K.O. 0.17.0 */
-   if(hitstop<10)hitstop=10;
+   if(hitstop<14)hitstop=14; /* K.O. = topo pesado */
    /* 2026-12-21 K.O. e o topo da hierarquia de efeitos
     * (tipo pesado), acima de especial/chute/soco/defesa */
    soltarImpacto(ultimoContatoX,ultimoContatoY,ultimoContatoDir,
@@ -39380,7 +39683,10 @@ static void placaMenuM(float x,float y,float w,float h,int sel){
   sel?COR(250,204,21):CORA(109,40,217,200));
  triM(x+incl*0.55f,y+4,x+7,y+h-4,x,y+h-4,
   sel?COR(250,204,21):CORA(109,40,217,200));
- if(sel){float dx=x+30+((frame/10)%2)*3,dy=y+h/2;
+ if(sel){/* INTRO_MENU_FLUIDO_2026_12_30: losango
+   * desliza em seno continuo (era salto de 3px a
+   * cada 10f = tremida), padrao da virada */
+  float dx=x+30+senoT(frame/10.0f)*1.5f,dy=y+h/2;
   triM(dx,dy-8,dx+7,dy,dx,dy+8,COR(255,255,255));
   triM(dx,dy-8,dx,dy+8,dx-7,dy,COR(250,204,21));}}
 /* 0.44.0 acabamento das telas finais: corte diagonal
@@ -39399,7 +39705,7 @@ static void confeteTelaM(int n){
  for(int i=0;i<n;i++){
   float x=fmodf(i*173.3f+((i*37)%61),940)+10;
   float y=fmodf(i*97.7f+frame*(1.1f+(i%5)*0.22f),560)-10;
-  float g=(i%3)*2.0f; /* giro em degraus */
+  float g=2.0f+senoT(frame/9.0f+i*1.7f)*2.0f; /* giro continuo */
   u32 c=i%5==0?CORA(250,204,21,225):i%5==1?CORA(196,132,255,215):
    i%5==2?CORA(248,113,113,215):i%5==3?CORA(74,222,128,205):
    CORA(125,211,252,205);
@@ -39407,8 +39713,7 @@ static void confeteTelaM(int n){
   triM(x+9-g,y+3,x+11-g,y+9,x+2,y+8,c);}}
 /* raios diagonais atras do vencedor/campeao (leque limpo) */
 static void raiosVitoriaM(float cx,float cy,float raio,int alfa){
- for(int i=0;i<10;i++){float a=-2.75f+i*0.61f+
-   ((frame/24)%2)*0.03f;
+ for(int i=0;i<10;i++){float a=-2.75f+i*0.61f+senoT(frame/24.0f)*0.03f;
   triM(cx,cy,cx+cossenoT(a)*raio,cy+senoT(a)*raio,
    cx+cossenoT(a+0.16f)*raio,cy+senoT(a+0.16f)*raio,
    i%2?CORA(250,204,21,alfa):CORA(168,85,247,alfa));}}
@@ -41348,10 +41653,19 @@ static void desenharMenuTopo(void){
  elipseM(590,120,380,420,CORA(255,190,110,30));
  /* 0.161.0 proporcao uniforme no menu: todos a 330,
   * mesmo pes (era Darkness 362 x Batuta 302/Alex 296) */
- spriteT(1,0,frameIdleClip(1,11),612,540,330,1,0,1,1,COL_WHITE,0,0);
- spriteT(5,0,frameIdleClip(5,55),888,540,330,-1,0,1,1,COL_WHITE,0,0);
- spriteT(0,0,frameIdleClip(0,0),754,540,330,1,0,1,1,COL_WHITE,0,0);
- logoEmM(288,88,168); /* AUDITORIA_LOGO_MENU_2026_12_27: era 100/212, topo -6 cortado e base 206 encostava no ARCADE (y192); agora topo 4, base 172, gap 20, igual Mobile */
+ /* INTRO_MENU_FLUIDO_2026_12_30: respiracao em seno
+  * continuo (escY sobe, escX compensa, pes plantados
+  * em 540, escala estavel) + logo flutuando +-2px
+  * sem mudar de tamanho; fases desencontradas. */
+ {float r1=senoT(frame/38.0f),r2=senoT(frame/38.0f+2.1f),
+   r0=senoT(frame/38.0f+4.2f);
+  spriteT(1,0,frameIdleClip(1,11),612,540,330,1,0,
+   1.0f-r1*0.006f,1.0f+r1*0.008f,COL_WHITE,0,0);
+  spriteT(5,0,frameIdleClip(5,55),888,540,330,-1,0,
+   1.0f-r2*0.006f,1.0f+r2*0.008f,COL_WHITE,0,0);
+  spriteT(0,0,frameIdleClip(0,0),754,540,330,1,0,
+   1.0f-r0*0.006f,1.0f+r0*0.008f,COL_WHITE,0,0);}
+ logoEmM(288,88+senoT(frame/46.0f)*2.0f,168); /* AUDITORIA_LOGO_MENU_2026_12_27: era 100/212, topo -6 cortado e base 206 encostava no ARCADE (y192); agora topo 4, base 172, gap 20, igual Mobile */
  const char*itens[10]={"ARCADE","VS","TREINO",
   "DESAFIOS","SOBREVIVÊNCIA","REPLAYS","PONTUAÇÕES",
   "FICHAS","OPÇÕES","CRÉDITOS"}; /* canonico 10, igual irmas */
@@ -41514,8 +41828,11 @@ static void desenharSelecaoTopo(void){
  /* grandes de frente um pro outro, se olhando; Assombrado
   * aparece na forma padrao: sombra de olhos brilhantes */
  /* lutador inteiro em proporcao KOF, idle quadro a quadro */
- {static const float bobSel[6]={0,2,4,5,3,1};
-  float b0=bobSel[(frame/7)%6],b1=bobSel[((frame/7)+3)%6];
+ {float b0=2.5f+2.5f*senoT(frame/6.7f),
+   b1=2.5f+2.5f*senoT(frame/6.7f+3.1416f);
+  /* INTRO_MENU_FLUIDO_2026_12_30: bob em seno
+   * continuo mesmo periodo/amplitude do degrau
+   * antigo (0..5 a cada 7f), sem salto de dy/escala */
   float e0=1.0f+b0*0.004f,e1=1.0f+b1*0.004f;
   if(selJogador==IDX_ASSOMBRADO)
    sombraChefaoM(138,492-b0,392,1,1,e0,0,0,skinJogador,255);
@@ -42288,8 +42605,9 @@ static void desenharComandosTopo(void){
  snprintf(dyn1[0],96,"%s soco · %s chute · %s especial · %s provocação",
   botaoDaAcao(CTL_SOCO),botaoDaAcao(CTL_CHUTE),
   botaoDaAcao(CTL_ESP),botaoDaAcao(CTL_TAUNT));
- snprintf(dyn1[1],96,"Baixo+%s forte (50) · %s MAX +15%%/8s (50)",
-  botaoDaAcao(CTL_ESP),botaoDaAcao(CTL_MAX));
+ snprintf(dyn1[1],96,
+  "Combo fecha no especial direção · baixo+%s MAX +15%% (50)",
+  botaoDaAcao(CTL_TAUNT));
  /* 0.75.0 CD+cancela fundidos pra esquiva caber */
  snprintf(dyn1[2],96,"%s+%s/%s CD derruba · blockstun %s cancela (30)",
   botaoDaAcao(CTL_SOCO),botaoDaAcao(CTL_CHUTE),
@@ -42315,9 +42633,10 @@ static void desenharComandosTopo(void){
  char dyn2[3][96];
  /* 0.64.0 linhas fundidas sem perder ensino pra caber
   * os 6 nomes canonicos do SUPER (Mobile/R36S) */
- snprintf(dyn2[0],96,"%s neutro · baixo+%s forte (50) · cima+%s único",
+ snprintf(dyn2[0],96,
+  "%s neutro · baixo+%s rasteira · cima+%s alto · frente/trás+%s (20)",
   botaoDaAcao(CTL_ESP),botaoDaAcao(CTL_ESP),
-  botaoDaAcao(CTL_ESP));
+  botaoDaAcao(CTL_ESP),botaoDaAcao(CTL_ESP));
  snprintf(dyn2[1],96,"Escape agarrão: %s defendendo · Rolamento: %s caído",
   botaoDaAcao(CTL_SOCO),botaoDaAcao(CTL_CHUTE));
  snprintf(dyn2[2],96,"Reversal: %s caído · Rec. aérea: %s · cruzado: longe",
@@ -44478,16 +44797,16 @@ static void plateiaShowM(float t,float camY,int frente){
    0.98f+((i*29)%10)*0.03f;
   float baseY=(frente?572.0f:502.0f)+oy;
   float bob,lean=0;
-  if(!reagindo){
-   /* ola viajando da esquerda pra direita + pulo */
-   bob=fabsf(senoT(t*7.0f-px*0.011f+i*0.7f))
-    *(frente?11.0f:8.0f);
-   lean=senoT(t*7.0f+i*1.3f)*3.0f;}
-  else{
-   bob=susto*(frente?17.0f:12.0f)
-    +senoT(t*2.2f+i*1.7f)*2.0f;
-   px+=(px<480?-1.0f:1.0f)*susto*11.0f;
-   lean=(px<480?-1.0f:1.0f)*assenta*4.0f;}
+  /* INTRO_MENU_FLUIDO_2026_12_30: mistura festa->
+   * susto em 0,45s (assenta), sem corte de bob/lean */
+  {float bobFesta=fabsf(senoT(t*7.0f-px*0.011f+i*0.7f))
+     *(frente?11.0f:8.0f);
+   float bobSusto=susto*(frente?17.0f:12.0f)
+     +senoT(t*2.2f+i*1.7f)*2.0f;
+   bob=bobFesta*(1-assenta)+bobSusto*assenta;
+   lean=senoT(t*7.0f+i*1.3f)*3.0f*(1-assenta)
+     +(px<480?-1.0f:1.0f)*assenta*4.0f;
+   if(reagindo)px+=(px<480?-1.0f:1.0f)*susto*11.0f;}
   float hy=baseY-50*esc-bob;
   float hx=px+lean+(reagindo?
    (px<480?4.0f:-4.0f)*assenta:0);
@@ -44613,7 +44932,9 @@ static void desenharIntroTopo(void){
    static const int cycFundo[4]={FR_TAUNT,FR_VITORIA2,
     FR_TAUNT2,FR_IDLE3};
    for(int k=0;k<4;k++){float fx=posFundo[k];
-    float pulaF=t<=3.4f?fabsf(senoT(t*6.4f+k*2.1f))*9:0;
+    float fadeF=(3.4f-t)/0.25f;if(fadeF<0)fadeF=0;
+    if(fadeF>1)fadeF=1;
+    float pulaF=fabsf(senoT(t*6.4f+k*2.1f))*9*fadeF;
     int poseF=t<=3.4f?cycFundo[((int)(t*3.2f+k*1.3f))%4]:
      ((int)(t*2.4f+k)%2?FR_IDLE3:FR_IDLE2);
     elipseM(fx-40,chao-12,80,11,CORA(0,0,0,110));
@@ -44656,20 +44977,23 @@ static void desenharIntroTopo(void){
    if(recuo>1)recuo=1;
    recuo=(1-(1-recuo)*(1-recuo))*16;}
   for(int k=0;k<4;k++){float ax=ax4[k];
-   float axDraw=ax+(curtindo?
-    senoT(t*3.5f+k*1.7f)*5.0f:
-    (ax<480?-recuo:recuo));
+   /* INTRO_MENU_FLUIDO_2026_12_30: mistura continua
+    * festa->susto pelo recuo (era corte seco em
+    * t=3,35 com salto de posicao/bob/inclinacao) */
+   float mistura=curtindo?0:recuo/16.0f;
+   float axDraw=ax+senoT(t*3.5f+k*1.7f)*5.0f*(1-mistura)
+    +(ax<480?-recuo:recuo)*mistura;
    elipseM(axDraw-52,chao-5,104,14,CORA(0,0,0,130));
    int poseAmigo=curtindo?
     cycFesta[k][((int)(t*festaVel[k])+k)%6]:
     cycPreoc[k][((int)(t*(2.0f+k*0.5f))+k)%3];
-   float bobFesta=curtindo?
-    fabsf(senoT(t*festaFreq[k]+k*1.7f))*festaAmp[k]:
-    fabsf(senoT(t*3.0f+k*2.1f))*2.5f;
-   float inclina=curtindo?
-    senoT(t*festaFreq[k]+k*1.7f)*(k==3?9.0f:6.0f):
-    (ax<480?-9.0f:9.0f)*(recuo/16.0f)
-    +senoT(t*11.0f+k*3.0f)*1.6f;
+   float bobFesta=fabsf(senoT(t*festaFreq[k]+k*1.7f))
+     *festaAmp[k]*(1-mistura)
+    +fabsf(senoT(t*3.0f+k*2.1f))*2.5f*mistura;
+   float inclina=senoT(t*festaFreq[k]+k*1.7f)
+     *(k==3?9.0f:6.0f)*(1-mistura)
+    +((ax<480?-9.0f:9.0f)*mistura
+    +senoT(t*11.0f+k*3.0f)*1.6f*mistura);
    spriteT(amigos[k],0,poseAmigo,
     axDraw,chao+4-bobFesta,218,ax<480?1:-1,0,1,1,
     COL_WHITE,0,inclina);
@@ -44716,11 +45040,24 @@ static void desenharIntroTopo(void){
    impacto=senoT(d*3.1416f)*24.0f;}
   float bobMushi=t<3.35f?fabsf(senoT(t*7.0f+4.0f))*10.0f:
    impacto;
-  float inclAlex=t<2.2f?senoT(t*8.0f)*7.0f:
-   t<3.1f?9.0f:t<3.35f?-7.0f:t<3.8f?15.0f:
-   t<4.2f?4.0f:0;
-  float inclMushi=t<3.35f?senoT(t*7.0f+4.0f)*6.0f:
-   t<4.2f?13.0f:senoT(t*5.0f)*4.0f;
+  /* inclinacao interpolada nas viradas de pose
+   * (antecipa -7 -> soco 15 -> assenta), sem snap */
+  float inclAlex;
+  {static const float segT[5]={2.2f,3.1f,3.35f,3.8f,4.2f};
+   static const float segV[6]={0,9,-7,15,4,0};
+   inclAlex=segV[5];
+   for(int sg=0;sg<5;sg++)if(t<segT[sg]+0.12f){
+    float f=(t-(segT[sg]-0.12f))/0.24f;
+    if(f<0)f=0;if(f>1)f=1;f=f*f*(3-2*f);
+    float de=sg==0?senoT(t*8.0f)*7.0f:segV[sg];
+    inclAlex=de+(segV[sg+1]-de)*f;break;}}
+  float inclMushi;
+  {float f1=(t-3.23f)/0.24f;if(f1<0)f1=0;if(f1>1)f1=1;
+   f1=f1*f1*(3-2*f1);
+   float f2=(t-4.08f)/0.24f;if(f2<0)f2=0;if(f2>1)f2=1;
+   f2=f2*f2*(3-2*f2);
+   inclMushi=senoT(t*7.0f+4.0f)*6.0f*(1-f1)
+    +13.0f*f1*(1-f2)+senoT(t*5.0f)*4.0f*f2;}
   spriteT(5,0,poseAlex,alexX,chao+4-bobAlex,218,1,0,1,1,
    COL_WHITE,0,inclAlex);
   spriteT(4,0,poseMushi,mushiX,chao+4-bobMushi,218,-1,0,1,1,

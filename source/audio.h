@@ -182,11 +182,21 @@ enum { SOM_PASSO,SOM_PULO,SOM_POUSO,SOM_QUEDA,SOM_DASH,
        SOM_NARRADOR_COMBO3, /* 3: meio entediado, descendo */
        SOM_NARRADOR_COMBO7 }; /* 7+: muito empolgado */
 
-/* musicas: 0 tema de menu, 1 Usina do Metal, 2 Corredor do
- * Terror, 3 Treino, 4 Praca da Turma (0.73.0; mesma
- * numeracao de cenarioAtual) */
+/* musicas: mesma numeracao de cenarioAtual (1..7) +
+ * 0 menu. MUSICA_CENARIOS_2026_12_30: uma faixa
+ * ORIGINAL sintetizada por cenario (metal/rock n
+ * roll, sem asset oficial/copiado), troca ao entrar
+ * no cenario via audioAtualizar(cenarioAtual);
+ * so a faixa atual fica no heap linear (leve Old).
+ * 1 Usina metal, 2 Chatuba metal sombrio, 3 Praca
+ * manha rock n roll, 4 Praca tarde riff melodico,
+ * 5 Bar Amarelinho boogie, 6 Garage grind/punk,
+ * 7 Praca noite metal melodico. Nomes TERROR/
+ * TREINO mantidos (IDs antigos de save/replay). */
 enum { MUSICA_MENU=0,MUSICA_USINA=1,MUSICA_TERROR=2,
-       MUSICA_TREINO=3,MUSICA_PRACA=4 };
+       MUSICA_TREINO=3,MUSICA_PRACA=4,
+       MUSICA_AMARELINHO=5,MUSICA_GARAGE=6,
+       MUSICA_PRACA_NOITE=7 };
 
 void audioInit(void);   /* guarda DSP: falhou = mudo, sem crash */
 void audioExit(void);

@@ -146,7 +146,7 @@ static int proximoCanal=1;
 static u64 canalFim[CANAIS_EFEITO]; /* tick em que libera */
 static int canalPrio[CANAIS_EFEITO]; /* 0.45.0 prioridade */
 static ndspWaveBuf waveMusica,waveEfeito[CANAIS_EFEITO];
-static Som musicas[5]; /* 0.73.0 +praca */
+static Som musicas[8]; /* 2026-12-30 menu+7 cenarios, 1 por vez */
 static Som efeitosGerais[13];        /* SOM_PASSO..SOM_TAUNT genericos */
 static Som motivos[12][6]; /* esp/unico/taunt/frente/tras/selecao */
 static Som selecaoSombra; /* 0.45.0 assinatura do Assombrado */
@@ -1625,44 +1625,49 @@ static void renderizarMusica(int qual){
    bumbo(&r,b*16*passo2+i*passo2,0.38f);}
  musicas[MUSICA_USINA]=fecharRender(&r);return;}
  if(qual==MUSICA_TERROR){
- /* CORREDOR DO TERROR: drone menor tenso, coracao e pingos, 12 s */
- r=abrirRender(12.0f,403);
- tom(&r,0,12.0f,freqMidi(38),freqMidi(38),0.30f,ONDA_SENO,2.5f,0.02f,0,0);
- tom(&r,0,12.0f,freqMidi(45)+0.4f,freqMidi(45)+0.4f,0.16f,
-     ONDA_TRI,3.0f,0.02f,0,0);
- tom(&r,0,12.0f,freqMidi(51),freqMidi(51),0.07f,ONDA_SENO,4.0f,0.02f,0,0);
- ruido(&r,0,12.0f,0.10f,0.015f,0,3.5f,0.03f); /* vento no corredor */
- for(i=0;i<4;i++){bumbo(&r,i*3.0f,0.55f);bumbo(&r,i*3.0f+0.38f,0.38f);}
- tomMidi(&r,2.1f,2.2f,74,0.09f,ONDA_TRI,0.01f,2.2f);
- tomMidi(&r,7.4f,2.2f,75,0.09f,ONDA_TRI,0.01f,2.2f);
- tomMidi(&r,10.2f,1.6f,69,0.07f,ONDA_TRI,0.01f,2.6f);
- /* 0.4.0 camada: piano esparso menor + pulso sub */
- tomMidi(&r,4.4f,1.8f,62,0.08f,ONDA_TRI,0.002f,3.0f);
- tomMidi(&r,5.6f,1.8f,61,0.07f,ONDA_TRI,0.002f,3.0f);
- tomMidi(&r,8.8f,2.0f,57,0.08f,ONDA_TRI,0.002f,2.6f);
- for(i=0;i<8;i++)tom(&r,i*1.5f+0.75f,0.5f,41,36,0.22f,
-                     ONDA_SENO,0.01f,6.0f,0,0);
+ /* CHATUBA DE MESQUITA (2026-12-30): metal sombrio
+  * ORIGINAL do chefao -- riff grave em galope sobre
+  * drone/sino esparso (clima do antigo Terror sem
+  * virar so drone), 132 bpm, 4 compassos. */
+ r=abrirRender(4.0f*60.0f/132.0f*4.0f,403);
+ tom(&r,0,7.27f,freqMidi(38),freqMidi(38),0.16f,ONDA_SENO,1.5f,0.05f,0,0);
+ tomMidi(&r,2.7f,1.8f,74,0.06f,ONDA_TRI,0.01f,2.2f);
+ tomMidi(&r,6.1f,1.1f,69,0.05f,ONDA_TRI,0.01f,2.6f);
+ {static const int raizes[4]={38,38,41,36};
+  static const int riff[16]={0,0,12,0,0,0,10,0,
+   0,0,12,0,13,12,10,8};
+  float passo=60.0f/132.0f/4.0f;
+  for(b=0;b<4;b++){float t0=b*16*passo;
+   for(i=0;i<16;i++){float t=t0+i*passo;
+    int nota=raizes[b]+riff[i];
+    tomMidi(&r,t,passo*0.96f,nota,0.30f,ONDA_GUITARRA,0.002f,18.0f);
+    tomMidi(&r,t,passo*0.96f,nota+7,0.18f,ONDA_GUITARRA,0.002f,18.0f);
+    if(i%2==0)tomMidi(&r,t,passo*1.8f,raizes[b]-12,0.15f,
+                      ONDA_SERRA,0.003f,9.0f);
+    if(i%4==0||i==14)bumbo(&r,t,0.72f);
+    if(i==4||i==12)caixaBateria(&r,t,0.36f);
+    chimbal(&r,t,i%2?0.07f:0.045f);}}}
  musicas[MUSICA_TERROR]=fecharRender(&r);return;}
  if(qual==MUSICA_TREINO){
- /* TREINO: arpejo synth quadrado C-Am-F-G, 120 bpm, 4 compassos */
- r=abrirRender(8.0f,404);
- {static const int raiz[4]={48,45,41,43};
-  static const int forma[4][4]={{0,4,7,12},{0,3,7,12},{0,4,7,12},{0,4,7,12}};
-  static const int padrao[8]={0,1,2,3,2,1,2,3};
-  for(b=0;b<4;b++){float t0=b*2.0f;
-   for(i=0;i<16;i++){float t=t0+i*0.125f;
-    tomMidi(&r,t,0.13f,raiz[b]+12+forma[b][padrao[i%8]],0.11f,
-            ONDA_QUADRADA,0.003f,13.0f);
-    if(i%4==0)bumbo(&r,t,0.55f);
-    if(i%4==2)ruido(&r,t,0.04f,0.06f,0.65f,1,0.001f,55.0f);
-    if(i%2==0)tomMidi(&r,t,0.24f,raiz[b]-12,0.20f,
-                      ONDA_SENO,0.005f,6.0f);}}}
- /* 0.4.0 camada: palmas no contratempo + baixo oitavado */
- {static const int raizT[4]={48,45,41,43};
-  for(b=0;b<4;b++)for(i=0;i<4;i++){
-   ruido(&r,b*2.0f+i*0.5f+0.25f,0.09f,0.16f,0.55f,1,0.001f,26.0f);
-   tomMidi(&r,b*2.0f+i*0.5f+0.25f,0.20f,raizT[b],0.12f,
-           ONDA_SENO,0.003f,10.0f);}}
+ /* PRACA DA ROLDAO MANHA (2026-12-30): rock n roll
+  * ORIGINAL ensolarado (era arpejo synth do Treino)
+  * -- riff em colcheias A-D-A-E, baixo andando,
+  * bumbo/caixa classicos, 152 bpm, 4 compassos. */
+ r=abrirRender(4.0f*60.0f/152.0f*4.0f,404);
+ {static const int raizes[4]={45,50,45,52};
+  static const int riff[8]={0,12,10,12,15,12,10,7};
+  static const int baixo[4]={0,4,7,9};
+  float passo=60.0f/152.0f/2.0f; /* colcheia */
+  for(b=0;b<4;b++){float t0=b*8*passo;
+   for(i=0;i<8;i++){float t=t0+i*passo;
+    int nota=raizes[b]+riff[i];
+    tomMidi(&r,t,passo*0.94f,nota,0.24f,ONDA_GUITARRA,0.003f,11.0f);
+    tomMidi(&r,t,passo*0.94f,nota+7,0.11f,ONDA_GUITARRA,0.003f,11.0f);
+    if(i%2==0)tomMidi(&r,t,passo*1.9f,raizes[b]-12+baixo[i/2],
+                      0.19f,ONDA_TRI,0.004f,6.0f);
+    if(i==0||i==4)bumbo(&r,t,0.66f);
+    if(i==2||i==6)caixaBateria(&r,t,0.34f);
+    chimbal(&r,t,i%2?0.09f:0.06f);}}}
  musicas[MUSICA_TREINO]=fecharRender(&r);return;}
  if(qual==MUSICA_PRACA){
  /* PRACA DA TURMA (0.73.0, paridade Mobile 0.80.0):
@@ -1690,7 +1695,71 @@ static void renderizarMusica(int qual){
    tomMidi(&r,t0,4.0f,62,0.040f,ONDA_SENO,0.6f,0.4f);
    tomMidi(&r,t0,4.0f,65,0.035f,ONDA_SENO,0.6f,0.4f);
    tomMidi(&r,t0+2.0f,2.0f,58,0.035f,ONDA_SENO,0.5f,0.5f);}}
- musicas[MUSICA_PRACA]=fecharRender(&r);}}
+ musicas[MUSICA_PRACA]=fecharRender(&r);return;}
+ if(qual==MUSICA_AMARELINHO){
+ /* BAR AMARELINHO (2026-12-30): boogie/rock de bar
+  * ORIGINAL com shuffle (colcheia torta), E-A-E-B,
+  * 138 bpm, 4 compassos; baixo andando atras. */
+ r=abrirRender(4.0f*60.0f/138.0f*4.0f,406);
+ {static const int raizes[4]={40,45,40,47};
+  static const int riff[16]={0,0,7,0,9,0,7,0,
+   10,9,7,5,3,2,0,-2};
+  static const int baixo[4]={0,4,7,4};
+  float passo=60.0f/138.0f/2.0f;
+  for(b=0;b<4;b++){float t0=b*8*passo;
+   for(i=0;i<8;i++){float t=t0+i*passo+(i%2?0.035f:0);
+    int nota=raizes[b]+riff[b%2?i+8:i];
+    tomMidi(&r,t,passo*0.92f,nota+12,0.23f,ONDA_GUITARRA,0.003f,12.0f);
+    tomMidi(&r,t,passo*0.92f,nota+19,0.10f,ONDA_GUITARRA,0.003f,12.0f);
+    if(i%2==0)tomMidi(&r,t0+i*passo,passo*1.9f,
+                      raizes[b]-12+baixo[i/2]+12,0.17f,
+                      ONDA_TRI,0.004f,6.0f);
+    if(i==0||i==4)bumbo(&r,t0+i*passo,0.62f);
+    if(i==2||i==6)caixaBateria(&r,t0+i*passo,0.32f);
+    chimbal(&r,t,i%2?0.08f:0.05f);}}}
+ musicas[MUSICA_AMARELINHO]=fecharRender(&r);return;}
+ if(qual==MUSICA_GARAGE){
+ /* GARAGE GRINDHOUSE (2026-12-30): grind/punk
+  * ORIGINAL do Batuta -- riff cromatico curto em
+  * semicolcheia, bumbo dobrado, 176 bpm, 4
+  * compassos; loop curto = leve no Old. */
+ r=abrirRender(4.0f*60.0f/176.0f*4.0f,407);
+ {static const int raizes[4]={41,41,39,38};
+  static const int riff[16]={0,0,0,1,0,0,0,3,
+   0,0,0,1,6,5,3,1};
+  float passo=60.0f/176.0f/4.0f;
+  for(b=0;b<4;b++){float t0=b*16*passo;
+   for(i=0;i<16;i++){float t=t0+i*passo;
+    int nota=raizes[b]+riff[i];
+    tomMidi(&r,t,passo*0.96f,nota,0.29f,ONDA_GUITARRA,0.002f,20.0f);
+    tomMidi(&r,t,passo*0.96f,nota+7,0.17f,ONDA_GUITARRA,0.002f,20.0f);
+    if(i%2==0){bumbo(&r,t,0.58f);
+     tomMidi(&r,t,passo*1.8f,raizes[b]-12,0.14f,
+             ONDA_SERRA,0.003f,10.0f);}
+    if(i==4||i==12)caixaBateria(&r,t,0.38f);
+    chimbal(&r,t,0.05f);}}}
+ musicas[MUSICA_GARAGE]=fecharRender(&r);return;}
+ if(qual==MUSICA_PRACA_NOITE){
+ /* PRACA DA ROLDAO NOITE (2026-12-30): metal
+  * melodico ORIGINAL noturno -- riff menor em
+  * colcheias com lead na 2a metade, 120 bpm,
+  * 4 compassos, baixo em seminimas. */
+ r=abrirRender(8.0f,408);
+ {static const int riff[16]={50,50,53,57,55,53,52,50,
+   48,48,51,55,58,55,53,50};
+  for(b=0;b<2;b++)for(i=0;i<16;i++){float t=b*4.0f+i*0.25f;
+   tomMidi(&r,t,0.24f,riff[i],0.25f,ONDA_GUITARRA,0.003f,9.0f);
+   tomMidi(&r,t,0.24f,riff[i]+7,0.12f,ONDA_GUITARRA,0.003f,9.0f);
+   if(b)tomMidi(&r,t,0.23f,riff[i]+12,0.10f,ONDA_SERRA,0.004f,8.0f);
+   if(i%4==0)tomMidi(&r,t,0.95f,riff[i]-12,0.18f,
+                     ONDA_TRI,0.005f,4.0f);
+   if(i%8==0||i%8==6)bumbo(&r,t,0.60f);
+   if(i%8==4)caixaBateria(&r,t,0.33f);
+   chimbal(&r,t,i%2?0.08f:0.05f);}
+  tomMidi(&r,0,4.0f,62,0.035f,ONDA_SENO,0.8f,0.4f);
+  tomMidi(&r,4.0f,4.0f,58,0.035f,ONDA_SENO,0.8f,0.4f);}
+ musicas[MUSICA_PRACA_NOITE]=fecharRender(&r);}}
+
 
 /* ---------- NDSP ---------- */
 static int dspDisponivel(void){
@@ -1761,7 +1830,7 @@ void audioExit(void){
  ndspChnWaveBufClear(CANAL_MUSICA);
  for(int i=0;i<CANAIS_EFEITO;i++)ndspChnWaveBufClear(1+i);
  ndspExit();
- for(int i=0;i<5;i++)if(musicas[i].buf)linearFree(musicas[i].buf); /* 0.73.0 */
+ for(int i=0;i<8;i++)if(musicas[i].buf)linearFree(musicas[i].buf);
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
  for(int q=0;q<12;q++)for(int i=0;i<6;i++) /* 0.185.0 12 */
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
@@ -1809,14 +1878,14 @@ void audioAtualizar(int musicaDesejada,int som,int musica){
  somLigado=som;musicaLigada=musica;
  if(!audioOk)return;
  int desejada=musicaLigada?musicaDesejada:-1;
- if(desejada>4)desejada=0; /* 0.73.0 praca */
+ if(desejada>7)desejada=0; /* 2026-12-30 cenarios 1..7 tem faixa propria */
  if(desejada==musicaAtual)return;
  ndspChnWaveBufClear(CANAL_MUSICA);
  musicaAtual=desejada;
  /* 0.154.0 libera as outras faixas e renderiza so a
   * desejada (economia linear; se faltar memoria a
   * faixa fica muda sem crash e tenta na proxima troca) */
- for(int i=0;i<5;i++)if(i!=desejada&&musicas[i].buf){
+ for(int i=0;i<8;i++)if(i!=desejada&&musicas[i].buf){
   linearFree(musicas[i].buf);musicas[i].buf=NULL;musicas[i].n=0;}
  if(desejada>=0&&!musicas[desejada].buf)
   renderizarMusica(desejada);
