@@ -17733,7 +17733,7 @@ static const ClipQuadro CLIP_ALEX_SOCO_TICK_Q[14]={
  CQ(FR_XA7_01,1,0,0,100,100,0,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_ALEX_CHUTE_TICK_Q[23]={
  CQ(FR_XA16_03,1,-2,1,98,99,-6,0,-15,13,2,136,0,0,0,0),
- CQ(FR_XA4_21,1,-3,1,97,99,-7,0,-15,12,2,135,0,0,0,0),
+ CQ(FR_XA5_21,1,-3,1,97,99,-7,0,-15,12,2,135,0,0,0,0),
  CQ(FR_XA22_03,1,-3,2,97,98,-9,0,-15,12,2,135,0,0,0,0),
  CQ(FR_XA22_02,1,-4,2,96,98,-10,0,-15,12,2,135,0,0,0,0),
  CQ(FR_XA3_10,1,-5,2,95,98,-11,0,-15,12,2,135,0,0,0,0),
@@ -17744,12 +17744,12 @@ static const ClipQuadro CLIP_ALEX_CHUTE_TICK_Q[23]={
  CQ(FR_XA19_14,1,10,-2,105,101,14,1,-13,15,2,136,0,0,0,0),
  CQ(FR_XA18_05,1,6,0,102,100,8,1,-14,14,2,137,0,0,0,0),
  CQ(FR_XA7_07,1,5,1,102,101,7,0,-14,14,2,137,0,0,0,0),
- CQ(FR_XA4_17,1,5,1,101,99,6,0,-14,14,2,137,0,0,0,0),
+ CQ(FR_XA5_05,1,5,1,101,99,6,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA5_07,1,4,1,101,98,5,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA2_18,1,4,2,101,99,4,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA7_05,1,3,1,100,101,4,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA4_18,1,3,1,100,100,3,0,-14,14,2,137,0,0,0,0),
- CQ(FR_XA4_19,1,3,2,100,99,3,0,-14,14,2,137,0,0,0,0),
+ CQ(FR_XA5_07,1,3,2,100,99,3,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA7_04,1,2,0,101,100,2,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA3_09,1,2,0,101,101,2,0,-14,14,2,138,0,0,0,0),
  CQ(FR_XA17_00,1,1,0,100,101,1,0,-14,14,2,138,0,0,0,0),
@@ -17758,12 +17758,12 @@ static const ClipQuadro CLIP_ALEX_CHUTE_TICK_Q[23]={
 static const ClipQuadro CLIP_ALEX_AVANCO_TICK_Q[25]={
  CQ(FR_XA7_23,1,1,1,98,99,-6,0,-15,13,2,136,0,0,0,0),
  CQ(FR_XA7_09,1,0,1,97,99,-8,0,-15,12,2,136,0,0,0,0),
- CQ(FR_XA4_05,1,-1,2,97,98,-9,0,-15,12,2,136,0,0,0,0),
+ CQ(FR_XA5_13,1,-1,2,97,98,-9,0,-15,12,2,136,0,0,0,0),
  CQ(FR_XA7_08,1,-46,2,96,98,-11,0,-15,12,2,136,0,0,0,0),
  CQ(FR_XA16_05,1,-47,2,95,98,-12,0,-15,12,2,136,0,0,0,0),
  CQ(FR_XA4_00,1,-47,3,95,97,-14,0,-16,11,2,134,0,0,0,0),
  CQ(FR_XA16_00,1,-48,3,62,97,-15,0,-16,11,2,134,0,0,0,0),
- CQ(FR_XA4_01,1,37,1,78,99,15,1,-12,17,2,136,0,0,0,0),
+ CQ(FR_XA5_13,1,37,1,78,99,15,1,-12,17,2,136,0,0,0,0),
  CQ(FR_XA3_16,1,39,0,78,100,17,1,-12,17,2,136,0,0,0,0),
  CQ(FR_XA4_14,1,40,0,78,100,16,1,-11,18,2,135,0,0,0,0),
  CQ(FR_XA5_12,1,40,1,78,99,15,1,-11,18,2,135,0,0,0,0),
@@ -17771,7 +17771,7 @@ static const ClipQuadro CLIP_ALEX_AVANCO_TICK_Q[25]={
  CQ(FR_XA3_08,1,38,2,78,98,12,1,-13,15,2,136,0,0,0,0),
  CQ(FR_XA4_02,1,20,2,92,98,8,1,-14,14,2,137,0,0,0,0),
  CQ(FR_XA5_18,1,19,3,92,99,7,0,-14,14,2,137,0,0,0,0),
- CQ(FR_XA4_03,1,18,1,92,99,6,0,-14,14,2,137,0,0,0,0),
+ CQ(FR_XA5_13,1,18,1,92,99,6,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA2_23,1,13,1,94,98,5,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA5_13,1,13,2,94,99,4,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA5_19,1,12,0,94,101,4,0,-14,14,2,137,0,0,0,0),
@@ -17793,7 +17793,7 @@ static const ClipQuadro CLIP_ALEX_COSTAS_TICK_Q[22]={
  CQ(FR_AD_CORTE,1,39,0,78,100,16,1,-11,18,2,135,0,0,0,0),
  CQ(FR_XA10_01,1,38,1,78,99,14,1,-13,15,2,136,0,0,0,0),
  CQ(FR_XA7_13,1,37,1,78,99,12,1,-13,15,2,136,0,0,0,0),
- CQ(FR_XA4_07,1,19,2,92,98,8,1,-14,14,2,137,0,0,0,0),
+ CQ(FR_XA5_09,1,19,2,92,98,8,1,-14,14,2,137,0,0,0,0),
  CQ(FR_XA4_06,1,18,3,92,99,7,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA5_08,1,18,1,92,99,6,0,-14,14,2,137,0,0,0,0),
  CQ(FR_XA3_13,1,13,1,94,98,5,0,-14,14,2,137,0,0,0,0),
@@ -18038,7 +18038,7 @@ static const ClipQuadro CLIP_ALEX_ENTRADA_TICK_Q[75]={
  CQ(FR_VAR_ASSIN8,1,-8,-4,66,103,5,0,-14,14,2,140,0,0,0,0),
  CQ(FR_AD_CORTE,1,-8,-4,66,102,5,0,-14,14,2,140,0,0,0,0),
  CQ(FR_XA4_04,1,-8,-3,66,101,5,0,-14,14,2,140,0,0,0,0),
- CQ(FR_XA4_13,1,-8,-3,66,101,4,0,-14,14,2,140,0,0,0,0),
+ CQ(FR_XA5_03,1,-8,-3,66,101,4,0,-14,14,2,140,0,0,0,0),
  CQ(FR_VAR_ASSIN8,1,-8,-2,66,100,4,0,-14,14,2,140,0,0,0,0),
  CQ(FR_AD_CORTE,1,28,-2,78,99,4,0,-14,14,2,140,0,0,0,0),
  CQ(FR_VAR_ASSIN2,1,28,-2,78,100,4,0,-14,14,2,140,0,0,0,0),
@@ -18355,7 +18355,7 @@ static const ClipQuadro CLIP_ALEX_ROLAMENTO_TICK_Q[18]={
 static const ClipQuadro CLIP_ALEX_REC_AEREA_TICK_Q[18]={
  CQ(FR_CAIR_TOMBANDO,1,-10,0,97,102,-14,0,-14,13,6,135,0,0,0,0),
  CQ(FR_XA18_15,1,-11,1,97,99,-9,0,-14,14,5,135,0,0,0,0),
- CQ(FR_XA4_15,1,-10,1,97,99,-7,0,-14,14,5,135,0,0,0,0),
+ CQ(FR_XA5_01,1,-10,1,97,99,-7,0,-14,14,5,135,0,0,0,0),
  CQ(FR_CAIR,1,-9,1,97,98,-5,0,-14,14,5,134,0,0,0,0),
  CQ(FR_XA11_20,1,-7,0,95,101,-2,0,-14,14,5,134,0,0,0,0),
  CQ(FR_PULAR2,1,-5,1,93,103,1,0,-13,14,7,137,0,0,0,0),
@@ -18516,7 +18516,7 @@ static const ClipQuadro CLIP_ALEX_APANHAR_TICK_Q[20]={
  CQ(FR_XA19_09,1,-2,1,98,99,-2,0,-14,13,2,135,0,0,0,0),
  CQ(FR_XA21_21,1,-2,1,98,99,-1,0,-14,13,2,136,0,0,0,0),
  CQ(FR_IDLE2,1,-1,1,99,99,-1,0,-14,14,2,137,0,0,0,0),
- CQ(FR_XA4_23,1,-1,1,99,98,-1,0,-14,14,2,137,0,0,0,0),
+ CQ(FR_XA5_19,1,-1,1,99,98,-1,0,-14,14,2,137,0,0,0,0),
  CQ(FR_IDLE,1,-1,0,100,100,-2,0,-14,14,2,138,0,0,0,0)};
 static const ClipQuadro CLIP_ALEX_APANH_AGACH_TICK_Q[20]={
  CQ(FR_AGACHAR,1,-4,3,101,95,-7,0,-15,11,2,134,0,0,0,0),
@@ -29163,7 +29163,7 @@ static const VarPose VARIANTES_POSES[2124]={
 {5,CLIP_SOCO,0,0,FR_XA17_04},
 {5,CLIP_SOCO,1,0,FR_XA5_18},
 {5,CLIP_SOCO,2,0,FR_XA19_15},
-{5,CLIP_SOCO,3,0,FR_XA4_15},
+{5,CLIP_SOCO,3,0,FR_XA5_01},
 {5,CLIP_SOCO,4,0,FR_XA18_09},
 {5,CLIP_SOCO,6,0,FR_XA22_11},
 {5,CLIP_SOCO,7,0,FR_XA19_19},
@@ -29174,18 +29174,18 @@ static const VarPose VARIANTES_POSES[2124]={
 {5,CLIP_CHUTE,6,0,FR_VAR_CHUTE},
 {5,CLIP_CHUTE,8,0,FR_XA7_05},
 {5,CLIP_CHUTE,9,0,FR_XA5_05},
-{5,CLIP_CHUTE,10,0,FR_XA4_17},
+{5,CLIP_CHUTE,10,0,FR_XA5_05},
 {5,CLIP_ESPECIAL,0,0,FR_XA4_06},
 {5,CLIP_ESPECIAL,1,0,FR_XA7_22},
 {5,CLIP_ESPECIAL,2,0,FR_XA5_08},
 {5,CLIP_ESPECIAL,6,0,FR_XA18_02},
 {5,CLIP_ESPECIAL,9,0,FR_XA7_23},
 {5,CLIP_ESPECIAL,10,0,FR_XA5_09},
-{5,CLIP_ESPECIAL,11,0,FR_XA4_07},
+{5,CLIP_ESPECIAL,11,0,FR_XA5_09},
 {5,CLIP_TONTO,18,0,FR_XA18_11},
 {5,CLIP_DASH_FRENTE,2,0,FR_XA19_17},
 {5,CLIP_DASH_FRENTE,6,0,FR_XA18_06},
-{5,CLIP_DASH_FRENTE,11,0,FR_XA4_05},
+{5,CLIP_DASH_FRENTE,11,0,FR_XA5_13},
 {5,CLIP_ALEX_SOCO_TICK,0,0,FR_XA16_04},
 {5,CLIP_ALEX_SOCO_TICK,1,0,FR_XA7_16},
 {5,CLIP_ALEX_SOCO_TICK,2,0,FR_XA10_02},
@@ -29201,7 +29201,7 @@ static const VarPose VARIANTES_POSES[2124]={
 {5,CLIP_ALEX_SOCO_TICK,11,0,FR_XA10_03},
 {5,CLIP_ALEX_SOCO_TICK,12,0,FR_XA5_19},
 {5,CLIP_ALEX_SOCO_TICK,12,1,FR_XA18_00},
-{5,CLIP_ALEX_SOCO_TICK,13,0,FR_XA4_23},
+{5,CLIP_ALEX_SOCO_TICK,13,0,FR_XA5_19},
 {5,CLIP_ALEX_CHUTE_TICK,0,0,FR_XA18_01},
 {5,CLIP_ALEX_CHUTE_TICK,1,0,FR_XA5_02},
 {5,CLIP_ALEX_CHUTE_TICK,2,0,FR_XA17_02},
@@ -29218,9 +29218,9 @@ static const VarPose VARIANTES_POSES[2124]={
 {5,CLIP_ALEX_CHUTE_TICK,17,0,FR_XA17_03},
 {5,CLIP_ALEX_CHUTE_TICK,18,0,FR_XA17_01},
 {5,CLIP_ALEX_CHUTE_TICK,19,0,FR_XA16_01},
-{5,CLIP_ALEX_CHUTE_TICK,20,0,FR_XA4_03},
+{5,CLIP_ALEX_CHUTE_TICK,20,0,FR_XA5_13},
 {5,CLIP_ALEX_CHUTE_TICK,21,0,FR_XA18_04},
-{5,CLIP_ALEX_CHUTE_TICK,22,0,FR_XA4_13},
+{5,CLIP_ALEX_CHUTE_TICK,22,0,FR_XA5_03},
 {5,CLIP_ALEX_AVANCO_TICK,3,0,FR_XA10_00},
 {5,CLIP_ALEX_AVANCO_TICK,4,0,FR_XA5_12},
 {5,CLIP_ALEX_AVANCO_TICK,5,0,FR_XA20_00},
@@ -29229,7 +29229,7 @@ static const VarPose VARIANTES_POSES[2124]={
 {5,CLIP_ALEX_AVANCO_TICK,19,0,FR_XA20_01},
 {5,CLIP_ALEX_AVANCO_TICK,20,0,FR_XA5_13},
 {5,CLIP_ALEX_AVANCO_TICK,21,0,FR_XA10_01},
-{5,CLIP_ALEX_AVANCO_TICK,22,0,FR_XA4_01},
+{5,CLIP_ALEX_AVANCO_TICK,22,0,FR_XA5_13},
 {5,CLIP_ALEX_SUMICO_TICK,3,0,FR_XA19_16},
 {5,CLIP_ALEX_SUMICO_TICK,4,0,FR_XA19_18},
 {5,CLIP_ALEX_SUMICO_TICK,11,0,FR_XA4_08},
@@ -39537,7 +39537,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
   * do PvP ve pelo snapshot aditivo. */
  if(superCongelada>0&&fase==FASE_LUTANDO){
   capturarBufferCongelado(down,held);
-  superCongelada-=2; /* AUDITORIA_PROFUNDA: 30 passos/s, mesmo tempo real */
+  superCongelada--; /* RITMO_UNICO_050: congelada em ticks, igual irmas */
   if(superCongelada<0)superCongelada=0;
   if(superTimerAviso>0)superTimerAviso--;
   return;}
@@ -39550,7 +39550,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
  if(fase==FASE_INTRO){if(--faseTimer<=0){fase=FASE_LUTANDO;
    somTocar(SOM_LUTEM,-1);}return;}
  if(fase==FASE_FIM_ROUND){
-  if(hitstop>0){hitstop-=2; /* AUDITORIA_PROFUNDA x2: mesmo tempo real a 30 passos/s */
+  if(hitstop>0){hitstop--; /* RITMO_UNICO_050: hitstop em ticks, igual irmas */
     if(hitstop<0)hitstop=0; /* 0.19.0 K.O.: congela TUDO */
    return;}
   decairVisualFim(); /* 0.129.0 flash/shake/faiscas caem */
@@ -39641,7 +39641,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
    else tela=TELA_MENU;}return;}
  if(impactoFlash>0)impactoFlash-=9;
  if(hitstop>0){capturarBufferCongelado(down,held);
-  hitstop-=2;if(hitstop<0)hitstop=0; /* AUDITORIA_PROFUNDA x2 */
+  hitstop--;if(hitstop<0)hitstop=0; /* RITMO_UNICO_050: em ticks */
   /* 0.19.0 hitstop congela TUDO: lutadores, projeteis,
    * particulas, shake (frameCena) e flash; so o contador
    * do hitstop anda. O impacto segura o 1o quadro e depois
@@ -39837,7 +39837,7 @@ static void atualizarLutaInterna(u32 down,u32 held){
      somTocarPos(SOM_DEFESA,lut[proj[0].dono].quem,(lut[proj[0].dono].x-200)/200.0f) /* AUDITORIA_SOM_DISTANCIA_2026_12_27 pan posicao */;}}}}
  atualizarParticulas();
  if(shake>0)shake-=0.45f;
- if(modo!=MODO_TREINO&&optTempo>0){tempoRound-=2; /* AUDITORIA_PROFUNDA: relogio em tempo real a 30 passos/s */
+ if(modo!=MODO_TREINO&&optTempo>0){tempoRound--; /* RITMO_UNICO_050: relogio em ticks, igual irmas */
   if(tempoRound<0)tempoRound=0;}
  if(modo==MODO_TREINO&&(treinoVidaCheia||desafiosAtivo)&&
     lut[1].hitstun==0&&lut[1].blockstun==0&&
@@ -43006,9 +43006,23 @@ static void desenharCenarioM(int idx,float shakeX){
   /* 0.192.0 FRENTE A VIDEO: Usina zoom 1,04 (era 1,16 e
    * cortava USINA DO METAL/CERVEJA atras do HUD); piso
    * ancorado igual. So desenho, sem asset novo. */
-  float dw=TOP_W*(idx==2?1.16f:1.04f)*camZoom,dh=dw*ih/iw; /* cenarios novos 1,04 */
-  desenharFundo(idx,shakeX+par-(dw-TOP_W)/2+camOffX*0.18f,
-   -(dh-TOP_H)*0.62f+camOffY*0.10f,dw,dh);}}
+  /* ENQUADRAMENTO_2026_12_30 MEDICAO A proporcional:
+   * zoom por cenario igual ao Mobile (praca 1,28 /
+   * bar 1,14 / amarelinho 1,16 / garage 1,14 /
+   * terror 1,22; era 1,04/1,16), topo proporcional
+   * ao retangulo medido (top/540*TOP_H), terror com
+   * centro deslocado -10 igual ao crop do Mobile.
+   * Pes em 452 virtuais e lutador aprovado intactos;
+   * parallax par +-13 de sempre. IDs: 1 bar, 2
+   * terror, 3/4/7 pracas, 5 amarelinho, 6 garage. */
+  float zoomCen=idx==1||idx==6?1.14f:idx==2?1.22f:
+   idx==5?1.16f:1.28f;
+  float topCen=idx==1?-19.0f:idx==2?-28.0f:
+   idx==5?-24.0f:idx==6?-23.0f:-38.0f;
+  float dw=TOP_W*zoomCen*camZoom,dh=dw*ih/iw;
+  desenharFundo(idx,shakeX+par-(dw-TOP_W)/2+
+   (idx==2?-10.0f:0)+camOffX*0.18f,
+   topCen*camZoom+camOffY*0.10f,dw,dh);}}
  /* 0.15.0 palco legivel escuro: veu sobre o cenario inteiro
   * (o desenho do fundo continua la, so recua) */
  rectM(-180,-100,1320,740,CORA(4,2,12,idx==2?52:6)); /* CENARIOS_2026_12_26 veu leve, Terror pesado */
@@ -44129,6 +44143,16 @@ static void desenharLutaTopo(void){
    &ibDx,&ibDy,&ibEscX,&ibEscY,&ibIncl);
   deslX=ibDx*viradoDraw*2.4f;
   bob=-ibDy*2.25f;
+  /* ANCORA_CHAO_2026_12_30: apanhando/bloqueando/tonto/
+   * levantando com o pe no chao, o dy negativo do clip
+   * nao levanta o corpo inteiro (flutuar do Jao e dos
+   * demais); a subida vem da pose. Queda no ar e quique
+   * do impacto (quedaTimer>LEVANTAR_T) intactos.
+   * So desenho: ticks/caixas/ritmo intactos. */
+  if(l->y==0&&bob>0&&(l->hitstun>0||l->blockstun>0||
+     l->tonto>0||l->guardaQuebrada>0||
+     (l->quedaTimer>0&&l->quedaTimer<=LEVANTAR_T)))
+   bob=0;
   escX=ibEscX/100.0f;escY=ibEscY/100.0f;
   inclinacao=ibIncl*viradoDraw;
   /* 0.223.0 RECUO_GUARDA: a inclinacao do clip de andar e pra
@@ -44203,6 +44227,11 @@ static void desenharLutaTopo(void){
     gEscY*=pousoFEscY;gEscX*=pousoFEscX;
     gIncl+=pousoAddIncl;gBob+=pousoAddBob;}
    else ghostAlpha=0;}
+   /* RITMO_NITIDO_060: fantasma da proxima pose
+    * (crossfade atras do corpo) desligado -- pose
+    * atual opaca segurada, sem segunda silhueta
+    * borrando; smear ja estava desligado (0&&). */
+   ghostAlpha=0;
   /* 0.81.0 VIRAR com clip proprio (CLIP_VIRAR, 6
    * tempos): pose/transformacao vem do quadroAtual
    * acima; o remendo de 4 frames que trocava poseDraw/
@@ -44590,7 +44619,7 @@ static void desenharLutaTopo(void){
       clipIdDraw==CLIP_MUSHI_ESQUIVA_TICK)&&!sombra)
    spriteRotRad=esquivaAnguloRad(i,qiDraw,1);
   if(trocaT>=0&&!invisivel){ /* ghost roxo da troca */
-   int ga=(int)(40*trocaQ); /* AUDITORIA_PROFUNDA */
+   int ga=(int)(16*trocaQ); /* RITMO_NITIDO_060: troca do Sombra discreta */
    for(int g=-1;g<=1;g+=2)
     if(sombra&&!sombraGolpe)
      sombraChefaoPoseM(sombraFrameDraw,
@@ -49742,23 +49771,31 @@ int main(void){
   u64 agora=svcGetSystemTick();
   if(!tickAnt)tickAnt=agora;
   acumulador+=agora-tickAnt;tickAnt=agora;
-  /* AUDITORIA_PROFUNDA_2026_12_30 relogio: o 0,69x
-   * anterior (100/69 = ~41,4 passos/s) NAO divide os
-   * 60Hz da tela: cada pose ficava 1 ou 2 vsync em
-   * padrao irregular (judder = tremedeira eletrica),
-   * e camera/audio desenhavam noutro ritmo. Agora a
-   * luta (LUTANDO/FIM_ROUND) anda a 30 passos/s EXATOS
-   * (0,5x; cada passo = 2 vsync, pose segurada igual,
-   * devagarzinho tatico como o Guigo pediu). Frame
-   * data/hitbox/timers seguem nos MESMOS ticks; so o
-   * tick dura o dobro. VS/intro/fim de luta/menus/
-   * pausa seguem a 60Hz. Hitstop, congelada do super
-   * e relogio do round compensam x2 nos decrementos
-   * pra durarem o mesmo tempo real de antes. Input
+  /* RITMO_UNICO_050_2026_12_30: luta a 0,5x nas TRES
+   * versoes (30 passos/s EXATOS; cada passo = 2 vsync,
+   * pose segurada igual, sem judder). Era 0,5x aqui e
+   * 0,69x no Mobile/R36S -- divergente; Guigo achou
+   * 0,69x ainda rapido e aprovou o spoiler Gil x Piu
+   * devagar (golpe ~1,38s; a 0,5x o golpe de ~25 ticks
+   * dura ~0,83s, a 0,69x ~0,60s), e 0,69x nem divide
+   * os 60Hz (pose 1 ou 2 vsync irregular = tremedeira).
+   * Escopo: so LUTANDO/FIM_ROUND; VS/intro/fim de
+   * luta/menus/pausa a 60Hz, igual as irmas. Frame
+   * data/hitbox/timers nos MESMOS ticks; hitstop,
+   * congelada do super e relogio do round contam em
+   * TICKS (proporcional ao ritmo, igual Mobile/R36S
+   * -- o x2 da auditoria anterior encurtava a segura
+   * pra ~0,12s contra ~0,48s do spoiler aprovado e
+   * cortava as acoes do round pela metade). Input
    * entre passos continua pendente (downPendente). */
   const u64 passoTick=(tela==TELA_LUTA&&!pausado&&
    (fase==FASE_LUTANDO||fase==FASE_FIM_ROUND))?
-   268111856ULL/30:268111856ULL/60;
+   /* RITMO_065_2026_12_30: pouco mais rapido
+    * 0,65x = 39 passos/s nas tres versoes (golpe de
+    * 25 ticks ~0,64s; era 0,69s no 0,60x,
+    * 0,60s no 0,69x frenetico). Padrao regular
+    * 2-2-1 vsync/tick; ticks intactos. */
+   268111856ULL/39:268111856ULL/60;
   int passos=(int)(acumulador/passoTick);
   if(passos>3){passos=3;acumulador=0;}
   else acumulador-=passos*passoTick;
