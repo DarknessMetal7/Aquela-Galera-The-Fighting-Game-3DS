@@ -104,6 +104,8 @@
 #include "audio.h"
 #include "narrador_combos_bin.h" /* voz TTS embutida (bin2o) */
 #include "vozes_personagens_bin.h" /* VOZES_2026_12_29 */
+#include "piu_pato_bin.h" /* PATO_REAL_PIU_2026_12_30 */
+#include "riff_intro_metal_bin.h" /* INTRO_3_VARIANTES_2026_12_30 */
 
 #define TAXA 22050
 #define CANAL_MUSICA 0
@@ -146,7 +148,7 @@ static int proximoCanal=1;
 static u64 canalFim[CANAIS_EFEITO]; /* tick em que libera */
 static int canalPrio[CANAIS_EFEITO]; /* 0.45.0 prioridade */
 static ndspWaveBuf waveMusica,waveEfeito[CANAIS_EFEITO];
-static Som musicas[8]; /* 2026-12-30 menu+7 cenarios, 1 por vez */
+static Som musicas[9]; /* 2026-12-30 menu+7 cenarios+riff intro, 1 por vez */
 static Som efeitosGerais[13];        /* SOM_PASSO..SOM_TAUNT genericos */
 static Som motivos[12][6]; /* esp/unico/taunt/frente/tras/selecao */
 static Som selecaoSombra; /* 0.45.0 assinatura do Assombrado */
@@ -398,6 +400,23 @@ static Som fecharRender(Render *r){
  s.n=(u32)r->n;
  DSP_FlushDataCache(s.buf,s.n*sizeof(s16));
  free(r->mix);return s;}
+/* PATO_REAL_PIU_2026_12_30: grasnado real do Piu
+ * (autorizado por ele, enviado pelo Guigo), recorte
+ * dos dois grasnados iniciais em data/piu_pato.bin
+ * PCM16 mono 22050Hz 0,58s, embutido via bin2o.
+ * So som de pato do taunt (alternando) e do idle
+ * raro; frase de referencia de voz dele vem depois
+ * e nao nasce deste audio. Bin invalido = 0 e quem
+ * chama mantem o quack sintetizado de reserva. */
+static int carregarPatoRealPiu(Som *s){
+ int bytes=(int)piu_pato_bin_size;
+ if(bytes<2||bytes>22050*2)return 0;
+ s->n=(u32)(bytes/2);
+ s->buf=(s16*)linearAlloc((size_t)s->n*sizeof(s16));
+ if(!s->buf){s->n=0;return 0;}
+ memcpy(s->buf,piu_pato_bin,(size_t)s->n*sizeof(s16));
+ DSP_FlushDataCache(s->buf,s->n*sizeof(s16));
+ return 1;}
 static Render abrirRender(float segundos,unsigned semente){
  Render r;r.n=(int)(segundos*TAXA);r.rng=semente?semente:22222u;
  r.mix=(float*)calloc((size_t)(r.n>0?r.n:1),sizeof(float));
@@ -866,9 +885,12 @@ static void renderizarMotivos(void){
   tomMidi(&r,0.22f,0.30f,75,0.24f,ONDA_TRI,0.004f,8.0f);
   ruido(&r,0,0.40f,0.22f,0.12f,0,0.05f,6.0f);
   selecaoSombra=fecharRender(&r);}
- /* 0.4.1 pato do Piu: buffer proprio (taunt alternando e
-  * idle raro do nada, tipo espirro; rate 1.0 ao tocar) */
- {Render r=abrirRender(0.55f,299);
+ /* PATO_REAL_PIU_2026_12_30: buffer proprio com o
+  * grasnado real (taunt alternando e idle raro do
+  * nada, tipo espirro; rate 1.0 ao tocar); sem bin
+  * valido, reserva sintetizada de sempre */
+ if(!carregarPatoRealPiu(&piuPato)){
+  Render r=abrirRender(0.55f,299);
   patoQuack(&r,0.03f,0.62f);
   piuPato=fecharRender(&r);}}
 
@@ -1579,6 +1601,25 @@ static void renderizarMenu(void){
  * de faixa renderiza a nova e libera a anterior. */
 static void renderizarMusica(int qual){
  Render r;int b,i;
+ if(qual==MUSICA_INTRO_RIFF){
+  /* INTRO_3_VARIANTES_2026_12_30: riff aprovado embutido
+   * (bin2o de data/riff_intro_metal.bin, PCM16 mono
+   * 22050Hz, 21,60s = 952560 bytes, opcao 3 Tumulo
+   * Tremolo alongada igual ao Mobile). Mesmo caminho do
+   * pato real: copia pro heap linear e o canal 0 toca
+   * SEM loop (audioAtualizar). Bin invalido/falta de
+   * memoria = intro muda, sem crash. Liberado na troca
+   * de faixa igual as outras (so 1 faixa residente). */
+  int bytes=(int)riff_intro_metal_bin_size;
+  Som s;s.buf=NULL;s.n=0;
+  if(bytes>=2&&bytes<=22050*2*22){ /* teto 22s: riff de 21,60s cabe (era 14s e rejeitava o bin de 19,64s) */
+   s.n=(u32)(bytes/2);
+   s.buf=(s16*)linearAlloc((size_t)s.n*sizeof(s16));
+   if(s.buf){memcpy(s.buf,riff_intro_metal_bin,
+     (size_t)s.n*sizeof(s16));
+    DSP_FlushDataCache(s.buf,s.n*sizeof(s16));}
+   else s.n=0;}
+  musicas[MUSICA_INTRO_RIFF]=s;return;}
  if(qual==MUSICA_MENU){
  /* MENU: arpejo melancolico Dm-Bb-F-A, 100 bpm, 4 compassos */
  r=abrirRender(9.6f,401);
@@ -1830,7 +1871,7 @@ void audioExit(void){
  ndspChnWaveBufClear(CANAL_MUSICA);
  for(int i=0;i<CANAIS_EFEITO;i++)ndspChnWaveBufClear(1+i);
  ndspExit();
- for(int i=0;i<8;i++)if(musicas[i].buf)linearFree(musicas[i].buf);
+ for(int i=0;i<9;i++)if(musicas[i].buf)linearFree(musicas[i].buf);
  for(int i=0;i<13;i++)if(efeitosGerais[i].buf)linearFree(efeitosGerais[i].buf);
  for(int q=0;q<12;q++)for(int i=0;i<6;i++) /* 0.185.0 12 */
   if(motivos[q][i].buf)linearFree(motivos[q][i].buf);
@@ -1878,14 +1919,14 @@ void audioAtualizar(int musicaDesejada,int som,int musica){
  somLigado=som;musicaLigada=musica;
  if(!audioOk)return;
  int desejada=musicaLigada?musicaDesejada:-1;
- if(desejada>7)desejada=0; /* 2026-12-30 cenarios 1..7 tem faixa propria */
+ if(desejada>8)desejada=0; /* cenarios 1..7 + riff intro 8 */
  if(desejada==musicaAtual)return;
  ndspChnWaveBufClear(CANAL_MUSICA);
  musicaAtual=desejada;
  /* 0.154.0 libera as outras faixas e renderiza so a
   * desejada (economia linear; se faltar memoria a
   * faixa fica muda sem crash e tenta na proxima troca) */
- for(int i=0;i<8;i++)if(i!=desejada&&musicas[i].buf){
+ for(int i=0;i<9;i++)if(i!=desejada&&musicas[i].buf){
   linearFree(musicas[i].buf);musicas[i].buf=NULL;musicas[i].n=0;}
  if(desejada>=0&&!musicas[desejada].buf)
   renderizarMusica(desejada);
@@ -1893,7 +1934,8 @@ void audioAtualizar(int musicaDesejada,int som,int musica){
  memset(&waveMusica,0,sizeof(waveMusica));
  waveMusica.data_vaddr=musicas[desejada].buf;
  waveMusica.nsamples=musicas[desejada].n;
- waveMusica.looping=true; /* loop de hardware, sem thread */
+ waveMusica.looping=(desejada!=MUSICA_INTRO_RIFF);
+ /* loop de hardware; riff da intro toca 1x ate o logo */
  ndspChnWaveBufAdd(CANAL_MUSICA,&waveMusica);}
 
 /* 0.45.0 prioridade: anuncio/KO/vitoria nao sao cortados

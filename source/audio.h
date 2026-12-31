@@ -196,7 +196,16 @@ enum { SOM_PASSO,SOM_PULO,SOM_POUSO,SOM_QUEDA,SOM_DASH,
 enum { MUSICA_MENU=0,MUSICA_USINA=1,MUSICA_TERROR=2,
        MUSICA_TREINO=3,MUSICA_PRACA=4,
        MUSICA_AMARELINHO=5,MUSICA_GARAGE=6,
-       MUSICA_PRACA_NOITE=7 };
+       MUSICA_PRACA_NOITE=7,
+       /* INTRO_3_VARIANTES_2026_12_30 riff metal pesadao
+        * ORIGINAL da intro nova aprovada (15,40s, SEM
+        * loop: toca uma vez ate o logo e para; pular a
+        * intro troca pra musica do titulo e corta).
+        * data/riff_intro_metal.bin PCM16 mono 22050Hz,
+        * convertido do riff-intro-metal.wav aprovado
+        * (downmix + 44100->22050, ganho 0,85). IDs 0..7
+        * intactos (save/replay nao mudam). */
+       MUSICA_INTRO_RIFF=8 };
 
 void audioInit(void);   /* guarda DSP: falhou = mudo, sem crash */
 void audioExit(void);
