@@ -25,6 +25,7 @@ import hashlib
 import os
 import sys
 import zipfile
+import base64
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
 TAMANHO_ESPERADO = 85869669
@@ -35,6 +36,19 @@ ENTRADAS_ESPERADAS = 7882
 def falhar(msg):
     print("ERRO remontar_gfx: " + msg, file=sys.stderr)
     sys.exit(1)
+
+
+def decodificar_assets_base64(raiz):
+    # Intro aprovada + Piu reais via base64 em tools/: decodifica pra data/
+    for origem, destino in [("tools/riff_intro_metal.bin.b64","data/riff_intro_metal.bin"),
+                            ("tools/piu_pato.bin.b64","data/piu_pato.bin"),
+                            ("tools/vozes_personagens.bin.b64","data/vozes_personagens.bin")]:
+        caminho=os.path.join(raiz,origem)
+        if not os.path.isfile(caminho): falhar("asset base64 faltando: "+origem)
+        alvo=os.path.join(raiz,destino); os.makedirs(os.path.dirname(alvo),exist_ok=True)
+        with open(caminho,"rb") as f: dados=base64.b64decode(f.read())
+        with open(alvo,"wb") as f: f.write(dados)
+        print("Asset decodificado: %s %d bytes"%(destino,len(dados)))
 
 
 def main():
@@ -50,6 +64,7 @@ def main():
     if not os.path.isabs(saida):
         saida = os.path.join(os.getcwd(), saida)
 
+    decodificar_assets_base64(raiz)
     dados = bytearray()
     for parte in PARTES:
         caminho = os.path.join(raiz, parte)
