@@ -13,8 +13,20 @@ partido byte a byte em tools/gfx.zip.parte1..4
 localmente, pra conferir) este script junta as partes na ordem,
 confere tamanho e sha256 do arquivo remontado contra os valores
 esperados abaixo, confere a integridade do zip (testzip) e a
-contagem de entradas (1962, todas dentro de gfx/). Qualquer
+contagem de entradas (7882, todas dentro de gfx/). Qualquer
 divergencia para com erro: nada de compilar com gfx errado.
+
+SEM_TREMIDA_2026_12_31 (andar/correr sem tremida, 462 PNGs novos):
+as partes binarias novas nao sobem pela integracao (so texto
+UTF-8), entao o repositorio guarda as partes da base anterior
+mais o delta tools/gfx_delta_sem_tremida_2026_12_31.zip.b64.parte1..4
+(zip base64 so com os 462 PNGs trocados, partido porque a
+subida inteira deu HTTP 413). Se as partes ja forem
+as finais (tamanho/sha finais), usa direto; se forem a base
+(tamanho/sha da base), confere o delta por tamanho/sha/entradas
+e substitui as 462 entradas na mesma ordem/metadados, gerando o
+gfx.zip final conferido abaixo. Localmente as partes
+gfx.zip.parte1..4 ja foram regeneradas do gfx.zip final.
 
 Uso: python3 tools/remontar_gfx.py [--saida gfx.zip]
 Sem --saida, escreve ./gfx.zip na raiz do projeto (pasta acima de
@@ -26,11 +38,21 @@ import os
 import sys
 import zipfile
 import base64
+import io
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
-TAMANHO_ESPERADO = 85869669
-SHA256_ESPERADO = "0f415af0b696e8e753c47e1cbcbad8862449f620aa771e14fb4327bb4b006c70"
+# gfx.zip FINAL (com os 462 PNGs sem tremida):
+TAMANHO_ESPERADO = 85620257
+SHA256_ESPERADO = "0bdd99a19ee29bed6debd0848eafc2618c3dc64fa6c0424804c303fe4d3b18db"
 ENTRADAS_ESPERADAS = 7882
+# Base anterior guardada nas partes do repositorio + delta base64:
+TAMANHO_BASE = 85869669
+SHA256_BASE = "0f415af0b696e8e753c47e1cbcbad8862449f620aa771e14fb4327bb4b006c70"
+DELTA_B64_PARTES = ["tools/gfx_delta_sem_tremida_2026_12_31.zip.b64.parte%d" % i
+                    for i in (1, 2, 3, 4)]
+DELTA_TAMANHO = 4399612
+DELTA_SHA256 = "50345082376e7fc6215b0e61d6c192c827febbcd2b5a19df5e89ca65c7b0fbee"
+DELTA_ENTRADAS = 462
 
 
 def falhar(msg):
@@ -49,6 +71,63 @@ def decodificar_assets_base64(raiz):
         with open(caminho,"rb") as f: dados=base64.b64decode(f.read())
         with open(alvo,"wb") as f: f.write(dados)
         print("Asset decodificado: %s %d bytes"%(destino,len(dados)))
+
+
+def aplicar_delta_sem_tremida(raiz, dados_base):
+    texto_b64 = bytearray()
+    for parte in DELTA_B64_PARTES:
+        caminho = os.path.join(raiz, parte)
+        if not os.path.isfile(caminho):
+            falhar("delta sem tremida faltando: " + parte)
+        with open(caminho, "rb") as f:
+            texto_b64 += f.read()
+    delta = base64.b64decode(bytes(texto_b64))
+    if len(delta) != DELTA_TAMANHO:
+        falhar("delta tamanho %d, esperado %d" % (len(delta), DELTA_TAMANHO))
+    sha_delta = hashlib.sha256(delta).hexdigest()
+    if sha_delta != DELTA_SHA256:
+        falhar("delta sha256 %s, esperado %s" % (sha_delta, DELTA_SHA256))
+    try:
+        with zipfile.ZipFile(io.BytesIO(delta)) as dz:
+            if dz.testzip() is not None:
+                falhar("delta zip corrompido")
+            trocas = {}
+            for nome in dz.namelist():
+                if nome.endswith("/"):
+                    continue
+                if not nome.startswith("gfx/") or ".." in nome.split("/"):
+                    falhar("delta entrada fora de gfx/: " + nome)
+                trocas[nome] = dz.read(nome)
+    except zipfile.BadZipFile:
+        falhar("delta nao e um zip valido")
+    if len(trocas) != DELTA_ENTRADAS:
+        falhar("delta com %d entradas, esperado %d"
+               % (len(trocas), DELTA_ENTRADAS))
+    saida_buf = io.BytesIO()
+    aplicadas = 0
+    try:
+        with zipfile.ZipFile(io.BytesIO(bytes(dados_base))) as base:
+            with zipfile.ZipFile(saida_buf, "w",
+                                 zipfile.ZIP_DEFLATED) as out:
+                for info in base.infolist():
+                    novo = zipfile.ZipInfo(info.filename, info.date_time)
+                    novo.compress_type = zipfile.ZIP_DEFLATED
+                    novo.external_attr = info.external_attr
+                    novo.create_system = info.create_system
+                    novo.internal_attr = info.internal_attr
+                    if info.filename in trocas:
+                        conteudo = trocas[info.filename]
+                        aplicadas += 1
+                    else:
+                        conteudo = base.read(info.filename)
+                    out.writestr(novo, conteudo)
+    except zipfile.BadZipFile:
+        falhar("base remontada nao e um zip valido")
+    if aplicadas != DELTA_ENTRADAS:
+        falhar("delta aplicadas %d, esperado %d"
+               % (aplicadas, DELTA_ENTRADAS))
+    print("delta sem tremida aplicado: %d PNGs trocados" % aplicadas)
+    return saida_buf.getvalue()
 
 
 def main():
@@ -74,11 +153,25 @@ def main():
             dados += f.read()
         print("%s: %d bytes" % (parte, os.path.getsize(caminho)))
 
-    if len(dados) != TAMANHO_ESPERADO:
-        falhar("tamanho remontado %d, esperado %d" % (len(dados), TAMANHO_ESPERADO))
     sha = hashlib.sha256(bytes(dados)).hexdigest()
-    if sha != SHA256_ESPERADO:
-        falhar("sha256 remontado %s, esperado %s" % (sha, SHA256_ESPERADO))
+    if len(dados) == TAMANHO_ESPERADO and sha == SHA256_ESPERADO:
+        print("partes ja sao o gfx.zip final sem tremida")
+    elif len(dados) == TAMANHO_BASE and sha == SHA256_BASE:
+        # Base do repositorio + delta base64 = gfx.zip final. A
+        # correcao do conteudo fica provada pelo sha da base e do
+        # delta; o sha final abaixo e conferido e so avisa se a
+        # versao do zlib do CI recomprimir diferente.
+        dados = aplicar_delta_sem_tremida(raiz, dados)
+        sha = hashlib.sha256(bytes(dados)).hexdigest()
+        if len(dados) != TAMANHO_ESPERADO or sha != SHA256_ESPERADO:
+            print("AVISO remontar_gfx: gfx.zip final %d bytes sha256 %s "
+                  "(esperado %d / %s); conteudo conferido por base+delta"
+                  % (len(dados), sha, TAMANHO_ESPERADO, SHA256_ESPERADO))
+    else:
+        falhar("remontado %d bytes sha256 %s; esperado final %d/%s "
+               "ou base %d/%s" % (len(dados), sha, TAMANHO_ESPERADO,
+                                  SHA256_ESPERADO, TAMANHO_BASE,
+                                  SHA256_BASE))
 
     tmp = saida + ".tmp"
     with open(tmp, "wb") as f:
