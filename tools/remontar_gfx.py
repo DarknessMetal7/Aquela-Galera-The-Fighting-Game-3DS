@@ -16,17 +16,19 @@ esperados abaixo, confere a integridade do zip (testzip) e a
 contagem de entradas (7882, todas dentro de gfx/). Qualquer
 divergencia para com erro: nada de compilar com gfx errado.
 
-SEM_TREMIDA_2026_12_31 (andar/correr sem tremida, 462 PNGs novos):
-as partes binarias novas nao sobem pela integracao (so texto
-UTF-8), entao o repositorio guarda as partes da base anterior
-mais o delta tools/gfx_delta_sem_tremida_2026_12_31.zip.b64.parte1..4
+CONTINUO_2027_01_01 (andar/recuar/correr continuo, 462 PNGs
+novos; substitui o delta sem-tremida de 2026-12-31): as partes
+binarias novas nao sobem pela integracao (so texto UTF-8),
+entao o repositorio guarda as partes da base anterior mais o
+delta tools/gfx_delta_continuo_2027_01_01.zip.b64.parte1..4
 (zip base64 so com os 462 PNGs trocados, partido porque a
-subida inteira deu HTTP 413). Se as partes ja forem
-as finais (tamanho/sha finais), usa direto; se forem a base
+subida inteira deu HTTP 413). Se as partes ja forem as finais
+(tamanho/sha finais), usa direto; se forem a base
 (tamanho/sha da base), confere o delta por tamanho/sha/entradas
 e substitui as 462 entradas na mesma ordem/metadados, gerando o
 gfx.zip final conferido abaixo. Localmente as partes
-gfx.zip.parte1..4 ja foram regeneradas do gfx.zip final.
+gfx.zip.parte1..4 ja foram regeneradas do gfx.zip final
+(docs/walk-run-continuo-2027-01-01/DELTA-3DS.md).
 
 Uso: python3 tools/remontar_gfx.py [--saida gfx.zip]
 Sem --saida, escreve ./gfx.zip na raiz do projeto (pasta acima de
@@ -41,17 +43,17 @@ import base64
 import io
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
-# gfx.zip FINAL (com os 462 PNGs sem tremida):
-TAMANHO_ESPERADO = 85620257
-SHA256_ESPERADO = "0bdd99a19ee29bed6debd0848eafc2618c3dc64fa6c0424804c303fe4d3b18db"
+# gfx.zip FINAL (com os 462 PNGs do walk/run continuo):
+TAMANHO_ESPERADO = 85573873
+SHA256_ESPERADO = "194ee4733f1abaf0eba33e4dab2b0f091e1052f5eba97e89343e3e7e99634adc"
 ENTRADAS_ESPERADAS = 7882
 # Base anterior guardada nas partes do repositorio + delta base64:
 TAMANHO_BASE = 85869669
 SHA256_BASE = "0f415af0b696e8e753c47e1cbcbad8862449f620aa771e14fb4327bb4b006c70"
-DELTA_B64_PARTES = ["tools/gfx_delta_sem_tremida_2026_12_31.zip.b64.parte%d" % i
+DELTA_B64_PARTES = ["tools/gfx_delta_continuo_2027_01_01.zip.b64.parte%d" % i
                     for i in (1, 2, 3, 4)]
-DELTA_TAMANHO = 4399612
-DELTA_SHA256 = "50345082376e7fc6215b0e61d6c192c827febbcd2b5a19df5e89ca65c7b0fbee"
+DELTA_TAMANHO = 4353228
+DELTA_SHA256 = "1ae8b33d385f21cf54fd3741a9b5d62da5f47cdd807520b7fd033b40856f9805"
 DELTA_ENTRADAS = 462
 
 
@@ -73,12 +75,12 @@ def decodificar_assets_base64(raiz):
         print("Asset decodificado: %s %d bytes"%(destino,len(dados)))
 
 
-def aplicar_delta_sem_tremida(raiz, dados_base):
+def aplicar_delta_continuo(raiz, dados_base):
     texto_b64 = bytearray()
     for parte in DELTA_B64_PARTES:
         caminho = os.path.join(raiz, parte)
         if not os.path.isfile(caminho):
-            falhar("delta sem tremida faltando: " + parte)
+            falhar("delta continuo faltando: " + parte)
         with open(caminho, "rb") as f:
             texto_b64 += f.read()
     delta = base64.b64decode(bytes(texto_b64))
@@ -126,7 +128,7 @@ def aplicar_delta_sem_tremida(raiz, dados_base):
     if aplicadas != DELTA_ENTRADAS:
         falhar("delta aplicadas %d, esperado %d"
                % (aplicadas, DELTA_ENTRADAS))
-    print("delta sem tremida aplicado: %d PNGs trocados" % aplicadas)
+    print("delta continuo aplicado: %d PNGs trocados" % aplicadas)
     return saida_buf.getvalue()
 
 
@@ -155,13 +157,13 @@ def main():
 
     sha = hashlib.sha256(bytes(dados)).hexdigest()
     if len(dados) == TAMANHO_ESPERADO and sha == SHA256_ESPERADO:
-        print("partes ja sao o gfx.zip final sem tremida")
+        print("partes ja sao o gfx.zip final continuo")
     elif len(dados) == TAMANHO_BASE and sha == SHA256_BASE:
         # Base do repositorio + delta base64 = gfx.zip final. A
         # correcao do conteudo fica provada pelo sha da base e do
         # delta; o sha final abaixo e conferido e so avisa se a
         # versao do zlib do CI recomprimir diferente.
-        dados = aplicar_delta_sem_tremida(raiz, dados)
+        dados = aplicar_delta_continuo(raiz, dados)
         sha = hashlib.sha256(bytes(dados)).hexdigest()
         if len(dados) != TAMANHO_ESPERADO or sha != SHA256_ESPERADO:
             print("AVISO remontar_gfx: gfx.zip final %d bytes sha256 %s "
