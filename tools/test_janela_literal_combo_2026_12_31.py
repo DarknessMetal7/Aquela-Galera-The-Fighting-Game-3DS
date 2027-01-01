@@ -51,10 +51,10 @@ checa("registra aperto humano/CPU/boneco/congelado (>=3 chamadas)",
       src.count("registraApertoCombo(idx") >= 3)
 checa("barra teto 300 e ganho so normal limpo",
       "300" in src and "MOV_SOCO" in src and "MOV_CHUTE" in src)
-checa("custos: neutro 30, baixo 50, cima 20/25, frente/tras 20",
+checa("custos: neutro 30, baixo 50, cima 20/25, frente/tras 20 (PV frente 30)",
       "int custoEsp=forte==2?50:30" in src and
       "int custoUnico=(qUnico==4||qUnico==7)?25:20" in src and
-      "l->energia<20" in src)
+      "int custoDir=(dir==1&&l->quem==11)?30:20" in src)
 
 # FRAMES real: 12 linhas x 6 movimentos (soco,chute,esp,unico,frente,tras)
 bloco = src[src.index("static const FrameData FRAMES"):]
@@ -76,6 +76,8 @@ CUSTO = {"neutro": 30, "baixo": 50, "frente": 20, "tras": 20}
 def custo(idx, var):
     if var == "cima":
         return 25 if idx in (4, 7) else 20
+    if var == "frente" and idx == 11:  # PV frente+X = 30
+        return 30
     return CUSTO[var]
 
 

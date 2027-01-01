@@ -67,7 +67,7 @@ chk("CD/super leem pressao (neutro e cancel)",
 chk("kits dos 6 leem pressao/economia do custo",
     D.count("guardaPressao:0") == 6
     and "cpuRecursoEconomia(idx,leituraD==4?50:20)" in D
-    and "leitura==4?50:leitura==3?0:20" in D
+    and "leitura==4?50:20" in D  # TIMING: leitura3 paga 20
     and "cpuRecursoEconomia(idx,leituraN==2?0:20)" in D
     and "cpuRecursoEconomia(idx,leituraA<=2?20:0)" in D
     and "(leituraP==2||leituraP==3)?20:0" in D

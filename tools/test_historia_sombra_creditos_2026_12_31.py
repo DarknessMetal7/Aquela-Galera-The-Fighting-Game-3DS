@@ -27,12 +27,13 @@ def check(cond, msg):
 
 
 t = DS.read_text(encoding="utf-8", errors="ignore")
-check('#define VERSAO_JOGO "0.593.0"' in t, "versao 0.593.0")
+check('#define VERSAO_JOGO "0.596.0"' in t, "versao 0.596.0")
 
 tab = t[t.index("HISTORIA_SOMBRA_TXT[N_SELECAO]"):
         t.index("CREDITOS_QUEM[11]")]
-check(tab.count("O Sombra") >= 11, "11 textos da copia")
-check('{"","",""}' in tab, "Jhonatan fora (vazio)")
+check("copiou" not in tab and "SEM TEXTO DO QUE COPIOU" in t,
+      "historia sem nomear copia (seis 2027-01-01)")
+check('{"",""}' in tab, "Jhonatan fora (vazio)")
 
 m = re.search(r"CREDITOS_QUEM\[11\]=\{([^}]+)\}", t)
 ordem = [int(x) for x in m.group(1).split(",")]
@@ -55,7 +56,7 @@ check("sombraChefaoM(710,470,302" in t,
 check("desenhaClipCenaM(46,copia,CENA_TAUNT" in t,
       "copia manda no taunt")
 check("HISTORIA_SOMBRA_TXT[quem][0]" in t, "linhas da copia")
-check("A cópia se desfez: ninguém manda na turma." in t,
+check("A sombra se desfez: ninguém manda na turma." in t,
       "final copia se desfaz")
 
 check("abrirCreditos(1)" in t, "FINAL->creditos")
@@ -70,8 +71,7 @@ check("salvarAutoPendente=1" in t, "autosave preservado")
 
 for nome, path in (("Mobile", MOB), ("R36S", R36)):
     irma = path.read_text(encoding="utf-8", errors="ignore")
-    for s in ("O Sombra copiou o Darkness, garra por garra,",
-              "Copia qualquer um e faz a turma lutar",
+    for s in ("Uma sombra conhecida tomou a praça",
               "Fim do jogo", "Obrigado por jogar!"):
         check(s in irma, f"paridade {nome}: {s[:34]!r}")
 

@@ -43,17 +43,17 @@ import base64
 import io
 
 PARTES = ["tools/gfx.zip.parte1", "tools/gfx.zip.parte2", "tools/gfx.zip.parte3", "tools/gfx.zip.parte4"]
-# gfx.zip FINAL (com os 462 PNGs do walk/run continuo):
-TAMANHO_ESPERADO = 85573873
-SHA256_ESPERADO = "194ee4733f1abaf0eba33e4dab2b0f091e1052f5eba97e89343e3e7e99634adc"
+# gfx.zip FINAL (462 PNGs continuo + 18 cr Rafael seis 2027-01-01):
+TAMANHO_ESPERADO = 85574086
+SHA256_ESPERADO = "8241534dbd82602199cad19b95f5aa46472e0fbdcc9a574d057e6f09e9976823"
 ENTRADAS_ESPERADAS = 7882
 # Base anterior guardada nas partes do repositorio + delta base64:
 TAMANHO_BASE = 85869669
 SHA256_BASE = "0f415af0b696e8e753c47e1cbcbad8862449f620aa771e14fb4327bb4b006c70"
 DELTA_B64_PARTES = ["tools/gfx_delta_continuo_2027_01_01.zip.b64.parte%d" % i
                     for i in (1, 2, 3, 4)]
-DELTA_TAMANHO = 4353228
-DELTA_SHA256 = "1ae8b33d385f21cf54fd3741a9b5d62da5f47cdd807520b7fd033b40856f9805"
+DELTA_TAMANHO = 4353441
+DELTA_SHA256 = "70676ac11ebfce0227d647a8a733dbe6e923faecaab9e3aa7631b7f80b939ace"
 DELTA_ENTRADAS = 462
 
 
