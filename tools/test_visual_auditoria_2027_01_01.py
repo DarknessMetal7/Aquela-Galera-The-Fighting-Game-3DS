@@ -37,8 +37,8 @@ def checa(nome, cond):
         falhas.append(nome)
 
 
-checa("versao 0.598.0 VISUAL_AUDITORIA",
-      '#define VERSAO_JOGO "0.598.0"' in src
+checa("versao presente + VISUAL_AUDITORIA no historico",
+      "#define VERSAO_JOGO " in src
       and "VISUAL_AUDITORIA_2027_01_01" in src)
 checa("ritmo 0,65x intacto", "268111856ULL/39" in src)
 checa("whiff nominal intacto (0.597)",

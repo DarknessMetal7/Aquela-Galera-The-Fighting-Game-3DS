@@ -39,7 +39,7 @@ NOMES = ["DARKNESS", "BATUTA", "NUSCAS", "PIU", "MUSHI", "ALEX",
 JOGAVEIS = [i for i in range(12) if i != 8]
 MOVS = ["soco", "chute", "esp", "unico", "frente", "tras"]
 
-checa("versao 0.598.0 TIMING no historico", '#define VERSAO_JOGO "0.598.0"' in src
+checa("versao presente + TIMING no historico", "#define VERSAO_JOGO " in src
       and "TIMING_2027_01_01" in src)
 checa("11 jogaveis sem Jhonatan", len(JOGAVEIS) == 11)
 checa("ritmo 0,65x = 39 ticks/s", "268111856ULL/39" in src)

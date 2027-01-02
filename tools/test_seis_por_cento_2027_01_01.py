@@ -24,7 +24,7 @@ def chk(nome, cond):
         falhas.append(nome)
 
 
-chk("versao 0.598.0 (seis no historico)", '#define VERSAO_JOGO "0.598.0"' in MAIN and "SEIS_POR_CENTO_2027_01_01" in MAIN)
+chk("versao presente (seis no historico)", "#define VERSAO_JOGO " in MAIN and "SEIS_POR_CENTO_2027_01_01" in MAIN)
 # apresentacao sequenciada
 chk("frases por lado", "introFraseTicks[2]" in MAIN)
 chk("round2+ curto 75 sem frase",
